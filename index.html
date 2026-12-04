@@ -844,10 +844,10 @@ const NATURAL_DISASTERS = [
 ];
 
 const MINIGAME_LIST_7 = [
-  { id: 'relay_rps',    name: '1. 릴레이 가위바위보 (실시간 PvP)',   kind: 'rps',     category: '⚔️ 실시간 PvP' },
+  { id: 'relay_rps',    name: '1. 릴레이 가위바위보 (A→B 2판 PvP)',  kind: 'rps',     category: '⚔️ 2판 릴레이 PvP' },
   { id: 'crab_catch',   name: '2. 해변 게 낚아채기 (3×3 두더지)',    kind: 'crab',    category: '🏆 구간 보상형' },
   { id: 'card_match',   name: '3. 같은 카드 찾기 4×4 (합계 순위)',   kind: 'cards',   category: '🏆 순위 보상형' },
-  { id: 'vault_hack',   name: '4. 보물상자 암호 해킹 (8자리 암기)',  kind: 'vault',   category: '🧠 협동 암기형' },
+  { id: 'vault_hack',   name: '4. 보물상자 암호 해킹 (원아웃 실패)', kind: 'vault',   category: '🧠 협동 암기형' },
   { id: 'banana_steal', name: '5. 원숭이 바나나 뺏기 (2인 릴레이)',  kind: 'banana',  category: '🎯 미션형' },
   { id: 'duo_raft',     name: '6. 듀오 뗏목 줄다리기 (전력 연타)',   kind: 'mash',    category: '🎯 미션형' },
   { id: 'duo_surf',     name: '7. 듀오 파도타기 밸런스 (협동)',      kind: 'balance', category: '🎯 미션형' }
@@ -2060,7 +2060,7 @@ function enterPlayerMode(autoCode) {
     activeMiniGameState = st.activeMiniGame || null;
     petBattleSceneState = st.petBattle || { active: false };
 
-    if (prevDay !== currentDay) pActiveGatherRoom = null;
+    if (prevDay !== currentDay || timeOfDay !== 'day') pActiveGatherRoom = null;
 
     // 2라운드부터 주관식 키보드 내려감 방지: 망치 페이즈 벗어나면 즉시 망치 세션 종료
     if (timeOfDay !== 'hammer' && hammerGaugeSession.active) {
@@ -2092,7 +2092,7 @@ function enterPlayerMode(autoCode) {
 
     const isBusyLocalMg = (
       isMgActiveForMe &&
-      (activeMiniGameState.kind === 'crab' || activeMiniGameState.kind === 'cards' || activeMiniGameState.kind === 'vault') &&
+      (activeMiniGameState.kind === 'crab' || activeMiniGameState.kind === 'cards') &&
       localMgState && localMgState.uid === activeMiniGameState.uid
     );
 
@@ -2457,11 +2457,10 @@ function startSpecificMiniGame(mgId) {
     scores: [0, 0, 0, 0],
     rewardGiven: [0, 0, 0, 0],
     recordText: ['참여 중', '참여 중', '참여 중', '참여 중'],
-    rpsChoices: {},
+    rpsRounds: [[null, null], [null, null], [null, null], [null, null]],
     vaultCode: Array.from({ length: 8 }, function() { return Math.floor(Math.random() * 4) + 1; }),
     vaultProg: [0, 0, 0, 0],
-    vaultWrong: [0, 0, 0, 0],
-    vaultHintUntil: [0, 0, 0, 0],
+    vaultFailed: [false, false, false, false],
     bananaProg: [0, 0, 0, 0],
     raftPower: [0, 0, 0, 0],
     surfData: [0, 1, 2, 3].map(function() { return { tilt: 50, sec: 0, drift: (Math.random() < 0.5 ? -1 : 1) }; })
@@ -2522,35 +2521,43 @@ function showMiniGameResultModal() {
   const mg = activeMiniGameState;
   if (!mg) { triggerDisasterOnly(); return; }
 
-  // 미정산 종목(가위바위보 PvP / 게 잡기 / 카드 찾기) 일괄 정산
+  // 미정산 종목(2판 릴레이 가위바위보 PvP / 게 잡기 / 카드 찾기) 일괄 정산
   if (mg.kind === 'rps') {
     const pairs = [[0, 1], [2, 3]];
     const beats = { '✌️ 가위': '🖐️ 보', '✊ 바위': '✌️ 가위', '🖐️ 보': '✊ 바위' };
+    const shortIcon = { '✌️ 가위': '✌️', '✊ 바위': '✊', '🖐️ 보': '🖐️' };
     pairs.forEach(function(pr) {
-      const a = pr[0], b = pr[1];
-      const ca = mg.rpsChoices[a], cb = mg.rpsChoices[b];
-      if (ca && cb) {
-        if (ca === cb) {
-          mg.scores[a] = 50; mg.scores[b] = 50;
-          mg.recordText[a] = ca + ' (무승부)'; mg.recordText[b] = cb + ' (무승부)';
-          rewardMiniGameTeam(a, 15, '✌️ 가위바위보 무승부 +15');
-          rewardMiniGameTeam(b, 15, '✌️ 가위바위보 무승부 +15');
-        } else if (beats[ca] === cb) {
-          mg.scores[a] = 100; mg.scores[b] = 10;
-          mg.recordText[a] = ca + ' (승리!)'; mg.recordText[b] = cb + ' (패배)';
-          rewardMiniGameTeam(a, 30, '🏆 가위바위보 승리! +30');
-          rewardMiniGameTeam(b, 8, '가위바위보 참여 +8');
+      const tA = pr[0], tB = pr[1];
+      const rA = (mg.rpsRounds && mg.rpsRounds[tA]) || [null, null];
+      const rB = (mg.rpsRounds && mg.rpsRounds[tB]) || [null, null];
+      let scA = 0, scB = 0, rewA = 0, rewB = 0;
+      const logA = [], logB = [];
+      for (let r = 0; r < 2; r++) {
+        const ca = rA[r], cb = rB[r];
+        const tag = (r === 0 ? 'A:' : 'B:');
+        if (ca && cb) {
+          if (ca === cb) {
+            scA += 25; scB += 25; rewA += 8; rewB += 8;
+            logA.push(tag + (shortIcon[ca] || ca) + '무'); logB.push(tag + (shortIcon[cb] || cb) + '무');
+          } else if (beats[ca] === cb) {
+            scA += 50; scB += 10; rewA += 15; rewB += 4;
+            logA.push(tag + (shortIcon[ca] || ca) + '승'); logB.push(tag + (shortIcon[cb] || cb) + '패');
+          } else {
+            scB += 50; scA += 10; rewB += 15; rewA += 4;
+            logB.push(tag + (shortIcon[cb] || cb) + '승'); logA.push(tag + (shortIcon[ca] || ca) + '패');
+          }
+        } else if (ca) {
+          scA += 40; rewA += 12; logA.push(tag + (shortIcon[ca] || ca) + '부전승'); logB.push(tag + '미참여');
+        } else if (cb) {
+          scB += 40; rewB += 12; logB.push(tag + (shortIcon[cb] || cb) + '부전승'); logA.push(tag + '미참여');
         } else {
-          mg.scores[b] = 100; mg.scores[a] = 10;
-          mg.recordText[b] = cb + ' (승리!)'; mg.recordText[a] = ca + ' (패배)';
-          rewardMiniGameTeam(b, 30, '🏆 가위바위보 승리! +30');
-          rewardMiniGameTeam(a, 8, '가위바위보 참여 +8');
+          logA.push(tag + '미참여'); logB.push(tag + '미참여');
         }
-      } else if (ca) {
-        mg.scores[a] = 100; mg.recordText[a] = ca + ' (부전승)'; rewardMiniGameTeam(a, 25, '가위바위보 부전승 +25');
-      } else if (cb) {
-        mg.scores[b] = 100; mg.recordText[b] = cb + ' (부전승)'; rewardMiniGameTeam(b, 25, '가위바위보 부전승 +25');
       }
+      mg.scores[tA] = scA; mg.scores[tB] = scB;
+      mg.recordText[tA] = logA.join(' / '); mg.recordText[tB] = logB.join(' / ');
+      if (rewA > 0) rewardMiniGameTeam(tA, rewA, '✌️ 릴레이 가위바위보 +' + rewA);
+      if (rewB > 0) rewardMiniGameTeam(tB, rewB, '✌️ 릴레이 가위바위보 +' + rewB);
     });
   } else if (mg.kind === 'crab') {
     for (let t = 0; t < 4; t++) {
@@ -2975,9 +2982,17 @@ function handleMiniGameAction(act, tm) {
   if (!mg || mg.completedByTeam[t]) return;
 
   if (mg.kind === 'rps') {
-    mg.rpsChoices[t] = act.choice;
-    mg.completedByTeam[t] = true;
-    mg.recordText[t] = act.choice + ' 선택 완료';
+    if (!mg.rpsRounds) mg.rpsRounds = [[null, null], [null, null], [null, null], [null, null]];
+    if (!mg.rpsRounds[t]) mg.rpsRounds[t] = [null, null];
+    const rIdx = (act.roundIdx === 1) ? 1 : 0;
+    if (rIdx === 0 && !mg.rpsRounds[t][0]) {
+      mg.rpsRounds[t][0] = act.choice;
+      mg.recordText[t] = '1판(A) 완료 · 2판(B) 대기';
+    } else if (rIdx === 1 && mg.rpsRounds[t][0] && !mg.rpsRounds[t][1]) {
+      mg.rpsRounds[t][1] = act.choice;
+      mg.completedByTeam[t] = true;
+      mg.recordText[t] = '1·2판 릴레이 선택 완료';
+    }
   } else if (mg.kind === 'crab') {
     mg.scores[t] = Math.max(mg.scores[t] || 0, act.score || 0);
     mg.recordText[t] = '🦀 ' + mg.scores[t] + '마리';
@@ -2999,11 +3014,13 @@ function handleMiniGameAction(act, tm) {
         rewardMiniGameTeam(t, 25, '🔐 보물상자 암호 해킹 성공! +25');
       }
     } else {
-      mg.vaultWrong[t] = (mg.vaultWrong[t] || 0) + 1;
-      if (mg.vaultWrong[t] >= 3) {
-        mg.vaultWrong[t] = 0;
-        mg.vaultHintUntil[t] = Date.now() + 1800;
-      }
+      // 오답 시 즉시 실패 처리
+      if (!mg.vaultFailed) mg.vaultFailed = [false, false, false, false];
+      mg.vaultFailed[t] = true;
+      mg.completedByTeam[t] = true;
+      mg.scores[t] = 0;
+      mg.recordText[t] = '💥 오답! 해킹 실패 (' + idx + '/8)';
+      tm.lastEventText = '💥 암호 해킹 오답으로 즉시 실패!';
     }
   } else if (mg.kind === 'banana') {
     mg.bananaProg[t] = (mg.bananaProg[t] || 0) + 1;
@@ -3443,7 +3460,12 @@ function renderMiniGameTab(panel, me, tm) {
   const t = tm.teamIdx;
   if (mg.completedByTeam && mg.completedByTeam[t]) {
     if (crabTimerId) { clearInterval(crabTimerId); crabTimerId = null; }
-    panel.innerHTML = '<div style="font-size:46px;">🎉</div><h3>' + mg.name + ' 완료!</h3><div style="color:#475569;">선생님이 결과 확인하기를 누를 때까지 잠시 기다려 주세요.</div>';
+    const isVaultFail = (mg.kind === 'vault' && mg.vaultFailed && mg.vaultFailed[t]);
+    if (isVaultFail) {
+      panel.innerHTML = '<div style="font-size:48px;">💥❌</div><h3 style="color:#dc2626;">암호 오답! 보물상자 해킹 실패!</h3><div style="color:#475569;">한 번이라도 틀리면 즉시 실패합니다. 선생님이 결과 확인하기를 누를 때까지 기다려 주세요.</div>';
+    } else {
+      panel.innerHTML = '<div style="font-size:46px;">🎉</div><h3>' + mg.name + ' 완료!</h3><div style="color:#475569;">선생님이 결과 확인하기를 누를 때까지 잠시 기다려 주세요.</div>';
+    }
     return;
   }
 
@@ -3452,12 +3474,18 @@ function renderMiniGameTab(panel, me, tm) {
 
   if (mg.kind === 'rps') {
     const oppIdx = (t === 0 ? 1 : (t === 1 ? 0 : (t === 2 ? 3 : 2)));
+    const rounds = (mg.rpsRounds && mg.rpsRounds[t]) || [null, null];
+    const curRound = rounds[0] ? 1 : 0; // 0: 1판(대원 A), 1: 2판(대원 B)
+    const isMyTurn = (curRound === 0) ? canDoA : canDoB;
     panel.innerHTML = '<h3>✌️ ' + mg.name + ' (vs ' + (oppIdx + 1) + '팀)</h3>' +
-      '<div style="color:#475569; margin-bottom:10px;">가위·바위·보 중 하나를 선택하세요! (결과 발표 때 승부 공개)</div>' +
-      '<div style="display:flex; gap:10px; justify-content:center;">' +
-      ['✌️ 가위', '✊ 바위', '🖐️ 보'].map(function(c) {
-        return '<button type="button" class="btn-pop-blue" style="padding:16px 22px; font-size:20px;" onclick="playSfx(\'click\'); sendPlayerAction({type:\'mg_action\',teamIdx:' + t + ',choice:\'' + c + '\'});">' + c + '</button>';
-      }).join('') + '</div>';
+      '<div style="font-weight:800; color:#0369a1; margin-bottom:8px;">' + (curRound === 0 ? '🔥 1라운드: 대원 A 출격 차례!' : '🔥 2라운드: 대원 B 릴레이 바통 터치!') + '</div>' +
+      (rounds[0] ? '<div style="font-size:13px; color:#16a34a; margin-bottom:8px;">✅ 1라운드(A) 선택 완료 → 이제 대원 B가 2라운드를 선택하세요!</div>' : '') +
+      (isMyTurn
+        ? '<div style="display:flex; gap:10px; justify-content:center;">' +
+            ['✌️ 가위', '✊ 바위', '🖐️ 보'].map(function(c) {
+              return '<button type="button" class="btn-pop-blue" style="padding:16px 22px; font-size:20px;" onclick="playSfx(\'click\'); sendPlayerAction({type:\'mg_action\',teamIdx:' + t + ',roundIdx:' + curRound + ',choice:\'' + c + '\'});">' + c + '</button>';
+            }).join('') + '</div>'
+        : '<div style="color:#64748b; padding:14px; background:#f8fafc; border-radius:12px;">⏳ ' + (curRound === 0 ? '대원 A가 1라운드를 선택 중입니다! 끝나면 바로 내 차례가 됩니다.' : '대원 B가 2라운드를 선택 중입니다!') + '</div>');
   } else if (mg.kind === 'crab') {
     if (!localMgState || localMgState.uid !== mg.uid) {
       localMgState = { uid: mg.uid, score: 0, activeHole: Math.floor(Math.random() * 9) };
@@ -3491,9 +3519,9 @@ function renderMiniGameTab(panel, me, tm) {
         }).join('') +
       '</div>';
   } else if (mg.kind === 'vault') {
-    // 8자리 협동 암기 암호: 5초 암기 (앞 4자리 A / 뒤 4자리 B) + 3회 오답 시 1.8초 힌트
+    // 8자리 협동 암기 암호: 5초 암기 (앞 4자리 A / 뒤 4자리 B), 1회 오답 시 즉시 실패
     if (!localMgState || localMgState.uid !== mg.uid) {
-      localMgState = { uid: mg.uid, wrongFlash: false };
+      localMgState = { uid: mg.uid };
       setTimeout(function() {
         const ctxNow = getMyPlayerCtx();
         if (timeOfDay === 'minigame' && activeMiniGameState && activeMiniGameState.uid === mg.uid && ctxNow && ctxNow.me && ctxNow.tm) {
@@ -3503,7 +3531,6 @@ function renderMiniGameTab(panel, me, tm) {
     }
     const elapsed = Date.now() - (mg.startedAt || 0);
     const inMemorize = (elapsed < 5000);
-    const inHint = ((mg.vaultHintUntil && mg.vaultHintUntil[t]) || 0) > Date.now();
     const prog = (mg.vaultProg && mg.vaultProg[t]) || 0;
     const isFrontPhase = (prog < 4);
     const myTurn = isFrontPhase ? canDoA : canDoB;
@@ -3513,19 +3540,18 @@ function renderMiniGameTab(panel, me, tm) {
       const isMine = (tm.isSolo || appRole === 'practice') ? true : (me.slot === 0 ? idx < 4 : idx >= 4);
       let showVal = '❓';
       if (isDone) showVal = num;
-      else if ((inMemorize || inHint) && isMine) showVal = num;
+      else if (inMemorize && isMine) showVal = num;
       return '<div class="vault-slot ' + (isDone ? 'done' : (isMine ? 'mine' : '')) + '">' + showVal + '</div>';
     }).join('') + '</div>';
 
     if (inMemorize) {
       const leftSec = Math.max(1, Math.ceil((5000 - elapsed) / 1000));
       panel.innerHTML = '<h3>🔐 ' + mg.name + ' — 암기 시간 (' + leftSec + '초)</h3>' +
-        '<div style="color:#c2410c; font-weight:800;">' + (tm.isSolo || appRole === 'practice' ? '8자리 암호를 모두 외우세요!' : (me.slot === 0 ? '대원 A: 앞 4자리를 외우세요!' : '대원 B: 뒤 4자리를 외우세요!')) + '</div>' +
+        '<div style="color:#c2410c; font-weight:800;">' + (tm.isSolo || appRole === 'practice' ? '8자리 암호를 모두 외우세요! (틀리면 즉시 실패)' : (me.slot === 0 ? '대원 A: 앞 4자리를 외우세요! (틀리면 즉시 실패)' : '대원 B: 뒤 4자리를 외우세요! (틀리면 즉시 실패)')) + '</div>' +
         slotsHtml;
     } else {
       panel.innerHTML = '<h3>🔐 ' + mg.name + ' (' + prog + ' / 8자리)</h3>' +
-        (inHint ? '<div style="color:#16a34a; font-weight:800;">💡 3회 오답 힌트! 내 담당 숫자를 다시 확인하세요!</div>' : '') +
-        (localMgState.wrongFlash ? '<div style="color:#dc2626; font-weight:800;">❌ 오답! 다시 눌러 보세요!</div>' : '') +
+        '<div style="font-size:13px; color:#dc2626; font-weight:800;">⚠️ 한 번이라도 틀리면 즉시 실패합니다! 신중하게 누르세요!</div>' +
         slotsHtml +
         (myTurn
           ? '<div style="margin:6px 0; font-weight:800; color:#0f766e;">' + (prog + 1) + '번째 숫자를 입력하세요!</div>' +
