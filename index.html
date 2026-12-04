@@ -1947,7 +1947,19 @@ function enterPlayerMode() {
       const activeEl = document.activeElement;
       const isTypingQuiz = activeEl && (activeEl.id === 'p-room-ans' || activeEl.id === 'p-rescue-inp') && timeOfDay === 'day' && !hammerGaugeSession.active;
 
-      if (isTypingQuiz) {
+      const curTeamIdx = (ctxNow && ctxNow.tm) ? ctxNow.tm.teamIdx : -1;
+      const isMgActiveForMe = (timeOfDay === 'minigame' && activeMiniGameState && curTeamIdx >= 0 && !(activeMiniGameState.completedByTeam && activeMiniGameState.completedByTeam[curTeamIdx]));
+
+      if (isMgActiveForMe && activeMiniGameState.kind === 'mash' && document.getElementById('mg-mash-fill')) {
+        document.getElementById('mg-mash-fill').style.width = ((activeMiniGameState.raftPower && activeMiniGameState.raftPower[curTeamIdx]) || 0) + '%';
+      } else if (isMgActiveForMe && activeMiniGameState.kind === 'balance' && document.getElementById('mg-bal-dot')) {
+        const sd = activeMiniGameState.surfData && activeMiniGameState.surfData[curTeamIdx];
+        if (sd) {
+          document.getElementById('mg-bal-dot').style.left = sd.tilt + '%';
+          const txt = document.getElementById('mg-bal-txt');
+          if (txt) txt.innerText = '안전구역(35~65%) 유지: ' + sd.sec.toFixed(1) + ' / 4.0초 (A=왼쪽 · B=오른쪽)';
+        }
+      } else if (isTypingQuiz) {
         if (ctxNow && ctxNow.me && ctxNow.tm) {
           renderTabletResStrip(ctxNow.tm);
           renderApprovalBanner(ctxNow.me, ctxNow.tm);
