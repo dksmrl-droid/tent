@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-  * { box-sizing: border-box; font-family: 'Jua', 'Malgun Gothic', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; word-break: keep-all; line-break: strict; }
+  * { box-sizing: border-box; font-family: 'Jua', 'Malgun Gothic', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; word-break: keep-all; line-break: strict; }
   html, body { margin: 0; padding: 0; background: #040b14; color: #1e293b; width: 100vw; height: 100dvh; overflow: hidden; }
 
   #role-select-screen { position: fixed; inset: 0; background: radial-gradient(circle at 50% 15%, #1d6fa5 0%, #0b2545 55%, #030914 100%); z-index: 240; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
@@ -32,7 +32,7 @@
 
   #host-top-bar { display: none; position: fixed; top: 0; left: 0; right: 0; height: 52px; background: linear-gradient(90deg, #061326, #132a4a, #061326); border-bottom: 3px solid #f4a261; z-index: 95; padding: 0 12px; align-items: center; justify-content: space-between; gap: 8px; color: #fff; }
   .hb-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
-  .hb-badge { background: rgba(255,255,255,0.14); border: 2px solid #f4a261; padding: 3px 10px; border-radius: 11px; font-size: 14px; color: #ffd166; white-space: nowrap; }
+  .hb-badge { background: rgba(255,255,255,0.14); border: 2px solid #f4a261; padding: 3px 10px; border-radius: 11px; font-size: 15px; color: #ffd166; white-space: nowrap; }
   .hb-btn { padding: 5px 10px; border: none; border-radius: 10px; font-size: 13px; color: #fff; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,0.35); }
   .hb-btn.active-spd { background: #f4a261 !important; color: #0f172a !important; border: 2px solid #fff; }
 
@@ -45,25 +45,29 @@
   #island-arena-screen { display: none; position: fixed; top: 52px; left: 0; right: 0; bottom: 0; background: #040b14; flex-direction: column; z-index: 45; }
   .arena-stage-wrap { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
   #island-3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #center-master-clock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 75; pointer-events: none; background: radial-gradient(circle, rgba(6,19,38,0.96) 0%, rgba(15,23,42,0.92) 100%); border: 4px solid #f4a261; border-radius: 24px; padding: 8px 22px; box-shadow: 0 12px 35px rgba(0,0,0,0.85); text-align: center; color: #fff; min-width: 230px; }
-  .cmc-phase { font-size: 15px; color: #fde047; }
-  .cmc-time { font-size: 36px; line-height: 1.05; color: #fff; }
-  .cmc-sub { font-family: 'Nanum Gothic', sans-serif; font-size: 12px; font-weight: 800; color: #93c5fd; margin-top: 2px; }
-  #center-phase-alert { display: none; position: absolute; top: 18%; left: 50%; transform: translateX(-50%); z-index: 80; pointer-events: none; background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b); border: 4px solid #fde047; border-radius: 20px; padding: 12px 26px; color: #fff; font-size: 20px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.85); }
+  #center-master-clock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 75; pointer-events: none; background: radial-gradient(circle, rgba(6,19,38,0.97) 0%, rgba(15,23,42,0.94) 100%); border: 4px solid #f4a261; border-radius: 24px; padding: 8px 24px; box-shadow: 0 12px 35px rgba(0,0,0,0.88); text-align: center; color: #fff; min-width: 245px; }
+  .cmc-phase { font-size: 17px; color: #fde047; }
+  .cmc-time { font-size: 40px; line-height: 1.05; color: #fff; text-shadow: 0 2px 6px #000; }
+  .cmc-sub { font-family: 'Nanum Gothic', sans-serif; font-size: 13px; font-weight: 800; color: #93c5fd; margin-top: 2px; }
+  #center-phase-alert { display: none; position: absolute; top: 18%; left: 50%; transform: translateX(-50%); z-index: 80; pointer-events: none; background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b); border: 4px solid #fde047; border-radius: 20px; padding: 14px 28px; color: #fff; font-size: 23px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.88); }
 
+  /* 뒷자리용 교실 TV 4분할 HUD 고가독성 스타일 */
   .quad-hud-overlay { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); pointer-events: none; }
-  .quad-hud-cell { position: relative; border: 3px solid rgba(255,255,255,0.24); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+  .quad-hud-cell { position: relative; border: 4px solid rgba(255,255,255,0.28); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
   .quad-hud-cell.ruined-camp { border-color: #94a3b8 !important; }
-  .q-top-banner { background: linear-gradient(180deg, rgba(4,12,24,0.94), rgba(4,12,24,0.74)); padding: 6px 12px; display: flex; flex-direction: column; gap: 4px; color: #fff; }
-  .q-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14.5px; }
-  .q-hp-bar-outer { width: 100%; height: 15px; background: rgba(15,23,42,0.95); border: 2px solid rgba(255,255,255,0.38); border-radius: 10px; overflow: hidden; position: relative; }
+  .q-top-banner { background: linear-gradient(180deg, rgba(4,12,24,0.96), rgba(4,12,24,0.82)); padding: 6px 12px; display: flex; flex-direction: column; gap: 4px; color: #fff; }
+  .q-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 17.5px; font-weight: 800; }
+  .q-hp-bar-outer { width: 100%; height: 20px; background: rgba(15,23,42,0.96); border: 2px solid rgba(255,255,255,0.5); border-radius: 10px; overflow: hidden; position: relative; }
   .q-hp-bar-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #86efac); transition: width 0.25s ease; }
-  .q-hp-bar-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Nanum Gothic', sans-serif; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #000; }
-  .q-res-big-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 13px; font-weight: 800; color: #f8fafc; }
-  .q-dmg-popup { display: none; align-self: center; margin-top: auto; margin-bottom: 34px; background: rgba(15,23,42,0.95); border: 3px solid #f4a261; border-radius: 14px; padding: 7px 15px; color: #fff; text-align: center; max-width: 92%; box-shadow: 0 8px 20px rgba(0,0,0,0.8); }
-  .q-bottom-ticker { background: rgba(4,12,24,0.92); padding: 5px 10px; color: #fde047; font-family: 'Nanum Gothic', sans-serif; font-size: 11.5px; font-weight: 800; border-top: 1px solid rgba(255,255,255,0.14); line-height: 1.35; }
+  .q-hp-bar-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Nanum Gothic', sans-serif; font-size: 13.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; }
+  .q-res-big-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-family: 'Nanum Gothic', sans-serif; font-size: 15px; font-weight: 800; color: #ffffff; text-shadow: 0 1px 2px #000; }
+  .q-dmg-popup { display: none; align-self: center; margin-top: auto; margin-bottom: 36px; background: rgba(15,23,42,0.96); border: 4px solid #f4a261; border-radius: 16px; padding: 9px 18px; color: #fff; font-size: 17px; text-align: center; max-width: 92%; box-shadow: 0 8px 22px rgba(0,0,0,0.85); }
+  .q-bottom-ticker { background: rgba(4,12,24,0.94); padding: 6px 12px; border-top: 2px solid rgba(255,255,255,0.22); display: flex; flex-direction: column; gap: 2px; }
+  .q-act-line { font-family: 'Nanum Gothic', sans-serif; font-size: 14.5px; font-weight: 800; color: #7dd3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .q-evt-line { font-family: 'Nanum Gothic', sans-serif; font-size: 13.5px; font-weight: 800; color: #fde047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   .island-bottom-dock { height: 50px; background: rgba(6,19,38,0.98); border-top: 3px solid #f4a261; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #fff; flex-shrink: 0; z-index: 60; }
-  .dock-action-btn { padding: 6px 11px; font-size: 13.5px; border: none; border-radius: 10px; color: #fff; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.35); white-space: nowrap; }
+  .dock-action-btn { padding: 6px 12px; font-size: 14px; border: none; border-radius: 10px; color: #fff; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.35); white-space: nowrap; }
 
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 220; align-items: center; justify-content: center; padding: 12px; }
   .modal-card { background: #fffdf8; width: 95%; max-width: 880px; max-height: 90dvh; overflow-y: auto; border-radius: 26px; padding: 20px 24px; border: 6px solid #0d9488; text-align: center; box-shadow: 0 20px 55px rgba(0,0,0,0.75); }
@@ -112,7 +116,7 @@
 <div id="role-select-screen">
   <div class="role-card-wrap">
     <h2 class="role-title">🏝️ 생존 캠프 아일랜드 3D: 20일차 대격돌</h2>
-    <div class="role-sub">성 Lv.3/5/7/10 해금 · 플랜B 시설(+30/+70/+130) · 심화문제 고정&amp;교체(30자원) · 펫 6종 전용외형/비행/고유공격 · 미니게임 7종</div>
+    <div class="role-sub">4종목 400문제(국어·영어·동요애니·상식역사) · 성강화 4학년 수학 30문제 · 망치 보유팀 전용 수리 · 일차 비례 재해</div>
     <div class="fb-config-box">
       <div style="font-size:12.5px; color:#0b2545; font-family:'Nanum Gothic',sans-serif; font-weight:800;">🔗 실시간 서버 자동 연결</div>
       <div class="fb-input-row">
@@ -125,7 +129,7 @@
       <div class="role-box host-box">
         <div style="font-size:38px;">🖥️</div>
         <div style="font-size:18.5px; color:#c84b31;">관리자 (교실 TV / PC)</div>
-        <div style="font-size:12px; font-family:'Nanum Gothic',sans-serif; font-weight:800; color:#475569;">2×2 3D 전장 · 대원 실시간 활동 표시 · 드래곤 공중비행</div>
+        <div style="font-size:12px; font-family:'Nanum Gothic',sans-serif; font-weight:800; color:#475569;">뒷자리 고가독성 2×2 3D 전장 · 대원 실시간 활동 표시</div>
         <button class="role-btn-big btn-enter-host" onclick="enterHostMode()">👑 4팀 대항전 방 개설</button>
       </div>
       <div class="role-box player-box">
@@ -153,7 +157,7 @@
     <button id="spd-btn-3" class="hb-btn" style="background:#475569;" onclick="setGameSpeed(3)">3x</button>
     <button class="hb-btn" style="background:#0ea5e9;" onclick="openMiniGameLabModal()">🎮 미니게임 테스트</button>
     <button class="hb-btn" style="background:#16a34a;" onclick="hostForceClearPendingApprovals()">✔ 승인해제</button>
-    <button class="hb-btn" style="background:#7209b7;" onclick="openQuizManager('normal')">📚 문제(<span id="total-q-count">0</span>)</button>
+    <button class="hb-btn" style="background:#7209b7;" onclick="openQuizManager('normal')">📚 문제(<span id="total-q-count">400</span>)</button>
     <button class="hb-btn" style="background:#9d0208;" onclick="openQuizManager('evo_1_3')">🧠 심화30(<span id="sec-q-count">30</span>)</button>
     <button class="hb-btn" style="background:#e76f51;" onclick="openFinalRankModal()">🏆 순위</button>
     <button class="hb-btn" style="background:#64748b;" onclick="resetToSetup()">🔄 설정</button>
@@ -174,17 +178,17 @@
     <canvas id="island-3d-canvas"></canvas>
     <div id="center-master-clock">
       <div class="cmc-phase" id="cmc-phase-label">☀️ 1일차 낮</div>
-      <div class="cmc-time" id="cmc-time-label">07:00</div>
+      <div class="cmc-time" id="cmc-time-label">05:00</div>
       <div class="cmc-sub" id="cmc-quiz-label">2vs2 매칭: 1팀↔2팀 · 3팀↔4팀</div>
     </div>
     <div id="center-phase-alert"></div>
     <div id="quad-hud-overlay" class="quad-hud-overlay"></div>
   </div>
   <div class="island-bottom-dock">
-    <span id="island-phase-desc" style="font-family:'Nanum Gothic',sans-serif; font-size:12.5px; font-weight:800; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">성 해금(3·5·7·10) · 플랜B 시설(+30/+70/+130) · 드래곤 공중비행 &amp; 6종 고유공격</span>
+    <span id="island-phase-desc" style="font-family:'Nanum Gothic',sans-serif; font-size:13px; font-weight:800; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">성 해금(3·5·7·10) · 플랜B 시설(+30/+70/+130) · 일차 비례 재해 · 망치 보유팀 전용 수리</span>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
       <button id="btn-open-practice-pad" class="dock-action-btn" style="display:none; background:#2563eb;" onclick="openPracticeTabletOverlay()">📱 체험 패드 열기</button>
-      <button class="dock-action-btn" style="background:#d97706;" onclick="triggerAutoNightMiniGameTransition()">🎲 랜덤 미니게임</button>
+      <button class="dock-action-btn" style="background:#d97706;" onclick="safeHostNextMiniGame()">🎲 랜덤 미니게임</button>
       <button class="dock-action-btn" style="background:#b91c1c;" onclick="triggerMainCrisisSequence()">⚡ 재해▶펫원정▶망치</button>
       <button class="dock-action-btn" style="background:#0f766e;" onclick="proceedNextIslandDay()">☀️ 다음 날</button>
     </div>
@@ -200,7 +204,7 @@
   </div>
 </div>
 
-<!-- 성 강화 심화 문제 모달 (취소해도 고정 · 자원 30 소모 새로고침) -->
+<!-- 성 강화 심화 문제 모달 -->
 <div id="castle-quiz-modal" class="modal-bg">
   <div class="modal-card" style="border-color:#9d0208; max-width:660px;">
     <h2 id="cq-title" style="margin:0 0 6px; color:#9d0208;">🏰 성 강화 심화 문제 도전!</h2>
@@ -280,7 +284,7 @@
       </div>
     </div>
     <div style="display:flex; gap:8px;">
-      <textarea id="bulk-textarea" placeholder="과목(국어/영어/상식)|문제|정답"></textarea>
+      <textarea id="bulk-textarea" placeholder="과목(국어/영어/동요애니/상식역사)|문제|정답"></textarea>
       <button class="fb-save-btn" style="background:#0d9488; padding:0 16px;" onclick="bulkAddIslandQuizzes()">➕ 추가</button>
     </div>
     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
@@ -306,7 +310,10 @@
       <div class="p-header">
         <span id="p-my-team-badge" style="font-size:17px; background:#0d9488; padding:4px 12px; border-radius:10px;">1팀 · 플레이어</span>
         <div id="p-res-strip" style="display:flex; gap:8px; flex-wrap:wrap; font-family:'Nanum Gothic',sans-serif; font-size:13.5px; font-weight:800;"></div>
-        <button id="p-close-prac-btn" style="display:none; padding:6px 12px; border:none; border-radius:9px; background:#e76f51; color:#fff; cursor:pointer; font-size:14.5px;" onclick="closePracticeTabletOverlay()">🖥️ 3D TV 보기</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button id="p-mute-btn" type="button" style="padding:5px 10px; border:none; border-radius:9px; background:#334155; color:#fff; cursor:pointer; font-size:13.5px;" onclick="toggleTabletSoundMute()">🔊 소리 ON</button>
+          <button id="p-close-prac-btn" style="display:none; padding:6px 12px; border:none; border-radius:9px; background:#e76f51; color:#fff; cursor:pointer; font-size:14.5px;" onclick="closePracticeTabletOverlay()">🖥️ 3D TV 보기</button>
+        </div>
       </div>
       <div id="p-approval-banner" class="p-approval-banner"></div>
       <div id="p-crisis-banner" class="p-crisis-banner"></div>
@@ -322,15 +329,15 @@
 </div>
 
 <script>
-// ==================== 1부 상수: 플랜B(+30/+70/+130) · 성 해금(3/5/7/10) · +10/+5 · 개편 문제은행 · 미니게임 7종 ====================
+// ==================== 1부 상수: 낮 5분(300초) · 4종목 1:1 분리 · 국어(100) · 영어(100) ====================
 const MAX_SURVIVAL_DAYS = 20;
+const DAY_DURATION_SEC = 300;
 const DEFAULT_FIREBASE_URL = 'https://castle-23d2c-default-rtdb.asia-southeast1.firebasedatabase.app';
 const FACILITY_DAILY_YIELD = [0, 30, 70, 130];
 const CASTLE_REQ_BY_STAGE = { 1: 3, 2: 5, 3: 7 };
 const CASTLE_REROLL_COST = 30;
 
 const HAMMER_LEVEL_PROFILES = {
-  0: { speed: 9.8, segments: [{ pct: 10, w: 54, c: '#94a3b8' }, { pct: 30, w: 32, c: '#60a5fa' }, { pct: 50, w: 10.5, c: '#34d399' }, { pct: 70, w: 2.5, c: '#fbbf24' }, { pct: 90, w: 1.0, c: '#f472b6' }] },
   1: { speed: 8.6, segments: [{ pct: 10, w: 42, c: '#94a3b8' }, { pct: 30, w: 34, c: '#60a5fa' }, { pct: 50, w: 17, c: '#34d399' }, { pct: 70, w: 5, c: '#fbbf24' }, { pct: 90, w: 2, c: '#f472b6' }] },
   2: { speed: 7.6, segments: [{ pct: 10, w: 32, c: '#94a3b8' }, { pct: 30, w: 33, c: '#60a5fa' }, { pct: 50, w: 23, c: '#34d399' }, { pct: 70, w: 8, c: '#fbbf24' }, { pct: 90, w: 4, c: '#f472b6' }] },
   3: { speed: 6.8, segments: [{ pct: 10, w: 24, c: '#94a3b8' }, { pct: 30, w: 30, c: '#60a5fa' }, { pct: 50, w: 28, c: '#34d399' }, { pct: 70, w: 12, c: '#fbbf24' }, { pct: 90, w: 6, c: '#f472b6' }] }
@@ -348,115 +355,459 @@ const PET_CATALOG = [
 const PET_ATTACK_SELF_HP_COST = 12;
 
 const GATHER_ROOMS = [
-  { id: 'room_food', name: '🌾 곡창 평원', resKey: 'food', subj: 'korean',  desc: '국어 맞춤법 전용 · 정답 시 식량 +10 (주관식 전용)' },
-  { id: 'room_wood', name: '🪵 고대 삼림', resKey: 'wood', subj: 'english', desc: '4학년 2학기 영어 단어 · 정답 시 목재 +10 (객관식 +5)' },
-  { id: 'room_ore',  name: '⛏️ 수정 광산', resKey: 'ore',  subj: 'trivia',  desc: '동요·애니·역사 상식 · 정답 시 철광석 +10 (객관식 +5)' },
-  { id: 'room_rp',   name: '🔬 별빛 유적', resKey: 'rp',   subj: 'math',    desc: '수학 단계별 전용 · 정답 시 연구 +10 (객관식 +5)' }
+  { id: 'room_food', name: '🌾 곡창 평원', resKey: 'food', subj: 'korean',         desc: '국어 맞춤법 100문제 · 정답 시 식량 +10 (주관식 전용)' },
+  { id: 'room_wood', name: '🪵 고대 삼림', resKey: 'wood', subj: 'english',        desc: '영어 단어·알파벳 100문제 · 정답 시 목재 +10 (객관식 +5)' },
+  { id: 'room_ore',  name: '⛏️ 수정 광산', resKey: 'ore',  subj: 'song_ani',       desc: '동요·애니메이션 100문제 · 정답 시 철광석 +10 (객관식 +5)' },
+  { id: 'room_rp',   name: '🔬 별빛 유적', resKey: 'rp',   subj: 'history_common', desc: '상식·역사 100문제 · 정답 시 연구 +10 (객관식 +5)' }
 ];
 
 const SUBJECT_POOL = {
   korean: [
-    { q: '[국어 맞춤법] "이 문제를 ____ 풀어야 할지 모르겠어." (어떻게 / 어떡해)', a: '어떻게' },
-    { q: '[국어 맞춤법] "소나기가 쏟아지는데 ____? 우산이 없어!" (어떻게 / 어떡해)', a: '어떡해' },
-    { q: '[국어 맞춤법] "오늘 숙제를 다 하면 밖에 나가도 ____." (되 / 돼)', a: '돼' },
-    { q: '[국어 맞춤법] "과녁 정중앙을 정확히 ____." (맞히다 / 맞추다)', a: '맞추다' },
-    { q: '[국어 맞춤법] "오랜만에 친구와 ____." (얘기했다 / 예기했다)', a: '얘기했다' },
-    { q: '[국어 맞춤법] "약속 시간을 꼭 ____ 지켜야 해." (며칠 / 몇일)', a: '며칠' }
+    { q: '"이 문제를 ____ 풀어야 할지 모르겠어." (어떻게 / 어떡해)', a: '어떻게' },
+    { q: '"소나기가 쏟아지는데 우산이 없어서 ____!" (어떻게 / 어떡해)', a: '어떡해' },
+    { q: '"내일 현장체험학습에 ____ 갈지 정했니?" (어떻게 / 어떡해)', a: '어떻게' },
+    { q: '"숙제를 집에 두고 왔으니 ____?" (어떻게 / 어떡해)', a: '어떡해' },
+    { q: '"오늘 숙제를 다 하면 밖에 나가도 ____." (되 / 돼)', a: '돼' },
+    { q: '"복도에서는 절대 뛰면 안 ____." (되 / 돼)', a: '돼' },
+    { q: '"드디어 기다리던 여름 방학이 ____!" (됐어 / 됬어)', a: '됐어' },
+    { q: '"지금 출발하면 늦지 않고 도착할 수 ____?" (되니 / 돼니)', a: '되니' },
+    { q: '"어른이 ____ 훌륭한 요리사가 되고 싶어." (되어 / 돼어)', a: '되어' },
+    { q: '"약속 시간에 늦지 않게 준비해야 ____." (돼 / 되)', a: '돼' },
+    { q: '"과녁 정중앙을 정확히 ____." (맞혔다 / 맞췄다)', a: '맞혔다' },
+    { q: '"선생님이 낸 어려운 퀴즈의 정답을 ____." (맞혔다 / 맞췄다)', a: '맞혔다' },
+    { q: '"친구와 함께 500조각 퍼즐을 ____." (맞혔다 / 맞췄다)', a: '맞췄다' },
+    { q: '"우리 반 모두 발을 ____ 행진했다." (맞혀 / 맞춰)', a: '맞춰' },
+    { q: '"나와 친구는 좋아하는 음식이 서로 ____." (다르다 / 틀리다)', a: '다르다' },
+    { q: '"받아쓰기 시험에서 아쉽게 두 문제나 ____." (달랐다 / 틀렸다)', a: '틀렸다' },
+    { q: '"쌍둥이 형제지만 성격은 아주 ____." (다르다 / 틀리다)', a: '다르다' },
+    { q: '"계산 과정을 다시 보니 곱셈이 ____." (달랐다 / 틀렸다)', a: '틀렸다' },
+    { q: '"오늘이 몇 월 ____인지 알고 있니?" (며칠 / 몇일)', a: '며칠' },
+    { q: '"오랜만에 만난 친구와 재미있게 ____." (얘기했다 / 예기했다)', a: '얘기했다' },
+    { q: '"어미 개가 귀여운 강아지 세 마리를 ____." (낳았다 / 나았다)', a: '낳았다' },
+    { q: '"약을 꼬박꼬박 먹었더니 감기가 금방 ____." (낳았다 / 나았다)', a: '나았다' },
+    { q: '"비 오는 날에는 자전거보다 버스가 더 ____." (낳다 / 낫다)', a: '낫다' },
+    { q: '"그 산은 높이가 ____ 아이들도 쉽게 오른다." (낮아 / 낫아)', a: '낮아' },
+    { q: '"공책 표지에 예쁜 이름표를 ____." (붙였다 / 부쳤다)', a: '붙였다' },
+    { q: '"할머니께 정성껏 쓴 편지를 우체국에서 ____." (붙였다 / 부쳤다)', a: '부쳤다' },
+    { q: '"비 오는 날 엄마가 맛있는 김치전을 ____." (붙였다 / 부쳤다)', a: '부쳤다' },
+    { q: '"봉투 오른쪽 위에 우표를 꼭 ____." (붙여라 / 부쳐라)', a: '붙여라' },
+    { q: '"내일 준비물은 ____ 챙겨 와야 한다." (반드시 / 반듯이)', a: '반드시' },
+    { q: '"책상 위에 공책을 ____ 놓아 두었다." (반드시 / 반듯이)', a: '반듯이' },
+    { q: '"선생님께서 우리에게 분수를 쉽게 ____." (가르치셨다 / 가리키셨다)', a: '가르치셨다' },
+    { q: '"친구가 손가락으로 하늘의 무지개를 ____." (가르켰다 / 가리켰다)', a: '가리켰다' },
+    { q: '"형이 나에게 자전거 타는 법을 ____." (가르쳐 주었다 / 가리켜 주었다)', a: '가르쳐 주었다' },
+    { q: '"표지판이 도서관으로 가는 방향을 ____ 있다." (가르키고 / 가리키고)', a: '가리키고' },
+    { q: '"공원에서 놀다가 아끼던 지우개를 ____." (잃어버렸다 / 잊어버렸다)', a: '잃어버렸다' },
+    { q: '"어제 외운 영어 단어를 깜빡 ____." (잃어버렸다 / 잊어버렸다)', a: '잊어버렸다' },
+    { q: '"오늘 아침에는 ____ 좋은 일이 생길 것 같다." (왠지 / 웬지)', a: '왠지' },
+    { q: '"평소보다 일찍 일어났으니 ____이야?" (웬일 / 왠일)', a: '웬일' },
+    { q: '"____ 감기가 나을 테니 걱정하지 마." (금세 / 금새)', a: '금세' },
+    { q: '"____ 추우니까 겉옷을 꼭 입고 나가렴." (웬만하면 / 왠만하면)', a: '웬만하면' },
+    { q: '"식사 전에는 손을 ____ 씻어야 한다." (깨끗이 / 깨끗히)', a: '깨끗이' },
+    { q: '"시험지를 제출하기 전에 ____ 살펴보았다." (꼼꼼히 / 꼼꼼이)', a: '꼼꼼히' },
+    { q: '"달리기 대회에서 우승하려고 매일 ____ 연습했다." (열심히 / 열심이)', a: '열심히' },
+    { q: '"도서관에서는 다른 사람을 위해 ____ 걸어야 한다." (조용히 / 조용이)', a: '조용히' },
+    { q: '"급하게 먹지 말고 꼭꼭 씹어 ____ 먹어라." (천천히 / 천천이)', a: '천천히' },
+    { q: '"어려운 수학 문제를 ____ 생각해 보았다." (곰곰이 / 곰곰히)', a: '곰곰이' },
+    { q: '"쉬는 시간마다 ____ 책을 읽는 습관을 들였다." (틈틈이 / 틈틈히)', a: '틈틈이' },
+    { q: '"친구들과 운동장에 ____ 줄을 섰다." (나란히 / 나란이)', a: '나란히' },
+    { q: '"소풍 가는 날이라 평소보다 ____ 일어났다." (일찍이 / 일찍히)', a: '일찍이' },
+    { q: '"보물 상자를 서랍 ____ 숨겨 두었다." (깊숙이 / 깊숙히)', a: '깊숙이' },
+    { q: '"저녁을 먹고 엄마를 도와 ____를 했다." (설거지 / 설겆이)', a: '설거지' },
+    { q: '"학교 앞 분식집에서 맛있는 ____를 사 먹었다." (떡볶이 / 떡뽁이)', a: '떡볶이' },
+    { q: '"오늘 급식 반찬으로 따뜻한 김치____가 나왔다." (찌개 / 찌게)', a: '찌개' },
+    { q: '"매콤하고 얼큰한 ____을 한 그릇 다 비웠다." (육개장 / 육계장)', a: '육개장' },
+    { q: '"설렁탕에는 아삭아삭한 ____가 잘 어울린다." (깍두기 / 깍뚜기)', a: '깍두기' },
+    { q: '"식탁 위에 밥그릇과 ____을 바르게 놓았다." (숟가락 / 숫가락)', a: '숟가락' },
+    { q: '"쓰러져도 다시 일어나는 ____처럼 포기하지 말자." (오뚝이 / 오뚜기)', a: '오뚝이' },
+    { q: '"우리 반에서 가장 장난을 잘 치는 ____ 친구다." (개구쟁이 / 개구장이)', a: '개구쟁이' },
+    { q: '"혼자서만 사탕을 다 가지려는 ____는 싫어." (욕심쟁이 / 욕심장이)', a: '욕심쟁이' },
+    { q: '"새 옷을 깔끔하게 차려입은 우리 형은 ____다." (멋쟁이 / 멋장이)', a: '멋쟁이' },
+    { q: '"우리 가족이 모두 건강하기를 바라는 것이 내 ____이다." (바람 / 바램)', a: '바람' },
+    { q: '"4학년 새 학기에 좋은 친구를 많이 ____." (사귀었다 / 사겼다)', a: '사귀었다' },
+    { q: '"오늘 아침에 단원평가 시험을 무사히 ____." (치렀다 / 치뤘다)', a: '치렀다' },
+    { q: '"집을 나서기 전에 현관문을 단단히 ____." (잠갔다 / 잠궜다)', a: '잠갔다' },
+    { q: '"할머니 댁에서 온 가족이 모여 김장을 ____." (담갔다 / 담궜다)', a: '담갔다' },
+    { q: '"집에 가는 길에 잠깐 문구점에 ____." (들렀다 / 들렸다)', a: '들렀다' },
+    { q: '"도서관에서 재미있는 만화책을 두 권 ____." (빌렸다 / 빌려줬다)', a: '빌렸다' },
+    { q: '"지우개가 없는 짝꿍에게 내 지우개를 ____." (빌렸다 / 빌려줬다)', a: '빌려줬다' },
+    { q: '"사과 ____에는 몸에 좋은 영양소가 많다." (껍질 / 껍데기)', a: '껍질' },
+    { q: '"바닷가에서 예쁜 조개____를 주웠다." (껍질 / 껍데기)', a: '껍데기' },
+    { q: '"방학이 끝나고 ____ 친구들을 만나니 반가웠다." (오랜만에 / 오랫만에)', a: '오랜만에' },
+    { q: '"우리는 운동장에서 ____ 숨바꼭질을 했다." (오랫동안 / 오랜동안)', a: '오랫동안' },
+    { q: '"내가 먼저 교실에 가서 기다리고 ____." (있을게 / 있을께)', a: '있을게' },
+    { q: '"내일은 내가 꼭 재미있는 책을 빌려 ____." (줄게 / 줄께)', a: '줄게' },
+    { q: '"지금은 바쁘니까 ____ 쉬는 시간에 이야기하자." (이따가 / 있다가)', a: '이따가' },
+    { q: '"교실에 조금만 더 ____ 같이 집에 가자." (이따가 / 있다가)', a: '있다가' },
+    { q: '"저 높은 산 ____에는 작은 마을이 있다." (너머 / 넘어)', a: '너머' },
+    { q: '"고양이가 낮은 담장을 훌쩍 ____ 갔다." (너머 / 넘어)', a: '넘어' },
+    { q: '"엄마가 간장에 감자를 맛있게 ____." (조렸다 / 졸였다)', a: '조렸다' },
+    { q: '"축구 경기 승부차기를 보며 마음을 ____." (조렸다 / 졸였다)', a: '졸였다' },
+    { q: '"밝은 노란색 옷을 입으니 멀리서도 눈에 잘 ____." (띈다 / 띤다)', a: '띈다' },
+    { q: '"선생님께서 따뜻한 미소를 ____ 우리를 반겨 주셨다." (띠며 / 띄며)', a: '띠며' },
+    { q: '"뜨거운 국을 숟가락으로 저어서 ____ 먹었다." (식혀 / 시켜)', a: '식혀' },
+    { q: '"생일 파티를 하려고 가족들과 피자를 ____ 먹었다." (식혀 / 시켜)', a: '시켜' },
+    { q: '"사과를 먹____ 배를 먹____ 마음대로 골라라." (든지 / 던지)', a: '든지' },
+    { q: '"어제 얼마나 열심히 놀았____ 오늘 아침에 못 일어났다." (든지 / 던지)', a: '던지' },
+    { q: '"비슷한 영어 단어가 많아서 자꾸 ____." (헷갈린다 / 햇갈린다)', a: '헷갈린다' },
+    { q: '"너무 황당한 장난을 당해서 정말 ____." (어이없다 / 어의없다)', a: '어이없다' },
+    { q: '"시끄러운 소리가 나자 사람들이 ____을 찌푸렸다." (눈살 / 눈쌀)', a: '눈살' },
+    { q: '"바닷물 맛을 살짝 보니 아주 ____." (짭짤하다 / 짭잘하다)', a: '짭짤하다' },
+    { q: '"수업 전에 뭉뚝해진 연필을 뾰족하게 ____." (깎았다 / 깍았다)', a: '깎았다' },
+    { q: '"달리기 전에 풀린 신발 끈을 단단히 ____." (묶었다 / 묵었다)', a: '묶었다' },
+    { q: '"프라이팬에 김치와 밥을 맛있게 ____." (볶았다 / 복았다)', a: '볶았다' },
+    { q: '"밥을 먹은 뒤에는 이를 구석구석 깨끗이 ____." (닦았다 / 닥았다)', a: '닦았다' },
+    { q: '"주말에 아빠와 강가에 가서 ____를 했다." (낚시 / 낙시)', a: '낚시' },
+    { q: '"새로 산 종이 책은 두께가 아주 ____." (얇다 / 얄다)', a: '얇다' },
+    { q: '"우리 학교 운동장은 다른 학교보다 훨씬 ____." (넓다 / 널다)', a: '넓다' },
+    { q: '"가을 하늘이 구름 한 점 없이 아주 ____." (파랗다 / 파라타)', a: '파랗다' },
+    { q: '"보름달이 쟁반처럼 아주 ____." (동그랗다 / 동그라타)', a: '동그랗다' },
+    { q: '"겨울에 내린 눈이 온 세상을 ____ 덮었다." (하얗게 / 하야케)', a: '하얗게' }
   ],
   english: [
-    { q: '[영어 단어] "만화책"을 영어로 쓰세요. (띄어쓰기 포함)', a: 'comic book' },
-    { q: '[영어 단어] 숫자 "100 (백)"을 영어로 쓰세요.', a: 'hundred' },
-    { q: '[영어 단어] 숫자 "1000 (천)"을 영어로 쓰세요.', a: 'thousand' },
-    { q: '[영어 단어] "필통"을 영어로 쓰세요. (띄어쓰기 포함)', a: 'pencil case' },
-    { q: '[영어 단어] "치마"를 영어로 쓰세요.', a: 'skirt' },
-    { q: '[영어 단어] "예쁜"을 영어로 쓰세요.', a: 'pretty' },
-    { q: '[영어 단어] "지우개"를 영어로 쓰세요.', a: 'eraser' },
-    { q: '[영어 단어] "생각(아이디어)"을 영어로 쓰세요.', a: 'idea' },
-    { q: '[영어 단어] "아침식사"를 영어로 쓰세요.', a: 'breakfast' },
-    { q: '[영어 단어] "저녁식사"를 영어로 쓰세요.', a: 'dinner' },
-    { q: '[영어 단어] 숫자 "11"을 영어로 쓰세요.', a: 'eleven' },
-    { q: '[영어 단어] 숫자 "12"를 영어로 쓰세요.', a: 'twelve' },
-    { q: '[영어 단어] 숫자 "20"을 영어로 쓰세요.', a: 'twenty' },
-    { q: '[영어 단어] 숫자 "30"을 영어로 쓰세요.', a: 'thirty' },
-    { q: '[영어 단어] 숫자 "40"을 영어로 쓰세요.', a: 'forty' },
-    { q: '[영어 단어] 숫자 "50"을 영어로 쓰세요.', a: 'fifty' },
-    { q: '[영어 단어] 숫자 "80"을 영어로 쓰세요.', a: 'eighty' },
-    { q: '[영어 단어] "영화"를 영어로 쓰세요.', a: 'movie' },
-    { q: '[영어 단어] "음악"을 영어로 쓰세요.', a: 'music' },
-    { q: '[영어 단어] "학교"를 영어로 쓰세요.', a: 'school' },
-    { q: '[영어 단어] "시간"을 영어로 쓰세요.', a: 'time' },
-    { q: '[영어 단어] "날씨"를 영어로 쓰세요.', a: 'weather' },
-    { q: '[영어 단어] "의사"를 영어로 쓰세요.', a: 'doctor' },
-    { q: '[영어 단어] "간호사"를 영어로 쓰세요.', a: 'nurse' },
-    { q: '[영어 단어] "화가"를 영어로 쓰세요.', a: 'painter' },
-    { q: '[영어 단어] "조종사"를 영어로 쓰세요.', a: 'pilot' },
-    { q: '[영어 단어] "선생님"을 영어로 쓰세요.', a: 'teacher' },
-    { q: '[영어 단어] "삼촌"을 영어로 쓰세요.', a: 'uncle' },
-    { q: '[영어 단어] "작가"를 영어로 쓰세요.', a: 'writer' },
-    { q: '[영어 단어] "농부"를 영어로 쓰세요.', a: 'farmer' },
-    { q: '[영어 단어] "가수"를 영어로 쓰세요.', a: 'singer' },
-    { q: '[영어 단어] "요리사"를 영어로 쓰세요.', a: 'cook' }
+    { q: '"만화책"을 영어로 쓰세요.', a: 'comic book' },
+    { q: '"생각(아이디어)"을 영어로 쓰세요.', a: 'idea' },
+    { q: '"필통"을 영어로 쓰세요.', a: 'pencil case' },
+    { q: '"치마"를 영어로 쓰세요.', a: 'skirt' },
+    { q: '"가지고 가다"를 영어로 쓰세요.', a: 'take' },
+    { q: '"장난감 차"를 영어로 쓰세요.', a: 'toy car' },
+    { q: '"예쁜"을 영어로 쓰세요.', a: 'pretty' },
+    { q: '"코트"를 영어로 쓰세요.', a: 'coat' },
+    { q: '"얼마나"를 영어로 쓰세요.', a: 'how' },
+    { q: '"지우개"를 영어로 쓰세요.', a: 'eraser' },
+    { q: '"연필"을 영어로 쓰세요.', a: 'pencil' },
+    { q: '"인형"을 영어로 쓰세요.', a: 'doll' },
+    { q: '"아침식사"를 영어로 쓰세요.', a: 'breakfast' },
+    { q: '"저녁식사"를 영어로 쓰세요.', a: 'dinner' },
+    { q: '"재미있는"을 영어로 쓰세요.', a: 'fun' },
+    { q: '"영화"를 영어로 쓰세요.', a: 'movie' },
+    { q: '"음악"을 영어로 쓰세요.', a: 'music' },
+    { q: '"학교"를 영어로 쓰세요.', a: 'school' },
+    { q: '"시간"을 영어로 쓰세요.', a: 'time' },
+    { q: '"수업(교실)"을 영어로 쓰세요.', a: 'class' },
+    { q: '"날씨"를 영어로 쓰세요.', a: 'weather' },
+    { q: '"침대"를 영어로 쓰세요.', a: 'bed' },
+    { q: '"멋진, 시원한"을 영어로 쓰세요.', a: 'cool' },
+    { q: '"의사"를 영어로 쓰세요.', a: 'doctor' },
+    { q: '"모델"을 영어로 쓰세요.', a: 'model' },
+    { q: '"간호사"를 영어로 쓰세요.', a: 'nurse' },
+    { q: '"화가"를 영어로 쓰세요.', a: 'painter' },
+    { q: '"조종사"를 영어로 쓰세요.', a: 'pilot' },
+    { q: '"선생님"을 영어로 쓰세요.', a: 'teacher' },
+    { q: '"삼촌"을 영어로 쓰세요.', a: 'uncle' },
+    { q: '"작가"를 영어로 쓰세요.', a: 'writer' },
+    { q: '"무용수(댄서)"를 영어로 쓰세요.', a: 'dancer' },
+    { q: '"농부"를 영어로 쓰세요.', a: 'farmer' },
+    { q: '"가수"를 영어로 쓰세요.', a: 'singer' },
+    { q: '"요리사"를 영어로 쓰세요.', a: 'cook' },
+    { q: '숫자 "3"을 영어로 쓰세요.', a: 'three' },
+    { q: '숫자 "4"를 영어로 쓰세요.', a: 'four' },
+    { q: '숫자 "5"를 영어로 쓰세요.', a: 'five' },
+    { q: '숫자 "7"을 영어로 쓰세요.', a: 'seven' },
+    { q: '숫자 "8"을 영어로 쓰세요.', a: 'eight' },
+    { q: '숫자 "9"를 영어로 쓰세요.', a: 'nine' },
+    { q: '숫자 "10"을 영어로 쓰세요.', a: 'ten' },
+    { q: '숫자 "11"을 영어로 쓰세요.', a: 'eleven' },
+    { q: '숫자 "12"를 영어로 쓰세요.', a: 'twelve' },
+    { q: '숫자 "13"을 영어로 쓰세요.', a: 'thirteen' },
+    { q: '숫자 "14"를 영어로 쓰세요.', a: 'fourteen' },
+    { q: '숫자 "15"를 영어로 쓰세요.', a: 'fifteen' },
+    { q: '숫자 "16"을 영어로 쓰세요.', a: 'sixteen' },
+    { q: '숫자 "17"을 영어로 쓰세요.', a: 'seventeen' },
+    { q: '숫자 "18"을 영어로 쓰세요.', a: 'eighteen' },
+    { q: '숫자 "19"를 영어로 쓰세요.', a: 'nineteen' },
+    { q: '숫자 "20"을 영어로 쓰세요.', a: 'twenty' },
+    { q: '숫자 "30"을 영어로 쓰세요.', a: 'thirty' },
+    { q: '숫자 "40"을 영어로 쓰세요.', a: 'forty' },
+    { q: '숫자 "50"을 영어로 쓰세요.', a: 'fifty' },
+    { q: '숫자 "60"을 영어로 쓰세요.', a: 'sixty' },
+    { q: '숫자 "70"을 영어로 쓰세요.', a: 'seventy' },
+    { q: '숫자 "80"을 영어로 쓰세요.', a: 'eighty' },
+    { q: '숫자 "100 (백)"을 영어로 쓰세요.', a: 'hundred' },
+    { q: '숫자 "1000 (천)"을 영어로 쓰세요.', a: 'thousand' },
+    { q: '"만화책" c _ m i c  b o o k 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"100(백)" h u n d r _ d 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"1000(천)" t h o u s _ n d 에서 빈칸 알파벳 1개는?', a: 'a' },
+    { q: '"필통" p e n c _ l  c a s e 에서 빈칸 알파벳 1개는?', a: 'i' },
+    { q: '"치마" s k _ r t 에서 빈칸 알파벳 1개는?', a: 'i' },
+    { q: '"예쁜" p r e t _ y 에서 빈칸 알파벳 1개는?', a: 't' },
+    { q: '"코트" c _ a t 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"지우개" e r _ s e r 에서 빈칸 알파벳 1개는?', a: 'a' },
+    { q: '"생각" i d _ a 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"가지고 가다" t _ k e 에서 빈칸 알파벳 1개는?', a: 'a' },
+    { q: '"장난감" t _ y 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"아침식사" b r e a k f _ s t 에서 빈칸 알파벳 1개는?', a: 'a' },
+    { q: '"저녁식사" d i n _ e r 에서 빈칸 알파벳 1개는?', a: 'n' },
+    { q: '"영화" m o v _ e 에서 빈칸 알파벳 1개는?', a: 'i' },
+    { q: '"음악" m u s _ c 에서 빈칸 알파벳 1개는?', a: 'i' },
+    { q: '"학교" s c h _ o l 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"시간" t _ m e 에서 빈칸 알파벳 1개는?', a: 'i' },
+    { q: '"날씨" w e a t h _ r 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"수업(교실)" c l _ s s 에서 빈칸 알파벳 1개는?', a: 'a' },
+    { q: '"재미있는" f _ n 에서 빈칸 알파벳 1개는?', a: 'u' },
+    { q: '"의사" d o c t _ r 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"간호사" n u r _ e 에서 빈칸 알파벳 1개는?', a: 's' },
+    { q: '"화가" p a i n t _ r 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"조종사" p i l _ t 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"선생님" t e a c h _ r 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"삼촌" u n c _ e 에서 빈칸 알파벳 1개는?', a: 'l' },
+    { q: '"작가" w r i t _ r 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"무용수" d a n c _ r 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"농부" f a r m _ r 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"가수" s i n g _ r 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"모델" m o d _ l 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"요리사" c _ o k 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"멋진" c o _ l 에서 빈칸 알파벳 1개는?', a: 'o' },
+    { q: '"숫자 11" e l e v _ n 에서 빈칸 알파벳 1개는?', a: 'e' },
+    { q: '"숫자 12" t w e l _ e 에서 빈칸 알파벳 1개는?', a: 'v' },
+    { q: '"숫자 20" t w e n _ y 에서 빈칸 알파벳 1개는?', a: 't' },
+    { q: '"숫자 30" t h i r _ y 에서 빈칸 알파벳 1개는?', a: 't' },
+    { q: '"숫자 40" f o r _ y 에서 빈칸 알파벳 1개는?', a: 't' },
+    { q: '"숫자 50" f i f _ y 에서 빈칸 알파벳 1개는?', a: 't' },
+    { q: '"숫자 90" n i n e _ y 에서 빈칸 알파벳 1개는?', a: 't' }
   ],
-  trivia: [
-    { q: '[동요 빈칸] "반짝반짝 작은 별 아름답게 비치네 서쪽 하늘에서도 동쪽 (   )에서도"', a: '하늘' },
-    { q: '[동요 빈칸] "산토끼 토끼야 어디를 가느냐 (   ) 뛰면서 어디를 가느냐"', a: '깡충깡충' },
-    { q: '[동요 빈칸] "학교 종이 땡땡땡 어서 모이자 (   )이 우리를 기다리신다"', a: '선생님' },
-    { q: '[동요 빈칸] "송아지 송아지 얼룩 송아지 엄마 소도 얼룩소 엄마 (   )"', a: '닮았네' },
-    { q: '[동요 빈칸] "나비야 나비야 이리 날아오너라 (   ) 나비 흰 나비 춤을 추며 오너라"', a: '노랑' },
-    { q: '[애니 상식] <짱구는 못말려>에서 짱구가 키우는 하얀 강아지 이름은?', a: '흰둥이' },
-    { q: '[애니 상식] <포켓몬스터>에서 지우의 파트너인 노란색 전기 포켓몬은?', a: '피카츄' },
-    { q: '[애니 상식] <겨울왕국>에서 얼음 마법을 쓰는 언니의 이름은?', a: '엘사' },
-    { q: '[애니 상식] <신비아파트>에서 초록색 도깨비의 이름은?', a: '신비' },
-    { q: '[애니 상식] <캐치! 티니핑>에서 로미의 대표 파트너인 분홍색 티니핑은?', a: '하츄핑' },
-    { q: '[역사 상식] 한글(훈민정음)을 창제하신 조선의 왕은 누구인가요?', a: '세종대왕' },
-    { q: '[역사 상식] 임진왜란 때 거북선으로 왜군을 물리친 장군은 누구인가요?', a: '이순신' },
-    { q: '[역사 상식] 고구려, 백제, 신라 중 삼국을 통일한 나라는 어디인가요?', a: '신라' },
-    { q: '[역사 상식] 단군왕검이 세운 우리나라 최초의 국가는 어디인가요?', a: '고조선' },
-    { q: '[역사 상식] 1919년 3월 1일에 일어난 독립 운동을 무엇이라고 하나요?', a: '삼일운동' },
-    { q: '[일반 상식] 우리나라의 수도는 어디인가요?', a: '서울' },
-    { q: '[일반 상식] 태양계 행성 중 가장 큰 행성은 무엇인가요?', a: '목성' },
-    { q: '[일반 상식] 식물이 햇빛을 받아 양분을 만드는 과정을 무엇이라고 하나요?', a: '광합성' },
-    { q: '[일반 상식] 우리나라에서 가장 높은 산(한반도 전체 기준)은 어디인가요?', a: '백두산' },
-    { q: '[일반 상식] 1년 중 낮의 길이가 가장 긴 절기를 무엇이라고 하나요?', a: '하지' }
+  song_ani: [
+    { q: '"반짝반짝 작은 별 아름답게 비치네 서쪽 하늘에서도 동쪽 (   )에서도"', a: '하늘' },
+    { q: '"산토끼 토끼야 어디를 가느냐 (   ) 뛰면서 어디를 가느냐"', a: '깡충깡충' },
+    { q: '"학교 종이 땡땡땡 어서 모이자 (   )이 우리를 기다리신다"', a: '선생님' },
+    { q: '"송아지 송아지 얼룩 송아지 엄마 소도 얼룩소 엄마 (   )"', a: '닮았네' },
+    { q: '"나비야 나비야 이리 날아오너라 (   ) 나비 흰 나비 춤을 추며 오너라"', a: '노랑' },
+    { q: '"곰 세 마리가 한 집에 있어 아빠 곰 엄마 곰 (   ) 곰"', a: '애기' },
+    { q: '"떴다 떴다 (   ) 날아라 날아라 높이 높이 날아라"', a: '비행기' },
+    { q: '"엄마가 섬 그늘에 (   ) 따러 가면 아기가 혼자 남아 집을 보다가"', a: '굴' },
+    { q: '"개울가에 (   ) 한 마리 꼬물꼬물 헤엄치다 뒷다리가 쏙 앞다리가 쏙"', a: '올챙이' },
+    { q: '"나의 살던 고향은 꽃 피는 산골 복숭아꽃 살구꽃 아기 (   )"', a: '진달래' },
+    { q: '"동구 밖 (   ) 길 아카시아 꽃이 활짝 폈네"', a: '과수원' },
+    { q: '"아기 (   ) 뚜루루 뚜루 귀여운 뚜루루 뚜루 바닷속"', a: '상어' },
+    { q: '"정글 숲을 지나서 가자 엉금엉금 기어서 가자 늪지대가 나타나면 (   )가 나온다"', a: '악어떼' },
+    { q: '"울퉁불퉁 멋진 몸매에 빨간 옷을 입고 새콤달콤 향기 풍기는 멋쟁이 (   )"', a: '토마토' },
+    { q: '"나뭇가지에 실처럼 날아든 (   ) 엄마가 안아주는 따뜻한 솜사탕"', a: '솜사탕' },
+    { q: '"텔레비전에 내가 나왔으면 정말 좋겠네 정말 좋겠네 춤추고 (   )하는 예쁜 내 얼굴"', a: '노래' },
+    { q: '"둥근 해가 떴습니다 자리에서 일어나서 제일 먼저 (   )를 닦자"', a: '이' },
+    { q: '"머리 어깨 무릎 발 무릎 발 머리 어깨 무릎 발 무릎 발 귀 (   ) 입"', a: '코' },
+    { q: '"작은 연못에 (   ) 한 마리 개굴개굴 노래를 한다"', a: '개구리' },
+    { q: '"어린 송아지가 부뚜막에 앉아 울고 있어요 엄마 엄마 (   ) 엄마"', a: '엉덩이' },
+    { q: '"아빠 힘내세요 우리가 있잖아요 아빠 힘내세요 (   ) 있어요"', a: '우리가' },
+    { q: '"파란 하늘 파란 하늘 꿈이 드리운 푸른 언덕에 아기 (   ) 여럿이 풀을 뜯고 놀아요"', a: '염소' },
+    { q: '"깊은 산속 (   ) 누가 와서 먹나요 맑고 맑은 옹달샘 누가 와서 먹나요"', a: '옹달샘' },
+    { q: '"푸른 하늘 은하수 하얀 쪽배엔 계수나무 한 나무 (   ) 한 마리"', a: '토끼' },
+    { q: '"달 달 무슨 달 쟁반같이 둥근 달 어디 어디 떴나 (   ) 위에 떴지"', a: '남산' },
+    { q: '"까치 까치 설날은 어저께고요 우리 우리 설날은 (   )래요"', a: '오늘이' },
+    { q: '"울면 안 돼 울면 안 돼 산타 할아버지는 우는 아이에게 (   )을 안 주신대"', a: '선물' },
+    { q: '"루돌프 사슴 코는 매우 반짝이는 코 만일 내가 봤다면 (   ) 붙는다 했겠지"', a: '불' },
+    { q: '"종소리 울려라 종소리 울려 우리 썰매 빨리 달려 종소리 (   )"', a: '울려라' },
+    { q: '"똑같아요 똑같아요 우리 아기 (   )도 똑같아요"', a: '웃음' },
+    { q: '"코끼리 아저씨는 (   )가 손이래 과자를 주면은 코로 받지요"', a: '코' },
+    { q: '"멋쟁이 토마토 나는야 주스 될 거야 나는야 (   ) 될 거야"', a: '케첩' },
+    { q: '"사과 같은 내 얼굴 예쁘기도 하지요 눈도 반짝 코도 반짝 (   )도 반짝반짝"', a: '입' },
+    { q: '"그대로 멈춰라 즐겁게 춤을 추다가 그대로 (   )"', a: '멈춰라' },
+    { q: '"작은 별 반짝반짝 작은 별 아름답게 비치네 (   ) 하늘에서도 서쪽 하늘에서도"', a: '동쪽' },
+    { q: '"우리 집에 왜 왔니 왜 왔니 왜 왔니 (   ) 찾으러 왔단다 왔단다 왔단다"', a: '꽃' },
+    { q: '"비행기 떴다 떴다 비행기 날아라 날아라 높이 높이 날아라 우리 (   )"', a: '비행기' },
+    { q: '"섬집 아기 아기는 잠을 곤히 자고 있지만 갈매기 울음소리 맘이 (   )"', a: '설레어' },
+    { q: '"고향의 봄 그 속에서 놀던 때가 (   )습니다"', a: '그립' },
+    { q: '"어린이날 노래 날아라 새들아 푸른 하늘을 달려라 냇물아 푸른 (   )을"', a: '벌판' },
+    { q: '"스승의 은혜는 하늘 같아서 우러러 볼수록 (   )만 지네"', a: '높아' },
+    { q: '"어머니의 은혜 낳실 제 괴로움 다 잊으시고 기를 제 밤낮으로 애쓰는 (   )"', a: '마음' },
+    { q: '"무궁화 꽃이 피었습니다" 놀이를 할 때 술래가 외치는 우리나라 나라꽃은?', a: '무궁화' },
+    { q: '"꼬마 눈사람" 동요에서 눈사람의 코는 주로 어떤 채소로 만드나요?', a: '당근' },
+    { q: '"구슬비" 동요에서 송알송알 싸리잎에 은구슬처럼 내리는 것은?', a: '비' },
+    { q: '<짱구는 못말려>에서 짱구가 키우는 하얀 강아지 이름은?', a: '흰둥이' },
+    { q: '<짱구는 못말려>에서 짱구가 가장 좋아하는 별 모양 초코 과자 이름은?', a: '초코비' },
+    { q: '<짱구는 못말려>에서 짱구가 좋아하는 정의의 영웅 캐릭터는?', a: '액션가면' },
+    { q: '<짱구는 못말려>에서 짱구의 여동생 이름은?', a: '짱아' },
+    { q: '<짱구는 못말려>에서 콧물을 늘 흘리고 돌을 좋아하는 친구 이름은?', a: '맹구' },
+    { q: '<짱구는 못말려>에서 떡잎마을 방범대 대장 역할을 자주 하는 친구는?', a: '철수' },
+    { q: '<짱구는 못말려>에서 토끼 인형을 때리며 스트레스를 푸는 여자 친구는?', a: '유리' },
+    { q: '<짱구는 못말려>에서 주먹밥 머리를 한 겁 많은 친구 이름은?', a: '훈이' },
+    { q: '<짱구는 못말려>에서 짱구 아빠의 이름은?', a: '신형만' },
+    { q: '<짱구는 못말려>에서 짱구 엄마의 이름은?', a: '봉미선' },
+    { q: '<포켓몬스터>에서 지우의 파트너인 노란색 전기 포켓몬은?', a: '피카츄' },
+    { q: '<포켓몬스터>에서 꼬리에 불꽃이 붙어 있는 빨간색 도마뱀 포켓몬은?', a: '파이리' },
+    { q: '<포켓몬스터>에서 파란색 거북이 모양의 물 타입 포켓몬은?', a: '꼬부기' },
+    { q: '<포켓몬스터>에서 등에 식물의 씨앗을 짊어지고 있는 풀 타입 포켓몬은?', a: '이상해씨' },
+    { q: '<포켓몬스터>에서 다양한 타입으로 진화할 수 있는 갈색 여우 포켓몬은?', a: '이브이' },
+    { q: '<포켓몬스터>에서 피카츄를 잡으려고 따라다니는 악당 조직 이름은?', a: '로켓단' },
+    { q: '<포켓몬스터>에서 로켓단과 함께 다니며 사람 말을 하는 고양이 포켓몬은?', a: '나옹' },
+    { q: '<포켓몬스터>에서 포켓몬을 잡을 때 던지는 빨간색과 흰색 공의 이름은?', a: '몬스터볼' },
+    { q: '<포켓몬스터>에서 먹기만 하고 잠만 자는 거대한 포켓몬 이름은?', a: '잠만보' },
+    { q: '<포켓몬스터>에서 노래를 부르면 듣는 사람을 잠들게 만드는 분홍색 포켓몬은?', a: '푸린' },
+    { q: '<겨울왕국>에서 얼음 마법을 쓰는 언니의 이름은?', a: '엘사' },
+    { q: '<겨울왕국>에서 엘사의 동생 이름은?', a: '안나' },
+    { q: '<겨울왕국>에서 당근 코를 가진 말하는 눈사람 이름은?', a: '올라프' },
+    { q: '<겨울왕국>에서 크리스토프와 함께 다니는 순록의 이름은?', a: '스벤' },
+    { q: '<신비아파트>에서 초록색 도깨비의 이름은?', a: '신비' },
+    { q: '<신비아파트>에서 노란색 사투리를 쓰는 도깨비 이름은?', a: '금비' },
+    { q: '<신비아파트>에서 누나 하리의 남동생 이름은?', a: '구두리' },
+    { q: '<신비아파트>에서 퇴마사로 활약하는 검은 머리 남자아이 이름은?', a: '최강림' },
+    { q: '<캐치! 티니핑>에서 로미의 대표 파트너인 분홍색 티니핑은?', a: '하츄핑' },
+    { q: '<캐치! 티니핑>에서 티니핑들을 캐치하는 주인공 공주의 이름은?', a: '로미' },
+    { q: '<뽀롱뽀롱 뽀로로>에서 뽀로로와 함께 사는 초록색 아기 공룡은?', a: '크롱' },
+    { q: '<뽀롱뽀롱 뽀로로>에서 요리를 잘하는 분홍색 비버 친구는?', a: '루피' },
+    { q: '<뽀롱뽀롱 뽀로로>에서 발명을 좋아하는 사막여우 친구는?', a: '에디' },
+    { q: '<뽀롱뽀롱 뽀로로>에서 덩치가 크고 힘센 하얀 북극곰 친구는?', a: '포비' },
+    { q: '<뽀롱뽀롱 뽀로로>에서 분홍색 모자를 쓴 여자 펭귄 친구는?', a: '패티' },
+    { q: '<도라에몽>에서 도라에몽이 머리에 꽂고 하늘을 나는 도구는?', a: '대나무헬리콥터' },
+    { q: '<도라에몽>에서 도라에몽이 도와주는 안경 쓴 남자아이 이름은?', a: '노진구' },
+    { q: '<도라에몽>에서 어디든 원하는 곳으로 갈 수 있는 분홍색 문 도구는?', a: '어디로든문' },
+    { q: '<도라에몽>에서 도라에몽이 가장 좋아하는 단팥빵 간식은?', a: '도라야키' },
+    { q: '<도라에몽>에서 노래 부르기를 좋아하는 덩치 큰 골목대장 친구는?', a: '퉁퉁이' },
+    { q: '<명탐정 코난>에서 어린아이가 되기 전 코난의 본래 이름은?', a: '남도일' },
+    { q: '<명탐정 코난>에서 코난이 목소리를 변조할 때 쓰는 나비 모양 도구는?', a: '나비넥타이' },
+    { q: '<주토피아>에서 경찰관이 된 토끼 주인공의 이름은?', a: '주디' },
+    { q: '<주토피아>에서 주디와 파트너가 되는 여우 이름은?', a: '닉' },
+    { q: '<토이 스토리>에서 카우보이 모자를 쓴 장난감 주인공 이름은?', a: '우디' },
+    { q: '<토이 스토리>에서 "무한한 공간 저 너머로!"를 외치는 우주 전사 장난감은?', a: '버즈' },
+    { q: '<인사이드 아웃>에서 라일리의 머릿속 노란색 감정 캐릭터는?', a: '기쁨이' },
+    { q: '<인사이드 아웃>에서 파란색 안경을 쓰고 눈물을 자주 흘리는 감정 캐릭터는?', a: '슬픔이' },
+    { q: '<인사이드 아웃>에서 화가 나면 머리에서 불이 솟는 빨간색 감정 캐릭터는?', a: '버럭이' },
+    { q: '<스폰지밥>에서 스폰지밥이 일하는 햄버거 가게 이름은?', a: '집게리아' },
+    { q: '<스폰지밥>에서 스폰지밥의 가장 친한 분홍색 불가사리 친구는?', a: '뚱이' },
+    { q: '<스폰지밥>에서 클라리넷 연주를 좋아하는 문어 이웃의 이름은?', a: '징징이' },
+    { q: '<스폰지밥>에서 스폰지밥이 키우는 애완 달팽이 이름은?', a: '핑핑이' },
+    { q: '<브레드 이발소>에서 천재 이발사로 나오는 식빵 캐릭터 이름은?', a: '브레드' },
+    { q: '<브레드 이발소>에서 브레드의 조수로 일하는 우유 캐릭터 이름은?', a: '윌크' }
+  ],
+  history_common: [
+    { q: '한글(훈민정음)을 창제하신 조선의 왕은 누구인가요?', a: '세종대왕' },
+    { q: '임진왜란 때 거북선으로 왜군을 물리친 장군은 누구인가요?', a: '이순신' },
+    { q: '고구려, 백제, 신라 중 삼국을 통일한 나라는 어디인가요?', a: '신라' },
+    { q: '단군왕검이 세운 우리나라 최초의 국가는 어디인가요?', a: '고조선' },
+    { q: '1919년 3월 1일에 일어난 독립 운동을 무엇이라고 하나요? (한글로)', a: '삼일운동' },
+    { q: '고구려의 영토를 만주 지역까지 가장 넓게 확장한 왕은 누구인가요?', a: '광개토대왕' },
+    { q: '대한민국 임시정부를 이끌고 <백범일지>를 쓴 독립운동가는?', a: '김구' },
+    { q: '하얼빈 역에서 이토 히로부미를 처단한 독립운동가는 누구인가요?', a: '안중근' },
+    { q: '천안 아우내 장터에서 만세 운동을 이끌었던 여성 독립운동가는?', a: '유관순' },
+    { q: '수원 화성을 설계하고 거중기를 만든 조선의 실학자는?', a: '정약용' },
+    { q: '세종대왕 때 해시계(앙부일구)와 물시계(자격루)를 만든 과학자는?', a: '장영실' },
+    { q: '조선을 건국한 첫 번째 왕(태조)의 이름은 누구인가요?', a: '이성계' },
+    { q: '조선 시대의 수도였던 지금의 서울을 옛날에 무엇이라 불렀나요?', a: '한양' },
+    { q: '조선의 법궁으로 서울에 있는 가장 크고 대표적인 궁궐 이름은?', a: '경복궁' },
+    { q: '신라 시대에 경주에 세워진, 석가탑과 다보탑이 있는 절은?', a: '불국사' },
+    { q: '신라 선덕여왕 때 별을 관측하기 위해 경주에 만든 돌탑은?', a: '첨성대' },
+    { q: '고려 시대에 비취색 빛깔로 세계적으로 유명해진 도자기는?', a: '고려청자' },
+    { q: '고려 시대에 몽골의 침입을 부처의 힘으로 막기 위해 만든 목판은?', a: '팔만대장경' },
+    { q: '1592년 일본이 조선을 침략하여 일어난 7년간의 전쟁 이름은?', a: '임진왜란' },
+    { q: '1945년 8월 15일 우리나라가 일본에서 독립한 날을 기념하는 국경일은?', a: '광복절' },
+    { q: '신라에서 나라를 이끌 젊은 인재를 기르기 위해 만든 청소년 단체는?', a: '화랑도' },
+    { q: '고려를 건국하고 후삼국을 통일한 왕은 누구인가요?', a: '왕건' },
+    { q: '세종대왕이 만든 한글의 원래 이름은 무엇인가요?', a: '훈민정음' },
+    { q: '경주 토함산에 있는 인공 석굴 사원으로 본존불이 모셔진 유산은?', a: '석굴암' },
+    { q: '고구려가 망한 뒤 대조영이 만주에 세운 나라는 어디인가요?', a: '발해' },
+    { q: '신라의 삼국 통일에 큰 공을 세운 명장군은 누구인가요?', a: '김유신' },
+    { q: '고구려에서 살수대첩으로 수나라 군대를 크게 물리친 장군은?', a: '을지문덕' },
+    { q: '고려에서 귀주대첩으로 거란의 군대를 물리친 장군은?', a: '강감찬' },
+    { q: '조선 시대에 비의 양을 측정하기 위해 만든 세계 최초의 기구는?', a: '측우기' },
+    { q: '조선 시대에 김정호가 전국을 돌아다니며 만든 정밀한 지도는?', a: '대동여지도' },
+    { q: '오만원권 지폐에 그려진 조선 시대의 예술가이자 율곡 이이의 어머니는?', a: '신사임당' },
+    { q: '오천원권 지폐에 그려진 조선 시대의 학자는 누구인가요?', a: '이이' },
+    { q: '천원권 지폐에 그려진 조선 시대의 성리학자는 누구인가요?', a: '이황' },
+    { q: '만원권 지폐에 그려진 조선의 왕은 누구인가요?', a: '세종대왕' },
+    { q: '고조선의 건국을 기념하는 10월 3일 국경일은 무엇인가요?', a: '개천절' },
+    { q: '한글 반포를 기념하는 10월 9일 국경일은 무엇인가요?', a: '한글날' },
+    { q: '대한민국 헌법이 제정된 날을 기념하는 7월 17일은 무엇인가요?', a: '제헌절' },
+    { q: '임진왜란 때 행주산성에서 왜군을 크게 물리친 장군은?', a: '권율' },
+    { q: '조선 시대에 백성들이 억울한 일을 왕에게 알리기 위해 치던 북은?', a: '신문고' },
+    { q: '조선 시대에 왕의 명령을 받아 지방 관리의 잘못을 몰래 살피던 관리는?', a: '암행어사' },
+    { q: '청동기 시대에 족장의 무덤으로 쓰인 큰 돌 구조물은?', a: '고인돌' },
+    { q: '신석기 시대에 곡식을 저장하기 위해 만든 뾰족한 바닥의 토기는?', a: '빗살무늬토기' },
+    { q: '신라의 수도였던 경주의 옛 이름은 무엇인가요?', a: '서라벌' },
+    { q: '고려의 수도였던 지금의 개성은 옛날에 무엇이라 불렀나요?', a: '개경' },
+    { q: '고구려를 세운 첫 번째 왕의 이름은 누구인가요?', a: '주몽' },
+    { q: '백제를 세운 첫 번째 왕의 이름은 누구인가요?', a: '온조' },
+    { q: '신라를 세운 첫 번째 왕의 이름은 누구인가요?', a: '박혁거세' },
+    { q: '조선 시대에 하얗고 깨끗한 빛깔로 만들어진 대표적인 도자기는?', a: '백자' },
+    { q: '고려 시대에 세계 최초로 금속 활자로 인쇄되어 현존하는 가장 오래된 책은?', a: '직지심체요절' },
+    { q: '우리나라에서 해가 가장 먼저 뜨는 동해의 아름다운 섬은?', a: '독도' },
+    { q: '우리나라의 수도는 어디인가요?', a: '서울' },
+    { q: '태양계 행성 중 가장 큰 행성은 무엇인가요?', a: '목성' },
+    { q: '식물이 햇빛을 받아 양분을 만드는 과정을 무엇이라고 하나요?', a: '광합성' },
+    { q: '한반도에서 가장 높은 산은 어디인가요?', a: '백두산' },
+    { q: '대한민국(남한)에서 가장 높은 제주도의 산은 어디인가요?', a: '한라산' },
+    { q: '1년 중 낮의 길이가 가장 긴 절기를 무엇이라고 하나요?', a: '하지' },
+    { q: '1년 중 밤의 길이가 가장 긴 절기를 무엇이라고 하나요?', a: '동지' },
+    { q: '우리나라의 국기 이름은 무엇인가요?', a: '태극기' },
+    { q: '우리나라를 상징하는 나라꽃은 무엇인가요?', a: '무궁화' },
+    { q: '태양계에는 모두 몇 개의 행성이 있나요? (숫자만)', a: '8' },
+    { q: '태양에서 가장 가까운 행성은 무엇인가요?', a: '수성' },
+    { q: '붉은 행성이라 불리며 지구 바로 바깥쪽에 있는 행성은?', a: '화성' },
+    { q: '아름다운 고리를 가지고 있는 태양계 행성은 무엇인가요?', a: '토성' },
+    { q: '지구의 둘레를 도는 유일한 자연 위성은 무엇인가요?', a: '달' },
+    { q: '우리 몸에서 피를 온몸으로 보내 주는 펌프 역할을 하는 기관은?', a: '심장' },
+    { q: '우리가 숨을 쉴 때 공기가 들어가 산소를 받아들이는 기관은?', a: '폐' },
+    { q: '물이 얼음으로 어는 온도는 섭씨 몇 도인가요? (숫자만)', a: '0' },
+    { q: '물이 수증기로 끓는 온도는 섭씨 몇 도인가요? (숫자만)', a: '100' },
+    { q: '무지개는 보통 몇 가지 색으로 이루어져 있다고 하나요? (숫자만)', a: '7' },
+    { q: '육지 동물 중에서 목이 가장 긴 동물은 무엇인가요?', a: '기린' },
+    { q: '바다에 사는 포유류 중 지구상에서 가장 큰 동물은? (2글자)', a: '고래' },
+    { q: '육지 동물 중에서 가장 빠르게 달리는 동물은 무엇인가요?', a: '치타' },
+    { q: '나침반의 빨간 바늘(N극)은 항상 어느 쪽을 가리키나요?', a: '북쪽' },
+    { q: '해가 뜨는 방향은 어느 쪽인가요?', a: '동쪽' },
+    { q: '해가 지는 방향은 어느 쪽인가요?', a: '서쪽' },
+    { q: '1년은 평년 기준으로 모두 며칠인가요? (숫자만)', a: '365' },
+    { q: '하루는 모두 몇 시간인가요? (숫자만)', a: '24' },
+    { q: '1시간은 모두 몇 분인가요? (숫자만)', a: '60' },
+    { q: '우리가 숨을 들이쉴 때 꼭 필요한 기체는 무엇인가요?', a: '산소' },
+    { q: '지구 온난화의 주된 원인이 되는 기체는 무엇인가요?', a: '이산화탄소' },
+    { q: '올림픽은 보통 몇 년마다 열리나요? (숫자만)', a: '4' },
+    { q: '세계에서 가장 넓은 대륙은 어디인가요?', a: '아시아' },
+    { q: '세계에서 가장 넓은 바다는 어디인가요?', a: '태평양' },
+    { q: '세계에서 가장 높은 산(에베레스트)이 있는 산맥은?', a: '히말라야' },
+    { q: '우리나라에서 가장 긴 강은 무엇인가요?', a: '압록강' },
+    { q: '서울의 한가운데를 가로질러 흐르는 큰 강은 무엇인가요?', a: '한강' },
+    { q: '불이 났을 때 신고하는 긴급 전화번호는? (숫자만)', a: '119' },
+    { q: '범죄나 위급한 사건을 경찰에 신고하는 전화번호는? (숫자만)', a: '112' },
+    { q: '곤충의 다리는 모두 몇 개인가요? (숫자만)', a: '6' },
+    { q: '거미의 다리는 모두 몇 개인가요? (숫자만)', a: '8' },
+    { q: '식물의 뿌리가 땅속에서 주로 흡수하는 것은 무엇인가요?', a: '물' },
+    { q: '지구가 스스로 한 바퀴 도는 운동을 무엇이라고 하나요?', a: '자전' },
+    { q: '지구가 태양 주위를 한 바퀴 도는 운동을 무엇이라고 하나요?', a: '공전' },
+    { q: '소리보다 빛의 속도가 더 빠른가요, 느린가요? (빠르다 / 느리다)', a: '빠르다' },
+    { q: '자석의 같은 극끼리 가까이 대면 서로 밀어내나요, 끌어당기나요? (밀어낸다 / 끌어당긴다)', a: '밀어낸다' },
+    { q: '피라미드와 스핑크스로 유명한 아프리카의 나라는 어디인가요?', a: '이집트' },
+    { q: '에펠탑이 있는 유럽의 나라는 어디인가요?', a: '프랑스' },
+    { q: '자유의 여신상이 있는 나라는 어디인가요?', a: '미국' },
+    { q: '만리장성이 있는 아시아의 나라는 어디인가요?', a: '중국' },
+    { q: '캥거루와 코알라로 유명한 나라는 어디인가요?', a: '호주' }
   ]
 };
 
 const MATH_TIER_POOL = {
   evo_1_3: [
-    { q: '[성 1~3단계] 15 + 27 + 18 의 값은? (숫자만)', a: '60' },
-    { q: '[성 1~3단계] 84에서 29를 뺀 값은? (숫자만)', a: '55' },
-    { q: '[성 1~3단계] 12 × 5 의 값은? (숫자만)', a: '60' },
-    { q: '[성 1~3단계] 사탕 48개를 6명에게 똑같이 나누어 주면 한 명이 몇 개씩 받나요? (숫자만)', a: '8' },
-    { q: '[성 1~3단계] 한 변의 길이가 7cm인 정사각형의 둘레(cm)는? (숫자만)', a: '28' },
-    { q: '[성 1~3단계] 수열 [4, 8, 12, 16, ?] 에서 물음표에 들어갈 숫자는?', a: '20' },
-    { q: '[성 1~3단계] 삼각형의 세 각의 합은 몇 도인가요? (숫자만)', a: '180' },
-    { q: '[성 1~3단계] 1시간 20분은 모두 몇 분인가요? (숫자만)', a: '80' },
-    { q: '[성 1~3단계] 사과 1개가 200g일 때 사과 4개의 무게(g)는? (숫자만)', a: '800' },
-    { q: '[성 1~3단계] 1부터 10까지 자연수 중 짝수는 모두 몇 개인가요? (숫자만)', a: '5' }
+    { q: '125 × 8 의 값은? (숫자만)', a: '1000' },
+    { q: '삼각형의 두 각이 50도와 70도일 때, 나머지 한 각은 몇 도인가요? (숫자만)', a: '60' },
+    { q: '3.4 + 2.8 의 값은? (소수로 입력)', a: '6.2' },
+    { q: '5.2 - 1.7 의 값은? (소수로 입력)', a: '3.5' },
+    { q: '사탕 96개를 12명에게 똑같이 나누어 주면 한 명이 몇 개씩 받나요? (숫자만)', a: '8' },
+    { q: '둘레가 25cm이고 밑변이 7cm인 이등변삼각형의 나머지 한 변의 길이(cm)는? (숫자만)', a: '9' },
+    { q: '사각형의 세 각이 90도, 85도, 95도일 때, 나머지 한 각은 몇 도인가요? (숫자만)', a: '90' },
+    { q: '한 변의 길이가 12cm인 정삼각형의 세 변의 길이의 합(cm)은? (숫자만)', a: '36' },
+    { q: '한 상자에 24개씩 들어 있는 귤이 15상자 있습니다. 귤은 모두 몇 개인가요? (숫자만)', a: '360' },
+    { q: '1만이 100개 모이면 몇 만인가요? (숫자만)', a: '100' }
   ],
   evo_4_6: [
-    { q: '[성 4~6단계] 25 × 12 의 값은? (숫자만)', a: '300' },
-    { q: '[성 4~6단계] 144 ÷ 12 의 값은? (숫자만)', a: '12' },
-    { q: '[성 4~6단계] 가로가 9cm, 세로가 5cm인 직사각형의 둘레(cm)는? (숫자만)', a: '28' },
-    { q: '[성 4~6단계] 사각형의 네 각의 합은 몇 도인가요? (숫자만)', a: '360' },
-    { q: '[성 4~6단계] 수열 [2, 5, 8, 11, 14, ?] 에서 물음표에 들어갈 숫자는?', a: '17' },
-    { q: '[성 4~6단계] 어떤 수에 15를 더했더니 42가 되었습니다. 어떤 수는? (숫자만)', a: '27' },
-    { q: '[성 4~6단계] 2.4 + 1.8 의 값은? (소수로 입력)', a: '4.2' },
-    { q: '[성 4~6단계] 1부터 20까지의 자연수 중 3의 배수는 몇 개인가요? (숫자만)', a: '6' },
-    { q: '[성 4~6단계] 시계가 3시 정각일 때 시침과 분침이 이루는 작은 각도(도)는? (숫자만)', a: '90' },
-    { q: '[성 4~6단계] 연필 1자루가 400원일 때, 2,000원으로 살 수 있는 연필은 몇 자루인가요? (숫자만)', a: '5' }
+    { q: '어떤 수를 14로 나누었더니 몫이 12이고 나머지가 5였습니다. 어떤 수는? (숫자만)', a: '173' },
+    { q: '4.35 + 2.87 의 값은? (소수로 입력)', a: '7.22' },
+    { q: '8.1 - 3.46 의 값은? (소수로 입력)', a: '4.64' },
+    { q: '이등변삼각형의 꼭지각이 46도일 때, 한 밑각의 크기는 몇 도인가요? (숫자만)', a: '67' },
+    { q: '네 변의 길이의 합이 52cm인 마름모의 한 변의 길이(cm)는? (숫자만)', a: '13' },
+    { q: '평행사변형에서 한 각의 크기가 65도일 때, 이웃한 다른 한 각의 크기는 몇 도인가요? (숫자만)', a: '115' },
+    { q: '직각삼각형에서 직각이 아닌 한 각의 크기가 38도일 때, 나머지 한 각의 크기는 몇 도인가요? (숫자만)', a: '52' },
+    { q: '4억 5천만은 5천만이 몇 개 모인 수인가요? (숫자만)', a: '9' },
+    { q: '공책 1권은 850원, 연필 1자루는 450원입니다. 공책 4권과 연필 6자루를 사면 모두 얼마인가요? (숫자만)', a: '6100' },
+    { q: '2.4의 100배인 수에서 2.4의 10배인 수를 빼면 얼마인가요? (숫자만)', a: '216' }
   ],
   evo_7_9: [
-    { q: '[성 7~9단계] 어떤 수를 7로 나누었을 때 몫이 12이고 나머지가 3일 때, 어떤 수는? (숫자만)', a: '87' },
-    { q: '[성 7~9단계] 1 + 2 + 3 + ... + 10 까지 모두 더한 값은? (숫자만)', a: '55' },
-    { q: '[성 7~9단계] 둘레가 36cm인 정사각형의 한 변의 길이(cm)는? (숫자만)', a: '9' },
-    { q: '[성 7~9단계] 수열 [1, 2, 4, 8, 16, ?] 에서 물음표에 들어갈 숫자는?', a: '32' },
-    { q: '[성 7~9단계] 규칙 [a ★ b = a × b + 2] 일 때 [4 ★ 5]의 값은? (숫자만)', a: '22' },
-    { q: '[성 7~9단계] 5.6 - 2.9 의 값은? (소수로 입력)', a: '2.7' },
-    { q: '[성 7~9단계] 이등변삼각형의 꼭지각이 40도일 때, 나머지 한 밑각(도)은? (숫자만)', a: '70' },
-    { q: '[성 7~9단계] 사과 1개와 귤 1개가 300g, 사과 2개와 귤 1개가 480g일 때 사과 1개의 무게(g)는? (숫자만)', a: '180' },
-    { q: '[성 7~9단계] 1부터 30까지의 자연수 중 4와 6의 공배수는 몇 개인가요? (숫자만)', a: '2' },
-    { q: '[성 7~9단계] 정오각형의 변의 개수와 정육각형의 변의 개수의 합은? (숫자만)', a: '11' }
+    { q: '평행사변형에서 마주 보는 두 각의 합이 130도일 때, 나머지 한 각의 크기는 몇 도인가요? (숫자만)', a: '115' },
+    { q: '어떤 수에 2.48을 더해야 할 것을 잘못하여 뺐더니 3.75가 되었습니다. 바르게 계산한 값은? (소수로 입력)', a: '8.71' },
+    { q: '네 변의 길이의 합이 68cm인 마름모의 한 변과 길이가 같은 정삼각형을 만들었습니다. 이 정삼각형의 둘레(cm)는? (숫자만)', a: '51' },
+    { q: '어떤 소수의 소수점을 오른쪽으로 한 자리 옮겼더니 원래 수보다 21.6만큼 커졌습니다. 원래 소수는? (소수로 입력)', a: '2.4' },
+    { q: '길이가 15.4cm인 색테이프 3장을 1.8cm씩 겹쳐서 길게 한 줄로 이어 붙였습니다. 전체 길이(cm)는? (소수로 입력)', a: '42.6' },
+    { q: '어떤 수를 18로 나누었더니 몫이 24이고 나머지가 나올 수 있는 가장 큰 수였습니다. 어떤 수는? (숫자만)', a: '449' },
+    { q: '둘레가 48cm인 직사각형에서 가로가 세로보다 6cm 더 깁니다. 가로의 길이(cm)는? (숫자만)', a: '15' },
+    { q: '한 변이 14cm인 정삼각형 4개를 겹치지 않게 한 줄로 이어 붙여 큰 평행사변형을 만들었습니다. 이 평행사변형의 둘레(cm)는? (숫자만)', a: '84' },
+    { q: '물이 가득 든 물통의 무게는 5.4kg이고, 물을 반만 남겼을 때의 무게는 3.1kg입니다. 빈 물통의 무게(kg)는? (소수로 입력)', a: '0.8' },
+    { q: '숫자 카드 [1, 3, 6, 8]을 모두 한 번씩만 써서 만들 수 있는 가장 큰 소수 두 자리 수와 가장 작은 소수 두 자리 수의 차는? (소수로 입력)', a: '72.63' }
   ]
 };
 
@@ -476,6 +827,7 @@ const MINIGAME_LIST_7 = [
   { id: 'duo_raft',     name: '6. 듀오 뗏목 줄다리기 (전력 연타)',   kind: 'mash',    category: '🎯 미션형' },
   { id: 'duo_surf',     name: '7. 듀오 파도타기 밸런스 (협동)',      kind: 'balance', category: '🎯 미션형' }
 ];
+
 // ==================== 2부: 3D 엔진(6종 전용 펫·드래곤 비행·고유 공격모션·테두리 울타리·겹침방지 시설) ====================
 let sharedThreeRenderer = null;
 let sharedIslandScenes = [];
@@ -517,7 +869,6 @@ function clampInsideCircularLand(x, z, landLv) {
   return { x: x * (maxR / d), z: z * (maxR / d) };
 }
 
-// 펫 6종 전용 3D 외형 (로컬 +X 방향이 앞/머리)
 function createArticulatedPetMesh3D(petObj) {
   const root = new THREE.Group();
   const id = petObj.id || 'chick';
@@ -550,7 +901,6 @@ function createArticulatedPetMesh3D(petObj) {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.36 * sc, 14, 14), yMat);
     body.scale.set(1.15, 0.95, 0.95); body.position.set(0, 0.46 * sc, 0);
     root.add(body);
-
     head.position.set(0.28 * sc, 0.72 * sc, 0);
     head.add(new THREE.Mesh(new THREE.SphereGeometry(0.24 * sc, 14, 14), yMat));
     const beak = new THREE.Mesh(new THREE.ConeGeometry(0.08 * sc, 0.22 * sc, 6), oMat);
@@ -577,11 +927,9 @@ function createArticulatedPetMesh3D(petObj) {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.36 * sc, 14, 14), rMat);
     body.scale.set(1.25, 0.92, 0.95); body.position.set(-0.04 * sc, 0.42 * sc, 0);
     root.add(body);
-
     tail.position.set(-0.46 * sc, 0.38 * sc, 0);
     tail.add(new THREE.Mesh(new THREE.SphereGeometry(0.14 * sc, 10, 10), whiteMat));
     root.add(tail);
-
     head.position.set(0.36 * sc, 0.66 * sc, 0);
     head.add(new THREE.Mesh(new THREE.SphereGeometry(0.24 * sc, 14, 14), rMat));
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05 * sc, 8, 8), pMat);
@@ -610,14 +958,12 @@ function createArticulatedPetMesh3D(petObj) {
     const chest = new THREE.Mesh(new THREE.SphereGeometry(0.22 * sc, 10, 10), cMat);
     chest.position.set(0.32 * sc, legH + 0.19 * sc, 0);
     root.add(torso, chest);
-
     tail.position.set(-0.44 * sc, legH + 0.24 * sc, 0);
     const tMain = new THREE.Mesh(new THREE.ConeGeometry(0.2 * sc, 0.85 * sc, 8), fMat);
     tMain.position.set(-0.34 * sc, 0.18 * sc, 0); tMain.rotation.z = 1.1;
     const tTip = new THREE.Mesh(new THREE.SphereGeometry(0.14 * sc, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
     tTip.position.set(-0.68 * sc, 0.34 * sc, 0);
     tail.add(tMain, tTip); root.add(tail);
-
     head.position.set(0.48 * sc, legH + 0.4 * sc, 0);
     head.add(new THREE.Mesh(new THREE.SphereGeometry(0.22 * sc, 12, 12), fMat));
     const snout = new THREE.Mesh(new THREE.ConeGeometry(0.12 * sc, 0.38 * sc, 8), cMat);
@@ -645,12 +991,10 @@ function createArticulatedPetMesh3D(petObj) {
     const mane = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 * sc, 0), iceMat);
     mane.position.set(0.38 * sc, legH + 0.3 * sc, 0);
     root.add(torso, mane);
-
     tail.position.set(-0.48 * sc, legH + 0.26 * sc, 0);
     const tMesh = new THREE.Mesh(new THREE.ConeGeometry(0.14 * sc, 0.62 * sc, 7), wMat);
     tMesh.position.set(-0.24 * sc, 0.12 * sc, 0); tMesh.rotation.z = 1.0;
     tail.add(tMesh); root.add(tail);
-
     head.position.set(0.56 * sc, legH + 0.46 * sc, 0);
     head.add(new THREE.Mesh(new THREE.BoxGeometry(0.38 * sc, 0.32 * sc, 0.32 * sc), wMat));
     const snout = new THREE.Mesh(new THREE.BoxGeometry(0.28 * sc, 0.18 * sc, 0.2 * sc), iceMat);
@@ -680,12 +1024,10 @@ function createArticulatedPetMesh3D(petObj) {
       stripe.rotation.y = Math.PI / 2; stripe.position.set(sx * sc, legH + 0.26 * sc, 0);
       root.add(stripe);
     });
-
     tail.position.set(-0.52 * sc, legH + 0.28 * sc, 0);
     const tMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * sc, 0.06 * sc, 0.72 * sc, 6), tMat);
     tMesh.position.set(-0.28 * sc, 0.16 * sc, 0); tMesh.rotation.z = 1.1;
     tail.add(tMesh); root.add(tail);
-
     head.position.set(0.6 * sc, legH + 0.48 * sc, 0);
     head.add(new THREE.Mesh(new THREE.SphereGeometry(0.29 * sc, 14, 14), tMat));
     const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.26 * sc, 0.18 * sc, 0.24 * sc), tMat);
@@ -702,21 +1044,17 @@ function createArticulatedPetMesh3D(petObj) {
     const dMat = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.45, roughness: 0.3 });
     const gMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 });
     const wingMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5, side: THREE.DoubleSide });
-
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * sc, 0.3 * sc, 1.05 * sc, 12), dMat);
     torso.rotation.z = Math.PI / 2; torso.position.y = 0.35 * sc;
     root.add(torso);
-
     [[-0.32, -0.2], [0.3, -0.2], [-0.32, 0.2], [0.3, 0.2]].forEach(function(lp) {
       const p = new THREE.Group(); p.position.set(lp[0] * sc, 0.2 * sc, lp[1] * sc);
       const m = new THREE.Mesh(new THREE.CylinderGeometry(0.07 * sc, 0.05 * sc, 0.28 * sc, 6), dMat);
       m.position.y = -0.12 * sc; m.rotation.z = -0.35; p.add(m); root.add(p); legs.push(p);
     });
-
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * sc, 0.2 * sc, 0.65 * sc, 8), dMat);
     neck.position.set(0.58 * sc, 0.58 * sc, 0); neck.rotation.z = -0.55;
     root.add(neck);
-
     head.position.set(0.84 * sc, 0.84 * sc, 0);
     head.add(new THREE.Mesh(new THREE.BoxGeometry(0.46 * sc, 0.28 * sc, 0.3 * sc), dMat));
     const snout = new THREE.Mesh(new THREE.ConeGeometry(0.14 * sc, 0.38 * sc, 6), gMat);
@@ -729,7 +1067,6 @@ function createArticulatedPetMesh3D(petObj) {
       head.add(horn, eye);
     });
     root.add(head);
-
     [-1, 1].forEach(function(side) {
       const wp = new THREE.Group(); wp.position.set(0.1 * sc, 0.54 * sc, side * 0.26 * sc);
       const frame = new THREE.Mesh(new THREE.BoxGeometry(0.72 * sc, 0.06 * sc, 1.35 * sc), wingMat);
@@ -738,12 +1075,10 @@ function createArticulatedPetMesh3D(petObj) {
       bone.position.set(0.32 * sc, 0, side * 0.7 * sc);
       wp.add(frame, bone); root.add(wp); wings.push({ mesh: wp, side: side });
     });
-
     tail.position.set(-0.52 * sc, 0.36 * sc, 0);
     const tMesh = new THREE.Mesh(new THREE.ConeGeometry(0.16 * sc, 1.15 * sc, 8), dMat);
     tMesh.position.set(-0.5 * sc, 0.08 * sc, 0); tMesh.rotation.z = 1.42;
     tail.add(tMesh); root.add(tail);
-
     if (stage >= 3) {
       knightGroup = new THREE.Group();
       knightGroup.position.set(0.02 * sc, 0.64 * sc, 0);
@@ -761,13 +1096,11 @@ function createArticulatedPetMesh3D(petObj) {
       root.add(knightGroup);
     }
   }
-
   if (id !== 'dragon' && stage >= 2) {
     const crown = new THREE.Mesh(new THREE.ConeGeometry(0.12 * sc, 0.26 * sc, 6), armorMat);
     crown.position.set(0, 0.34 * sc, 0);
     head.add(crown);
   }
-
   return { root: root, parts: { legs: legs, head: head, tail: tail, wings: wings, knightGroup: knightGroup } };
 }
 
@@ -775,16 +1108,10 @@ function animatePetParts(parts, now, phase, speedFactor, isDragon) {
   if (!parts) return;
   const spd = speedFactor || 1.0;
   const legSwing = Math.sin(now * 10.5 * spd + phase) * (isDragon ? 0.15 : 0.5);
-  if (parts.legs) {
-    parts.legs.forEach(function(lg, li) { lg.rotation.z = (li % 2 === 0) ? legSwing : -legSwing; });
-  }
+  if (parts.legs) parts.legs.forEach(function(lg, li) { lg.rotation.z = (li % 2 === 0) ? legSwing : -legSwing; });
   if (parts.tail) parts.tail.rotation.y = Math.sin(now * 8 + phase) * 0.35;
   if (parts.head) parts.head.rotation.y = Math.sin(now * 2.8 + phase) * 0.16;
-  if (parts.wings) {
-    parts.wings.forEach(function(w) {
-      w.mesh.rotation.x = w.side * (0.18 + Math.sin(now * (isDragon ? 9 : 13) * spd + phase) * (isDragon ? 0.65 : 0.45));
-    });
-  }
+  if (parts.wings) parts.wings.forEach(function(w) { w.mesh.rotation.x = w.side * (0.18 + Math.sin(now * (isDragon ? 9 : 13) * spd + phase) * (isDragon ? 0.65 : 0.45)); });
   if (parts.knightGroup) parts.knightGroup.rotation.z = Math.sin(now * 5 + phase) * 0.08;
 }
 
@@ -1276,7 +1603,7 @@ function renderSharedFourViewport3D() {
     sharedThreeRenderer.render(scObj.scene, scObj.camera);
   }
 }
-// ==================== 3부(최종 통합): Firebase · 성 해금 · 모든 O/X 피드백 · 10문제 정산 · 관리자 활동 표시 ====================
+// ==================== 3부(최종 완결판): 테마별 객관식 · 10문제 셔플 · 성강화 중복방지 · Firebase 안전통신 ====================
 let normalQuizBank = [];
 let evoTierBanks = { evo_1_3: [], evo_4_6: [], evo_7_9: [] };
 
@@ -1284,7 +1611,8 @@ function buildSeedBanks() {
   normalQuizBank = []
     .concat(SUBJECT_POOL.korean.map(function(x){ return { theme: '국어', q: x.q, ans: x.a }; }))
     .concat(SUBJECT_POOL.english.map(function(x){ return { theme: '영어', q: x.q, ans: x.a }; }))
-    .concat(SUBJECT_POOL.trivia.map(function(x){ return { theme: '상식', q: x.q, ans: x.a }; }));
+    .concat(SUBJECT_POOL.song_ani.map(function(x){ return { theme: '동요애니', q: x.q, ans: x.a }; }))
+    .concat(SUBJECT_POOL.history_common.map(function(x){ return { theme: '상식역사', q: x.q, ans: x.a }; }));
 
   ['evo_1_3', 'evo_4_6', 'evo_7_9'].forEach(function(tk) {
     evoTierBanks[tk] = (MATH_TIER_POOL[tk] || []).map(function(x){ return { theme: tk, q: x.q, ans: x.a }; });
@@ -1293,7 +1621,7 @@ function buildSeedBanks() {
 
 function loadIslandQuizBanks() {
   try {
-    const rawN = localStorage.getItem('island3d_v14_normal_q');
+    const rawN = localStorage.getItem('island3d_v15_normal_q');
     if (rawN) {
       const pN = JSON.parse(rawN);
       if (Array.isArray(pN) && pN.length > 0) normalQuizBank = pN;
@@ -1303,7 +1631,7 @@ function loadIslandQuizBanks() {
 
   ['evo_1_3', 'evo_4_6', 'evo_7_9'].forEach(function(tk) {
     try {
-      const rawT = localStorage.getItem('island3d_v14_' + tk);
+      const rawT = localStorage.getItem('island3d_v15_' + tk);
       if (rawT) {
         const pT = JSON.parse(rawT);
         if (Array.isArray(pT) && pT.length > 0) evoTierBanks[tk] = pT;
@@ -1318,9 +1646,9 @@ function loadIslandQuizBanks() {
 
 function saveIslandQuizBanks() {
   try {
-    localStorage.setItem('island3d_v14_normal_q', JSON.stringify(normalQuizBank));
+    localStorage.setItem('island3d_v15_normal_q', JSON.stringify(normalQuizBank));
     ['evo_1_3', 'evo_4_6', 'evo_7_9'].forEach(function(tk) {
-      localStorage.setItem('island3d_v14_' + tk, JSON.stringify(evoTierBanks[tk] || []));
+      localStorage.setItem('island3d_v15_' + tk, JSON.stringify(evoTierBanks[tk] || []));
     });
   } catch (e) {}
   updateIslandQuizBadges();
@@ -1341,8 +1669,8 @@ let myPlayerId = null;
 let gameSpeedMult = 1;
 let currentDay = 1;
 let timeOfDay = 'day';
-let daySecondsLeft = 420;
-let quizWindowSecondsLeft = 300;
+let daySecondsLeft = DAY_DURATION_SEC;
+let quizWindowSecondsLeft = DAY_DURATION_SEC;
 let miniGameSecondsLeft = 45;
 
 let auto2v2Matches = [];
@@ -1356,12 +1684,11 @@ let dayCountdownTimer = null;
 let phaseAlertTimer = null;
 const popupHideTimers = {};
 
-let hammerGaugeSession = { active: false, cursor: 0, dir: 1, stoppedByTeam: {}, roundCombinedDamageByTeam: {} };
+let hammerGaugeSession = { active: false, cursor: 0, dir: 1, stoppedByTeam: {}, roundCombinedDamageByTeam: {}, activeTeamIndices: [] };
 let petBattleSceneState = { active: false, attackerTeamIdx: -1, targetTeamIdx: -1, stage: 'idle', progress: 0 };
 
 let pActiveTab = 'gather';
 let pSelectedRoomId = 'room_food';
-let pMathTier = 'evo_1_3';
 let pQuestions = [];
 let pCursor = 0;
 let pMcqOpenedMap = {};
@@ -1374,6 +1701,7 @@ let pLastReportedActivity = '';
 let isCastleQuizSubmitting = false;
 let currentQuizMgrTab = 'normal';
 let pTabletAudioCtx = null;
+let pTabletMuted = false;
 let openedCastleQuizSig = null;
 let lastSeenHarvestDay = 1;
 
@@ -1398,7 +1726,17 @@ function getUsedIslandSlots(tm) {
   return (f.farm > 0 ? 1 : 0) + (f.sawmill > 0 ? 1 : 0) + (f.mine > 0 ? 1 : 0) + (f.lab > 0 ? 1 : 0) + (tm.fenceLv > 0 ? 1 : 0);
 }
 
+function toggleTabletSoundMute() {
+  pTabletMuted = !pTabletMuted;
+  const btn = document.getElementById('p-mute-btn');
+  if (btn) {
+    btn.innerText = pTabletMuted ? '🔇 소리 OFF' : '🔊 소리 ON';
+    btn.style.background = pTabletMuted ? '#991b1b' : '#334155';
+  }
+}
+
 function playTabletFeedbackSound(isCorrect) {
+  if (pTabletMuted) return;
   try {
     if (!pTabletAudioCtx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -1419,7 +1757,7 @@ function playTabletFeedbackSound(isCorrect) {
   } catch (e) {}
 }
 
-// ==================== Firebase 자동 연결 ====================
+// ==================== Firebase 자동 연결 & 안전 통신 ====================
 function initFirebaseOnLoad() {
   const params = new URLSearchParams(window.location.search);
   const urlFb = params.get('fb');
@@ -1454,7 +1792,7 @@ function connectFirebaseUrl(url) {
     if (firebase.apps && firebase.apps.length > 0) {
       firebase.apps.forEach(function(a) { try { a.delete(); } catch (e) {} });
     }
-    fbApp = firebase.initializeApp({ databaseURL: fbDbUrl }, 'island3d_v14_' + Date.now());
+    fbApp = firebase.initializeApp({ databaseURL: fbDbUrl }, 'island3d_v15_' + Date.now());
     fbDb = fbApp.database();
     if (badge) { badge.innerText = '✅ 서버 자동 연결 완료 (' + fbDbUrl.replace('https://', '').slice(0, 26) + '...)'; badge.style.color = '#0f766e'; }
     return true;
@@ -1466,12 +1804,15 @@ function connectFirebaseUrl(url) {
 
 function dispatchPlayerActionToHost(actObj) {
   if (!actObj || !actObj.id) return;
+  const safeId = String(actObj.id).replace(/[.#$\[\]]/g, '_');
+  actObj.id = safeId;
+
   if (appRole === 'host' || appRole === 'practice') {
     handleHostIslandInput(actObj);
     return;
   }
   if (fbDb && roomCode) {
-    try { fbDb.ref('island3dRooms/' + roomCode + '/playerActions/' + actObj.id).set(actObj); } catch (e) {}
+    try { fbDb.ref('island3dRooms/' + roomCode + '/playerActions/' + safeId).set(actObj); } catch (e) {}
   }
 }
 
@@ -1493,7 +1834,8 @@ function syncIslandStateToFirebase() {
         active: hammerGaugeSession.active,
         cursor: hammerGaugeSession.cursor,
         stoppedByTeam: hammerGaugeSession.stoppedByTeam,
-        roundCombinedDamageByTeam: hammerGaugeSession.roundCombinedDamageByTeam
+        roundCombinedDamageByTeam: hammerGaugeSession.roundCombinedDamageByTeam,
+        activeTeamIndices: hammerGaugeSession.activeTeamIndices || []
       },
       ts: Date.now()
     });
@@ -1533,7 +1875,18 @@ function enterHostMode() {
   fbDb.ref('island3dRooms/' + roomCode + '/playerActions').on('child_added', function(snap) {
     const act = snap.val();
     if (act && act.id) handleHostIslandInput(act);
+    try { snap.ref.remove(); } catch (e) {}
   });
+}
+
+function renderTabletResStrip(tm) {
+  const el = document.getElementById('p-res-strip');
+  if (!el || !tm) return;
+  el.innerHTML =
+    '<span style="color:#fde047;">🏰Lv.' + tm.tentLv + '</span>' +
+    '<span>⛺' + Math.max(0, Math.round(tm.tentHp)) + '/' + tm.maxTentHp + '</span>' +
+    '<span>🌾' + tm.food + '</span><span>🪵' + tm.wood + '</span><span>⛏️' + tm.ore + '</span><span>🔬' + tm.rp + '</span>' +
+    '<span>슬롯 ' + getUsedIslandSlots(tm) + '/' + tm.landLv + '</span>';
 }
 
 function enterPlayerMode() {
@@ -1566,6 +1919,7 @@ function enterPlayerMode() {
       hammerGaugeSession.cursor = Number(val.hammerGauge.cursor || 0);
       hammerGaugeSession.stoppedByTeam = val.hammerGauge.stoppedByTeam || {};
       hammerGaugeSession.roundCombinedDamageByTeam = val.hammerGauge.roundCombinedDamageByTeam || {};
+      hammerGaugeSession.activeTeamIndices = val.hammerGauge.activeTeamIndices || [];
     }
 
     if (!myPlayerId && savedPid && playersState.some(function(p){ return p.id === savedPid; })) {
@@ -1579,6 +1933,7 @@ function enterPlayerMode() {
     } else {
       checkAndOpenPendingCastleQuiz();
       checkAndShowMorningHarvestModal();
+      const ctxNow = getCurrentIslandContext();
       const isBusyLocalMg = (
         timeOfDay === 'minigame' &&
         activeMiniGameState &&
@@ -1586,9 +1941,20 @@ function enterPlayerMode() {
         localMgState &&
         localMgState.uid === activeMiniGameState.uid &&
         !localMgState.submitted &&
-        !(activeMiniGameState.completedByTeam && activeMiniGameState.completedByTeam[(getCurrentIslandContext().tm || {}).teamIdx])
+        !(activeMiniGameState.completedByTeam && activeMiniGameState.completedByTeam[(ctxNow.tm || {}).teamIdx])
       );
-      if (!isBusyLocalMg) renderPlayerDashboard();
+
+      const activeEl = document.activeElement;
+      const isTypingQuiz = activeEl && (activeEl.id === 'p-room-ans' || activeEl.id === 'p-rescue-inp') && timeOfDay === 'day' && !hammerGaugeSession.active;
+
+      if (isTypingQuiz) {
+        if (ctxNow && ctxNow.me && ctxNow.tm) {
+          renderTabletResStrip(ctxNow.tm);
+          renderApprovalBanner(ctxNow.me, ctxNow.tm);
+        }
+      } else if (!isBusyLocalMg) {
+        renderPlayerDashboard();
+      }
     }
   });
 }
@@ -1647,8 +2013,8 @@ function startIslandSurvivalGame() {
   currentDay = 1;
   lastSeenHarvestDay = 1;
   timeOfDay = 'day';
-  daySecondsLeft = 420;
-  quizWindowSecondsLeft = 300;
+  daySecondsLeft = DAY_DURATION_SEC;
+  quizWindowSecondsLeft = DAY_DURATION_SEC;
   miniGameSecondsLeft = 45;
   auto2v2Matches = buildAuto2v2Pairings(currentDay);
   activeMiniGameState = null;
@@ -1657,6 +2023,7 @@ function startIslandSurvivalGame() {
   hammerGaugeSession.active = false;
   hammerGaugeSession.stoppedByTeam = {};
   hammerGaugeSession.roundCombinedDamageByTeam = {};
+  hammerGaugeSession.activeTeamIndices = [];
   teamsState = [];
   playersState = [];
 
@@ -1688,6 +2055,7 @@ function startIslandSurvivalGame() {
       isMonkeyMode: false,
       rescueScore: 0,
       hasRevivedOnce: false,
+      usedCastleQuizzes: [],
       lockedCastleQuiz: null,
       pendingCastleQuiz: null,
       lastMorningHarvest: null,
@@ -1768,9 +2136,9 @@ function updateCenterAndTopClocks() {
     if (qLbl) qLbl.innerText = '상대 텐트 앞 고유 스킬 타격';
   } else if (timeOfDay === 'hammer_gauge') {
     if (tb) tb.innerText = '🔨 망치 게이지';
-    if (pLbl) pLbl.innerText = '🔨 전 태블릿 수리 게이지';
+    if (pLbl) pLbl.innerText = '🔨 망치 보유팀 수리';
     if (tLbl) tLbl.innerText = '수리!';
-    if (qLbl) qLbl.innerText = '빠른 바늘 · 상위칸 좁음';
+    if (qLbl) qLbl.innerText = '15초 자동 마감 · 망치 보유팀만 작동';
   }
 }
 
@@ -1786,7 +2154,7 @@ function buildFourHudCells() {
     cell.innerHTML =
       '<div class="q-top-banner">' +
         '<div class="q-title-row">' +
-          '<span id="q-title-' + tm.teamIdx + '" style="color:' + tm.color + '; text-shadow:0 1px 3px #000;"></span>' +
+          '<span id="q-title-' + tm.teamIdx + '" style="color:' + tm.color + '; text-shadow:0 1px 4px #000;"></span>' +
           '<span id="q-sp-' + tm.teamIdx + '" style="color:#fde047;"></span>' +
         '</div>' +
         '<div class="q-hp-bar-outer">' +
@@ -1796,7 +2164,10 @@ function buildFourHudCells() {
         '<div id="q-res-' + tm.teamIdx + '" class="q-res-big-row"></div>' +
       '</div>' +
       '<div id="q-dmg-pop-' + tm.teamIdx + '" class="q-dmg-popup"></div>' +
-      '<div id="q-ticker-' + tm.teamIdx + '" class="q-bottom-ticker"></div>';
+      '<div class="q-bottom-ticker">' +
+        '<div id="q-act-' + tm.teamIdx + '" class="q-act-line"></div>' +
+        '<div id="q-evt-' + tm.teamIdx + '" class="q-evt-line"></div>' +
+      '</div>';
     overlay.appendChild(cell);
   });
   refreshFourHudCells();
@@ -1809,37 +2180,39 @@ function refreshFourHudCells() {
     const fillEl = document.getElementById('q-hp-fill-' + tm.teamIdx);
     const hpTxtEl = document.getElementById('q-hp-txt-' + tm.teamIdx);
     const resEl = document.getElementById('q-res-' + tm.teamIdx);
-    const tickEl = document.getElementById('q-ticker-' + tm.teamIdx);
+    const actEl = document.getElementById('q-act-' + tm.teamIdx);
+    const evtEl = document.getElementById('q-evt-' + tm.teamIdx);
 
     const oppIdx = getOpponentTeamIdxIn2v2(tm.teamIdx);
     const fencePct = [0, 30, 70, 100][tm.fenceLv || 0] || 0;
     const modeTag = tm.isMonkeyMode
-      ? ('🐒 원숭이(복구 ' + (tm.rescueScore || 0) + '/20점' + (tm.hasRevivedOnce ? '·부활완료' : '·1회가능') + ')')
-      : ('성Lv.' + tm.tentLv + ' · 땅Lv.' + tm.landLv + '/5 · 울타리' + fencePct + '% · 망치Lv.' + tm.hammerLv);
+      ? ('🐒 원숭이(복구 ' + (tm.rescueScore || 0) + '/20점)')
+      : ('🏰Lv.' + tm.tentLv + ' · 땅' + tm.landLv + ' · 울' + fencePct + '% · 망치' + tm.hammerLv);
 
-    const petTag = tm.pet ? (' · ' + tm.pet.icon + tm.pet.name + ' ' + (tm.pet.stage || 1) + '단(HP' + tm.pet.hp + ')') : '';
+    const petTag = tm.pet ? (tm.pet.icon + tm.pet.name + ' ' + (tm.pet.stage || 1) + '단(HP' + tm.pet.hp + ')') : ('2vs2:' + (oppIdx + 1) + '팀');
     if (tEl) tEl.innerText = tm.name + ' · ' + modeTag;
-    if (spEl) spEl.innerText = '2vs2:' + (oppIdx + 1) + '팀' + petTag;
+    if (spEl) spEl.innerText = petTag;
 
     const ratio = tm.maxTentHp > 0 ? Math.max(0, Math.min(100, (tm.tentHp / tm.maxTentHp) * 100)) : 0;
     if (fillEl) {
       fillEl.style.width = ratio + '%';
       fillEl.style.background = ratio > 60 ? 'linear-gradient(90deg, #16a34a, #4ade80)' : (ratio > 30 ? 'linear-gradient(90deg, #d97706, #facc15)' : 'linear-gradient(90deg, #dc2626, #f87171)');
     }
-    if (hpTxtEl) hpTxtEl.innerText = '텐트/성 체력 ' + Math.max(0, Math.round(tm.tentHp)) + ' / ' + tm.maxTentHp;
+    if (hpTxtEl) hpTxtEl.innerText = '체력 ' + Math.max(0, Math.round(tm.tentHp)) + ' / ' + tm.maxTentHp;
 
     if (resEl) {
       resEl.innerHTML =
-        '<span>🌾식량 <b style="color:#fde047;">' + tm.food + '</b></span>' +
-        '<span>🪵목재 <b style="color:#fdba74;">' + tm.wood + '</b></span>' +
-        '<span>⛏️철광석 <b style="color:#93c5fd;">' + tm.ore + '</b></span>' +
-        '<span>🔬연구 <b style="color:#c4b5fd;">' + tm.rp + '</b></span>' +
+        '<span>🌾 <b style="color:#fde047;">' + tm.food + '</b></span>' +
+        '<span>🪵 <b style="color:#fdba74;">' + tm.wood + '</b></span>' +
+        '<span>⛏️ <b style="color:#93c5fd;">' + tm.ore + '</b></span>' +
+        '<span>🔬 <b style="color:#c4b5fd;">' + tm.rp + '</b></span>' +
         '<span>슬롯 <b style="color:#86efac;">' + getUsedIslandSlots(tm) + '/' + tm.landLv + '</b></span>';
     }
 
     const teamMembers = playersState.filter(function(p){ return p.teamIdx === tm.teamIdx; });
-    const statusLine = teamMembers.map(function(p){ return p.name + ': ' + (p.activityText || '대기 중'); }).join(' | ');
-    if (tickEl) tickEl.innerText = '[' + statusLine + '] · ' + (tm.lastEventText || '');
+    const statusLine = teamMembers.map(function(p){ return p.name + ': ' + (p.activityText || '대기 중'); }).join('  |  ');
+    if (actEl) actEl.innerText = statusLine;
+    if (evtEl) evtEl.innerText = tm.lastEventText || '';
   });
 }
 
@@ -1876,7 +2249,7 @@ function closeMorningHarvestModal() {
   document.getElementById('morning-harvest-modal').style.display = 'none';
 }
 
-// ==================== 2인 교차 승인 & 성 강화 심화문제 (고정 + 자원30 교체 + O/X 피드백) ====================
+// ==================== 2인 교차 승인 & 성 강화 심화문제 (팀별 중복 절대 방지) ====================
 function hostForceClearPendingApprovals() {
   pendingApprovalsByTeam = {};
   teamsState.forEach(function(tm) { tm.pendingCastleQuiz = null; });
@@ -1885,11 +2258,12 @@ function hostForceClearPendingApprovals() {
   if (appRole === 'practice') renderPlayerDashboard();
 }
 
-function pickCastleEvoQuizForLevel(currentTentLv, excludeQuestion) {
+function pickCastleEvoQuizForLevel(currentTentLv, usedQuestionsList) {
   const tierKey = currentTentLv <= 3 ? 'evo_1_3' : (currentTentLv <= 6 ? 'evo_4_6' : 'evo_7_9');
   const tierLabel = currentTentLv <= 3 ? '1~3단계' : (currentTentLv <= 6 ? '4~6단계' : '7~9단계');
   const rawBank = (evoTierBanks[tierKey] && evoTierBanks[tierKey].length) ? evoTierBanks[tierKey] : MATH_TIER_POOL[tierKey];
-  const filtered = excludeQuestion ? rawBank.filter(function(x) { return x.q !== excludeQuestion; }) : rawBank;
+  const used = Array.isArray(usedQuestionsList) ? usedQuestionsList : [];
+  const filtered = rawBank.filter(function(x) { return used.indexOf(x.q) === -1; });
   const pool = filtered.length ? filtered : rawBank;
   const pick = pool[Math.floor(Math.random() * pool.length)];
   return { tierKey: tierKey, tierLabel: tierLabel, q: pick.q, a: String(pick.ans || pick.a || '').trim() };
@@ -1942,13 +2316,14 @@ function checkAndOpenPendingCastleQuiz() {
     if (modal && modal.style.display === 'flex' && openedCastleQuizSig && !isCastleQuizSubmitting) {
       modal.style.display = 'none';
       openedCastleQuizSig = null;
+      reportMyActivityStatus('🏰 상점이용중');
     }
     return;
   }
   const sig = cq.id + '|' + cq.q;
   if (openedCastleQuizSig === sig) return;
   openedCastleQuizSig = sig;
-  reportMyActivityStatus('🧠 성 Lv.' + cq.nextLv + ' 강화 문제 풀이 중');
+  reportMyActivityStatus('🧠 성강화중');
   document.getElementById('cq-title').innerText = '🏰 성 Lv.' + cq.nextLv + ' 강화 심화 문제 (' + cq.tierLabel + ')';
   document.getElementById('cq-sub').innerText = ctx.me.name + '님이 풀어야 합니다! (취소해도 같은 문제가 유지됩니다)';
   const qBox = document.getElementById('cq-question');
@@ -2005,7 +2380,7 @@ function submitCastleEvoQuizAnswer() {
     const modal = document.getElementById('castle-quiz-modal');
     if (modal) modal.style.display = 'none';
     openedCastleQuizSig = null;
-    reportMyActivityStatus(ok ? ('🏰 성 Lv.' + cq.nextLv + ' 강화 성공!') : '🏰 상점/강화 구경 중');
+    reportMyActivityStatus('🏰 상점이용중');
     dispatchPlayerActionToHost({
       id: 'cqres_' + Date.now() + '_' + Math.random(),
       playerId: ctx.me.id,
@@ -2021,7 +2396,7 @@ function closeCastleEvoQuizModal() {
   const ctx = getCurrentIslandContext();
   document.getElementById('castle-quiz-modal').style.display = 'none';
   openedCastleQuizSig = null;
-  reportMyActivityStatus('🏰 상점/강화 구경 중');
+  reportMyActivityStatus('🏰 상점이용중');
   if (ctx && ctx.me && ctx.tm && ctx.tm.pendingCastleQuiz) {
     dispatchPlayerActionToHost({
       id: 'cqcan_' + Date.now() + '_' + Math.random(),
@@ -2046,7 +2421,7 @@ function switchPlayerTab(tabKey) {
     const b = document.getElementById('p-tab-' + k);
     if (b) b.className = 'p-nav-btn' + (k === pActiveTab ? ' active' : '');
   });
-  const tabLabels = { gather: '⛏️ 채집방 고르는 중', tent: '🏰 상점/강화 구경 중', animal: '🐾 펫 상점 구경 중', minigame: '🎮 미니게임 대기 중' };
+  const tabLabels = { gather: '⛏️ 채집방 고르는중', tent: '🏰 상점이용중', animal: '🐾 펫상점이용중', minigame: '🎮 미니게임 대기중' };
   reportMyActivityStatus(tabLabels[tabKey] || '대기 중');
   renderPlayerDashboard();
 }
@@ -2086,17 +2461,13 @@ function renderPlayerDashboard() {
   });
 
   document.getElementById('p-my-team-badge').innerText = me.name + ' · ' + tm.name + ' (2vs2 상대: ' + (oppIdx + 1) + '팀)';
-  document.getElementById('p-res-strip').innerHTML =
-    '<span>⛺' + Math.max(0, Math.round(tm.tentHp)) + '/' + tm.maxTentHp + '</span>' +
-    '<span>🌾' + tm.food + '</span><span>🪵' + tm.wood + '</span><span>⛏️' + tm.ore + '</span><span>🔬' + tm.rp + '</span>' +
-    '<span>슬롯 ' + getUsedIslandSlots(tm) + '/' + tm.landLv + '</span>';
-
+  renderTabletResStrip(tm);
   renderApprovalBanner(me, tm);
 
   const banner = document.getElementById('p-crisis-banner');
   banner.style.display = 'block';
   banner.innerHTML = tm.isMonkeyMode
-    ? ('🐒 원숭이 상태 · 구조복구퀴즈 ' + (tm.rescueScore || 0) + '/20점 (기본 영어·상식만 출제 · 1회 부활)')
+    ? ('🐒 원숭이 상태 · 구조복구퀴즈 ' + (tm.rescueScore || 0) + '/20점 (영어·동요애니·상식역사 · 1회 부활)')
     : ('⚔️ ' + get2v2MatchSummaryText() + ' · 성 Lv.3(1단계) · Lv.5(2단계) · Lv.7(3단계) · Lv.10(황금드래곤)');
 
   document.getElementById('p-close-prac-btn').style.display = (appRole === 'practice') ? 'inline-block' : 'none';
@@ -2114,16 +2485,38 @@ function renderPlayerDashboard() {
   }
 }
 
+// 테마 및 정답 유형(알파벳 1글자 / 영단어 / 숫자 / 한글)에 맞춘 깔끔한 4지선다 생성
 function makeFourOptions(correctAns, poolList) {
-  const opts = [String(correctAns).trim()];
-  const backup = ['teacher', 'library', 'doctor', 'hundred', 'thousand', '흰둥이', '피카츄', '세종대왕', '이순신', '신라'];
-  let g = 0;
-  while (opts.length < 4 && g < 40) {
-    g++;
-    const cand = (poolList && poolList.length)
-      ? String(poolList[Math.floor(Math.random() * poolList.length)].a || poolList[Math.floor(Math.random() * poolList.length)].ans || '').trim()
-      : backup[g % backup.length];
-    if (cand && opts.indexOf(cand) === -1) opts.push(cand);
+  const ans = String(correctAns).trim();
+  const isSingleAlpha = /^[a-zA-Z]$/.test(ans);
+  const isEngWord = /^[a-zA-Z\s]+$/.test(ans) && !isSingleAlpha;
+  const isNumeric = /^\d+(\.\d+)?$/.test(ans);
+
+  const rawCands = (poolList || []).map(function(x) { return String(x.a || x.ans || '').trim(); }).filter(function(c) {
+    if (!c || c === ans) return false;
+    if (isSingleAlpha) return /^[a-zA-Z]$/.test(c);
+    if (isEngWord) return /^[a-zA-Z\s]+$/.test(c) && c.length > 1;
+    if (isNumeric) return /^\d+(\.\d+)?$/.test(c);
+    return !/^[a-zA-Z\s]+$/.test(c) && !/^\d+(\.\d+)?$/.test(c);
+  });
+
+  const uniqueCands = [];
+  rawCands.forEach(function(c) { if (uniqueCands.indexOf(c) === -1) uniqueCands.push(c); });
+  for (let i = uniqueCands.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = uniqueCands[i]; uniqueCands[i] = uniqueCands[j]; uniqueCands[j] = tmp;
+  }
+
+  const opts = [ans];
+  for (let k = 0; k < uniqueCands.length && opts.length < 4; k++) opts.push(uniqueCands[k]);
+
+  const fallbackAlpha = ['a', 'e', 'i', 'o', 'u', 't', 'r', 's', 'n'];
+  const fallbackNum = ['4', '6', '7', '8', '12', '24', '60', '100', '365'];
+  let fIdx = 0;
+  while (opts.length < 4 && fIdx < 20) {
+    const fb = isSingleAlpha ? fallbackAlpha[fIdx % fallbackAlpha.length] : (isNumeric ? fallbackNum[fIdx % fallbackNum.length] : ('보기' + (fIdx + 1)));
+    if (opts.indexOf(fb) === -1) opts.push(fb);
+    fIdx++;
   }
   opts.sort(function(){ return Math.random() - 0.5; });
   return opts;
@@ -2137,19 +2530,23 @@ function selectRoomOnly(roomId) {
 function enterSelectedGatherRoom(roomId) {
   pSelectedRoomId = roomId;
   const roomObj = GATHER_ROOMS.find(function(r){ return r.id === roomId; }) || GATHER_ROOMS[0];
-  const rawPool = roomObj.subj === 'math'
-    ? (evoTierBanks[pMathTier] || MATH_TIER_POOL[pMathTier]).map(function(x){ return { q: x.q, a: x.ans || x.a }; })
-    : (SUBJECT_POOL[roomObj.subj] || SUBJECT_POOL.korean);
+  const rawPool = SUBJECT_POOL[roomObj.subj] || SUBJECT_POOL.korean;
 
-  pQuestions = [];
-  for (let i = 0; i < 10; i++) {
-    const pick = rawPool[Math.floor(Math.random() * rawPool.length)];
-    const ansStr = String(pick.a).trim();
-    pQuestions.push({ q: pick.q, a: ansStr, options: makeFourOptions(ansStr, rawPool) });
+  // Fisher-Yates 셔플로 10문제 중복 없이 무작위 추출
+  const shuffled = rawPool.slice();
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
   }
+
+  pQuestions = shuffled.slice(0, 10).map(function(pick) {
+    const ansStr = String(pick.a).trim();
+    return { q: pick.q, a: ansStr, options: makeFourOptions(ansStr, rawPool) };
+  });
+
   pCursor = 0; pMcqOpenedMap = {}; pQuizFeedback = null;
   pGatherStats = { correct: 0, earned: 0, roomName: roomObj.name };
-  reportMyActivityStatus(roomObj.name + ' 채집 중');
+  reportMyActivityStatus(roomObj.name + ' 채집중');
   renderPlayerDashboard();
 }
 
@@ -2162,19 +2559,11 @@ function renderRoomGatherPanel(panel, me, tm) {
       }).join('') +
     '</div>';
 
-  const mathBtns = roomObj.subj === 'math'
-    ? ('<div style="display:flex;gap:6px;justify-content:center;margin-bottom:8px;">' +
-        ['evo_1_3', 'evo_4_6', 'evo_7_9'].map(function(tk, idx) {
-          return '<button type="button" class="' + (pMathTier === tk ? 'btn-pop-amber' : 'btn-pop-blue') + '" onclick="pMathTier=\'' + tk + '\'; selectRoomOnly(\'' + roomObj.id + '\')">' + ['1~3단계', '4~6단계', '7~9단계'][idx] + '</button>';
-        }).join('') +
-      '</div>')
-    : '';
-
   if (!pQuestions.length || pCursor >= pQuestions.length) {
     panel.innerHTML =
       '<h3 style="margin:0 0 6px;color:#0b2545;">🤝 짝과 상의 후 채집 방을 고르고 입장 버튼을 누르세요!</h3>' +
       '<div style="font-family:\'Nanum Gothic\',sans-serif;font-size:12.5px;font-weight:800;color:#475569;margin-bottom:8px;">' + roomObj.desc + '</div>' +
-      roomBtns + mathBtns +
+      roomBtns +
       '<button type="button" class="start-island-btn" onclick="enterSelectedGatherRoom(\'' + roomObj.id + '\')">🚀 ' + roomObj.name + ' 입장</button>';
     return;
   }
@@ -2212,7 +2601,7 @@ function renderRoomGatherPanel(panel, me, tm) {
   }
 
   panel.innerHTML =
-    roomBtns + mathBtns +
+    roomBtns +
     '<div style="display:flex;justify-content:space-between;align-items:center;">' +
       '<span style="font-size:15px;color:#0f766e;">' + roomObj.name + ' · 문항 ' + (pCursor + 1) + ' / 10</span>' +
       '<span style="font-size:13.5px;color:#475569;">현재 정답: ' + pGatherStats.correct + '개 (+' + pGatherStats.earned + ')</span>' +
@@ -2254,7 +2643,7 @@ function submitRoomAns(ansText, modeType) {
         '총 <b>10문제</b> 중 <b>' + pGatherStats.correct + '문제</b> 정답!<br>' +
         '획득한 자원: <b style="color:#0f766e; font-size:20px;">+' + pGatherStats.earned + '</b>';
       document.getElementById('gather-summary-modal').style.display = 'flex';
-      reportMyActivityStatus('⛏️ 채집 완료 (대기 중)');
+      reportMyActivityStatus('⛏️ 채집 완료 (대기중)');
     }
     renderPlayerDashboard();
   }, 900);
@@ -2274,11 +2663,14 @@ function renderMonkeyRescueQuizPanel(panel, me, tm) {
     return;
   }
   if (!pRescueQuiz) {
-    const basicOnly = [].concat(SUBJECT_POOL.english, SUBJECT_POOL.trivia);
-    const pick = basicOnly[Math.floor(Math.random() * basicOnly.length)];
-    pRescueQuiz = { q: pick.q, a: String(pick.a).trim(), options: makeFourOptions(pick.a, basicOnly) };
+    // 3개 테마 중 1개를 먼저 고른 뒤, 그 테마 안에서만 문제와 객관식 보기 생성
+    const themeKeys = ['english', 'song_ani', 'history_common'];
+    const chosenKey = themeKeys[Math.floor(Math.random() * themeKeys.length)];
+    const chosenPool = SUBJECT_POOL[chosenKey] || SUBJECT_POOL.history_common;
+    const pick = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+    pRescueQuiz = { q: pick.q, a: String(pick.a).trim(), options: makeFourOptions(pick.a, chosenPool) };
     pRescueMcqOpened = false;
-    reportMyActivityStatus('🐒 구조 복구 퀴즈 풀이 중');
+    reportMyActivityStatus('🐒 구조복구퀴즈중');
   }
   let bodyHtml = '';
   if (pRescueMcqOpened) {
@@ -2296,7 +2688,7 @@ function renderMonkeyRescueQuizPanel(panel, me, tm) {
       '</div>' +
       '<button type="button" class="btn-pop-amber" style="margin-top:10px;width:100%;padding:11px;" onclick="const el=document.getElementById(\'p-rescue-inp\'); submitRescueAns(el ? el.value : \'\', \'short\')">🐒 구조 복구 제출</button>';
   }
-  panel.innerHTML = '<h3 style="color:#b45309;">🐒 구조 복구 퀴즈 (' + (tm.rescueScore || 0) + '/20점 · 기본 영어/상식)</h3><div style="font-family:\'Nanum Gothic\',sans-serif;font-size:18px;font-weight:800;margin:10px 0;">Q. ' + pRescueQuiz.q + '</div>' + bodyHtml;
+  panel.innerHTML = '<h3 style="color:#b45309;">🐒 구조 복구 퀴즈 (' + (tm.rescueScore || 0) + '/20점)</h3><div style="font-family:\'Nanum Gothic\',sans-serif;font-size:18px;font-weight:800;margin:10px 0;">Q. ' + pRescueQuiz.q + '</div>' + bodyHtml;
 }
 
 function submitRescueAns(ansText, modeType) {
@@ -2340,7 +2732,7 @@ function renderIslandInfoUpgradePanel(panel, me, tm) {
     '<div class="upg-grid-colorful">' +
       '<div class="upg-card-box" style="border-color:#38bdf8;background:#f0f9ff;">' +
         '<div class="upg-title-txt">🏰 성/텐트 Lv.' + tm.tentLv + '/10 (' + Math.round(tm.tentHp) + '/' + tm.maxTentHp + ')</div>' +
-        '<div class="upg-desc-txt">누른 사람이 <b>' + tierName + ' 심화문제</b> 풀이! (목재25·철15 · 취소해도 문제 고정)</div>' +
+        '<div class="upg-desc-txt">누른 사람이 <b>' + tierName + ' 수학 심화문제</b> 풀이! (목재25·철15 · 취소해도 문제 고정)</div>' +
         (tm.tentLv >= 10
           ? '<button type="button" class="btn-locked" disabled>👑 성 Lv.10 최고 단계 완료</button>'
           : '<button type="button" class="btn-pop-blue" onclick="requestTeamApprovalAction(\'성 강화(' + tierName + ' 심화도전)\', {type:\'island_upgrade_tent\'})">🏰 성 강화 도전</button>') +
@@ -2358,8 +2750,8 @@ function renderIslandInfoUpgradePanel(panel, me, tm) {
         makeCastleLockedBtn(tm.fenceLv, 3, tm.tentLv, 'btn-pop-teal', '🛡️ 울타리 강화', "requestTeamApprovalAction('울타리 강화', {type:'island_upgrade_fence'})") +
       '</div>' +
       '<div class="upg-card-box" style="border-color:#f59e0b;background:#fffbeb;">' +
-        '<div class="upg-title-txt">🔨 수리 망치 Lv.' + tm.hammerLv + '/3 (슬롯 미포함)</div>' +
-        '<div class="upg-desc-txt">수리 게이지 상위 칸 확대! (목재' + (25 * (tm.hammerLv + 1)) + '·연구' + (10 * (tm.hammerLv + 1)) + ')</div>' +
+        '<div class="upg-title-txt">🔨 수리 망치 Lv.' + tm.hammerLv + '/3 (슬롯 미포함 · 보유시 밤 수리)</div>' +
+        '<div class="upg-desc-txt">보유 시 밤마다 수리 게이지 작동! (목재' + (25 * (tm.hammerLv + 1)) + '·연구' + (10 * (tm.hammerLv + 1)) + ')</div>' +
         makeCastleLockedBtn(tm.hammerLv, 3, tm.tentLv, 'btn-pop-amber', '🔨 망치 강화', "requestTeamApprovalAction('수리 망치 강화', {type:'island_upgrade_hammer'})") +
       '</div>' +
       '<div class="upg-card-box" style="border-color:#eab308;background:#fefce8;">' +
@@ -2426,7 +2818,7 @@ function renderPetAndReservePanel(panel, me, tm) {
     '<div style="background:#fffbeb;border:3px solid #f59e0b;border-radius:16px;padding:10px;margin-bottom:10px;"><div style="font-size:15.5px;color:#92400e;margin-bottom:6px;">🎯 낮 시간 원정 공격 대상 예약 (2인 교차승인)</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">' + targetBtns + '</div></div>' +
     '<div class="upg-grid-colorful">' + shopCards + '</div>';
 }
-// ==================== 4부(최종 통합): 7종 미니게임 · 호스트 액션 엔진 · 20일차 루프 마감 ====================
+// ==================== 4부(최종 완결판): 7종 미니게임 · 성강화 중복방지 · 일차 비례 재해 · 망치 보유팀 전용(15초 마감) ====================
 const CARD_EMOJIS_8 = ['🥥', '🦀', '🍌', '🐚', '🐙', '🌴', '⚓', '💎'];
 
 let localMgState = null;
@@ -2435,6 +2827,7 @@ let localTapBatchTimer = null;
 let pendingRaftTaps = 0;
 let hostMgTickTimer = null;
 let localHammerTimer = null;
+let hammerAutoFinishTimer = null;
 let localHammerCursor = 0;
 let localHammerDir = 1;
 
@@ -2450,6 +2843,10 @@ function clearHostMgTickTimer() {
 
 function clearLocalHammerTimer() {
   if (localHammerTimer) { clearInterval(localHammerTimer); localHammerTimer = null; }
+}
+
+function clearHammerAutoFinishTimer() {
+  if (hammerAutoFinishTimer) { clearTimeout(hammerAutoFinishTimer); hammerAutoFinishTimer = null; }
 }
 
 function startIslandLoops() {
@@ -2487,6 +2884,22 @@ function stopIslandLoops() {
   clearLocalMgTimer();
   clearHostMgTickTimer();
   clearLocalHammerTimer();
+  clearHammerAutoFinishTimer();
+}
+
+// 선생님이 수동으로 미니게임 넘길 때 '성강화중' 학생 보호 확인창
+function safeHostNextMiniGame() {
+  const solvingNames = [];
+  teamsState.forEach(function(tm) {
+    if (tm.pendingCastleQuiz && tm.pendingCastleQuiz.solverName) {
+      solvingNames.push(tm.pendingCastleQuiz.solverName);
+    }
+  });
+  if (solvingNames.length > 0) {
+    const ok = confirm('⚠️ 현재 [' + solvingNames.join(', ') + '] 학생이 성 강화 문제를 풀고 있습니다.\n그래도 랜덤 미니게임으로 넘길까요?');
+    if (!ok) return;
+  }
+  triggerAutoNightMiniGameTransition();
 }
 
 // ==================== 7종 미니게임 초기화 및 호스트 실시간 틱 ====================
@@ -2517,20 +2930,11 @@ function buildInitialMiniGamePayload(picked) {
     for (let t = 0; t < 4; t++) {
       const seq = [];
       for (let i = 0; i < 10; i++) seq.push(1 + Math.floor(Math.random() * 4));
-      base.vaultData[t] = {
-        seq: seq,
-        firstRole: Math.random() < 0.5 ? 'A' : 'B',
-        entered: []
-      };
+      base.vaultData[t] = { seq: seq, firstRole: Math.random() < 0.5 ? 'A' : 'B', entered: [] };
     }
   } else if (picked.kind === 'banana') {
     for (let t = 0; t < 4; t++) {
-      base.bananaData[t] = {
-        trapIdx: Math.floor(Math.random() * 4),
-        picked: [],
-        turnRole: 'A',
-        monkeyTriggered: false
-      };
+      base.bananaData[t] = { trapIdx: Math.floor(Math.random() * 4), picked: [], turnRole: 'A', monkeyTriggered: false };
     }
   } else if (picked.kind === 'balance') {
     for (let t = 0; t < 4; t++) {
@@ -2770,19 +3174,21 @@ function reviveMonkeyTeamMidTier(tm) {
   return true;
 }
 
+// 일차 비례 자연재해 강화: 기본 피해(16~22) + (일차 - 1) × 3
 function triggerMainCrisisSequence() {
   clearHostMgTickTimer(); clearLocalMgTimer();
   activeMiniGameState = null; timeOfDay = 'crisis';
   const dis = NATURAL_DISASTERS[Math.floor(Math.random() * NATURAL_DISASTERS.length)];
+  const scaledDmg = dis.dmg + (Math.max(1, currentDay) - 1) * 3;
 
-  showCenterBannerAlert(dis.icon + ' 자연재해: ' + dis.name + ' (피해 -' + dis.dmg + ' HP)', 3000);
+  showCenterBannerAlert(dis.icon + ' ' + currentDay + '일차 자연재해: ' + dis.name + ' (피해 -' + scaledDmg + ' HP)', 3000);
   teamsState.forEach(function(tm) {
     tm.activeDisasterKey = dis.key;
     if (tm.isMonkeyMode) return;
-    tm.tentHp = Math.max(0, tm.tentHp - dis.dmg); tm.roundDamageTaken += dis.dmg;
+    tm.tentHp = Math.max(0, tm.tentHp - scaledDmg); tm.roundDamageTaken += scaledDmg;
     if (tm.tentHp <= 0) becomeMonkeyTeam(tm);
-    else tm.lastEventText = dis.icon + ' ' + dis.name + ' 피해 -' + dis.dmg + ' HP';
-    showTeamDamageMitigationPopup(tm.teamIdx, '<div style="color:#fb923c;">' + dis.icon + ' ' + dis.name + ' 피해 -' + dis.dmg + ' HP</div>', '#f97316');
+    else tm.lastEventText = dis.icon + ' ' + dis.name + ' 피해 -' + scaledDmg + ' HP';
+    showTeamDamageMitigationPopup(tm.teamIdx, '<div style="color:#fb923c;">' + dis.icon + ' ' + dis.name + ' 피해 -' + scaledDmg + ' HP</div>', '#f97316');
   });
 
   updateCenterAndTopClocks(); refreshFourHudCells(); syncIslandStateToFirebase();
@@ -2855,24 +3261,49 @@ function runSequentialPetBattlePhase() {
   stepNextPetAttack();
 }
 
+// 망치 보유 팀(Lv.1~3 & 생존) 전용 수리 게이지 + 15초 무응답 자동 마감
 function launchSimultaneousHammerGaugePhase() {
+  clearHammerAutoFinishTimer();
+  const eligibleIndices = teamsState
+    .filter(function(tm) { return !tm.isMonkeyMode && (tm.hammerLv || 0) > 0; })
+    .map(function(tm) { return tm.teamIdx; });
+
+  if (eligibleIndices.length === 0) {
+    proceedNextIslandDay();
+    return;
+  }
+
   timeOfDay = 'hammer_gauge';
-  hammerGaugeSession.active = true; hammerGaugeSession.cursor = 0; hammerGaugeSession.dir = 1;
-  hammerGaugeSession.stoppedByTeam = {}; hammerGaugeSession.roundCombinedDamageByTeam = {};
+  hammerGaugeSession.active = true;
+  hammerGaugeSession.cursor = 0;
+  hammerGaugeSession.dir = 1;
+  hammerGaugeSession.stoppedByTeam = {};
+  hammerGaugeSession.roundCombinedDamageByTeam = {};
+  hammerGaugeSession.activeTeamIndices = eligibleIndices;
   teamsState.forEach(function(tm) { hammerGaugeSession.roundCombinedDamageByTeam[tm.teamIdx] = tm.roundDamageTaken || 0; });
 
-  showCenterBannerAlert('🔨 전 태블릿 수리 망치 게이지! (빠른 속도 · 상위칸 좁음)', 3200);
-  updateCenterAndTopClocks(); syncIslandStateToFirebase();
+  showCenterBannerAlert('🔨 수리 망치 보유 팀 수리 시작! (15초 자동 마감)', 3200);
+  updateCenterAndTopClocks();
+  syncIslandStateToFirebase();
   if (appRole === 'practice') { pActiveTab = 'minigame'; renderPlayerDashboard(); }
+
+  hammerAutoFinishTimer = setTimeout(function() {
+    if (!hammerGaugeSession.active) return;
+    eligibleIndices.forEach(function(tIdx) {
+      if (hammerGaugeSession.stoppedByTeam[tIdx] === undefined) {
+        stopTeamHammerGauge(tIdx, 10);
+      }
+    });
+  }, 15000);
 }
 
 function stopTeamHammerGauge(teamIdx, clientCursor) {
   if (!hammerGaugeSession.active || hammerGaugeSession.stoppedByTeam[teamIdx] !== undefined) return;
   const tm = teamsState[teamIdx];
-  if (!tm) return;
+  if (!tm || tm.isMonkeyMode || (tm.hammerLv || 0) <= 0) return;
 
-  const pos = (typeof clientCursor === 'number' && !isNaN(clientCursor)) ? Math.max(0, Math.min(100, clientCursor)) : hammerGaugeSession.cursor;
-  const prof = HAMMER_LEVEL_PROFILES[Math.max(0, Math.min(3, tm.hammerLv || 0))];
+  const pos = (typeof clientCursor === 'number' && !isNaN(clientCursor)) ? Math.max(0, Math.min(100, clientCursor)) : 10;
+  const prof = HAMMER_LEVEL_PROFILES[Math.max(1, Math.min(3, tm.hammerLv || 1))];
   let acc = 0, chosenPct = 10;
   for (let i = 0; i < prof.segments.length; i++) {
     acc += prof.segments[i].w;
@@ -2881,17 +3312,16 @@ function stopTeamHammerGauge(teamIdx, clientCursor) {
 
   hammerGaugeSession.stoppedByTeam[teamIdx] = chosenPct;
   const combDmg = hammerGaugeSession.roundCombinedDamageByTeam[teamIdx] || 0;
-  if (!tm.isMonkeyMode) {
-    const lostHp = Math.max(0, tm.maxTentHp - tm.tentHp);
-    const healAmt = Math.min(lostHp, Math.round(combDmg * (chosenPct / 100)));
-    tm.tentHp += healAmt;
-    tm.lastEventText = '🔨 망치 ' + chosenPct + '% 정지! 합산피해(' + combDmg + ') 기준 +' + healAmt + ' HP 회복';
-    showTeamDamageMitigationPopup(teamIdx, '<div style="color:#34d399;">🔨 +' + healAmt + ' HP 회복 (' + chosenPct + '%)</div>', '#10b981');
-  } else {
-    tm.lastEventText = '🐒 원숭이팀 망치 게이지 ' + chosenPct + '% 정지';
-  }
+  const lostHp = Math.max(0, tm.maxTentHp - tm.tentHp);
+  const healAmt = Math.min(lostHp, Math.round(combDmg * (chosenPct / 100)));
+  tm.tentHp += healAmt;
+  tm.lastEventText = '🔨 망치 ' + chosenPct + '% 정지! 합산피해(' + combDmg + ') 기준 +' + healAmt + ' HP 회복';
+  showTeamDamageMitigationPopup(teamIdx, '<div style="color:#34d399;">🔨 +' + healAmt + ' HP 회복 (' + chosenPct + '%)</div>', '#10b981');
 
-  if (Object.keys(hammerGaugeSession.stoppedByTeam).length >= teamsState.length) {
+  const eligible = hammerGaugeSession.activeTeamIndices || [];
+  const allStopped = eligible.every(function(idx) { return hammerGaugeSession.stoppedByTeam[idx] !== undefined; });
+  if (allStopped) {
+    clearHammerAutoFinishTimer();
     hammerGaugeSession.active = false;
     setTimeout(function() { proceedNextIslandDay(); }, 1100);
   }
@@ -2901,7 +3331,7 @@ function stopTeamHammerGauge(teamIdx, clientCursor) {
 
 function proceedNextIslandDay() {
   hammerGaugeSession.active = false; petBattleSceneState.active = false;
-  clearLocalMgTimer(); clearHostMgTickTimer(); clearLocalHammerTimer();
+  clearLocalMgTimer(); clearHostMgTickTimer(); clearLocalHammerTimer(); clearHammerAutoFinishTimer();
 
   if (currentDay >= MAX_SURVIVAL_DAYS) {
     timeOfDay = 'ended'; updateCenterAndTopClocks(); syncIslandStateToFirebase(); openFinalRankModal();
@@ -2927,7 +3357,7 @@ function proceedNextIslandDay() {
   auto2v2Matches = buildAuto2v2Pairings(currentDay);
   teamsState.forEach(function(tm) { tm.petAttackTargetTeamIdx = getOpponentTeamIdxIn2v2(tm.teamIdx); });
 
-  timeOfDay = 'day'; daySecondsLeft = 420; quizWindowSecondsLeft = 300; miniGameSecondsLeft = 45;
+  timeOfDay = 'day'; daySecondsLeft = DAY_DURATION_SEC; quizWindowSecondsLeft = DAY_DURATION_SEC; miniGameSecondsLeft = 45;
   activeMiniGameState = null;
 
   showCenterBannerAlert('☀️ ' + currentDay + '일차 낮 · ' + get2v2MatchSummaryText(), 2600);
@@ -2938,15 +3368,17 @@ function proceedNextIslandDay() {
   }
 }
 
-// ==================== 호스트 액션 실행 엔진 (성 해금 · 심화고정/교체 · 활동수신 · 7종 미니게임) ====================
+// ==================== 호스트 액션 실행 엔진 (성 강화 팀별 중복 절대 방지) ====================
 function executeApprovedTeamAction(tm, actorPlayer, payload) {
   if (!tm || !payload) return;
   const type = payload.type;
 
   if (type === 'island_upgrade_tent') {
     if (!tm.isMonkeyMode && tm.tentLv < 10 && tm.wood >= 25 && tm.ore >= 15) {
+      if (!Array.isArray(tm.usedCastleQuizzes)) tm.usedCastleQuizzes = [];
       if (!tm.lockedCastleQuiz || tm.lockedCastleQuiz.forLv !== tm.tentLv) {
-        const qData = pickCastleEvoQuizForLevel(tm.tentLv, null);
+        const qData = pickCastleEvoQuizForLevel(tm.tentLv, tm.usedCastleQuizzes);
+        if (tm.usedCastleQuizzes.indexOf(qData.q) === -1) tm.usedCastleQuizzes.push(qData.q);
         tm.lockedCastleQuiz = { forLv: tm.tentLv, tierLabel: qData.tierLabel, q: qData.q, a: qData.a };
       }
       tm.pendingCastleQuiz = {
@@ -2958,7 +3390,7 @@ function executeApprovedTeamAction(tm, actorPlayer, payload) {
         q: tm.lockedCastleQuiz.q,
         a: tm.lockedCastleQuiz.a
       };
-      tm.lastEventText = '🧠 ' + actorPlayer.name + ' 성 Lv.' + (tm.tentLv + 1) + ' 심화문제(' + tm.lockedCastleQuiz.tierLabel + ') 도전 중!';
+      tm.lastEventText = '🧠 ' + actorPlayer.name + ' 성 Lv.' + (tm.tentLv + 1) + ' 수학 심화문제(' + tm.lockedCastleQuiz.tierLabel + ') 도전 중!';
     } else {
       tm.lastEventText = '⚠️ 성 강화 자원 부족 (목재 25 · 철광석 15 필요)';
     }
@@ -2987,7 +3419,7 @@ function executeApprovedTeamAction(tm, actorPlayer, payload) {
       const cw = 25 * nextLv, cr = 10 * nextLv;
       if (tm.wood >= cw && tm.rp >= cr) {
         tm.wood -= cw; tm.rp -= cr; tm.hammerLv = nextLv;
-        tm.lastEventText = '🔨 수리 망치 Lv.' + nextLv + ' 강화! (슬롯 미포함)';
+        tm.lastEventText = '🔨 수리 망치 Lv.' + nextLv + ' 강화! (보유시 밤 수리 작동)';
       }
     }
   } else if (type === 'island_upgrade_facility') {
@@ -3165,7 +3597,9 @@ function handleHostIslandInput(act) {
     const rk = act.resKey;
     if (tm.pendingCastleQuiz && ['food', 'wood', 'ore', 'rp'].indexOf(rk) !== -1 && (tm[rk] || 0) >= CASTLE_REROLL_COST) {
       tm[rk] -= CASTLE_REROLL_COST;
-      const newQ = pickCastleEvoQuizForLevel(tm.tentLv, tm.pendingCastleQuiz.q);
+      if (!Array.isArray(tm.usedCastleQuizzes)) tm.usedCastleQuizzes = [];
+      const newQ = pickCastleEvoQuizForLevel(tm.tentLv, tm.usedCastleQuizzes);
+      if (tm.usedCastleQuizzes.indexOf(newQ.q) === -1) tm.usedCastleQuizzes.push(newQ.q);
       tm.lockedCastleQuiz = { forLv: tm.tentLv, tierLabel: newQ.tierLabel, q: newQ.q, a: newQ.a };
       tm.pendingCastleQuiz = Object.assign({}, tm.pendingCastleQuiz, { id: 'cq_' + Date.now() + '_' + Math.random(), q: newQ.q, a: newQ.a, tierLabel: newQ.tierLabel });
       tm.lastEventText = '🔄 ' + pl.name + ' 자원 30 소모하여 성 심화문제 교체!';
@@ -3341,11 +3775,14 @@ function uiMgSurfNudge(delta) {
 }
 
 function ensureLocalHammerRunning(tm) {
-  if (!hammerGaugeSession.active || hammerGaugeSession.stoppedByTeam[tm.teamIdx] !== undefined) { clearLocalHammerTimer(); return; }
+  if (!hammerGaugeSession.active || tm.isMonkeyMode || (tm.hammerLv || 0) <= 0 || hammerGaugeSession.stoppedByTeam[tm.teamIdx] !== undefined) {
+    clearLocalHammerTimer();
+    return;
+  }
   if (localHammerTimer) return;
   localHammerCursor = 0; localHammerDir = 1;
   localHammerTimer = setInterval(function() {
-    const prof = HAMMER_LEVEL_PROFILES[Math.max(0, Math.min(3, tm.hammerLv || 0))];
+    const prof = HAMMER_LEVEL_PROFILES[Math.max(1, Math.min(3, tm.hammerLv || 1))];
     localHammerCursor += localHammerDir * prof.speed * 0.72 * (gameSpeedMult || 1);
     if (localHammerCursor >= 100) { localHammerCursor = 100; localHammerDir = -1; }
     if (localHammerCursor <= 0) { localHammerCursor = 0; localHammerDir = 1; }
@@ -3362,8 +3799,19 @@ function sendStopHammerGauge() {
 
 function renderMiniGameAndHammerPanel(panel, me, tm) {
   if (hammerGaugeSession.active) {
+    if (tm.isMonkeyMode || (tm.hammerLv || 0) <= 0) {
+      clearLocalHammerTimer();
+      panel.innerHTML =
+        '<div style="padding:26px 12px;">' +
+          '<div style="font-size:48px;">🔨⏳</div>' +
+          '<h3 style="margin:8px 0 6px;color:#0b2545;">수리 망치 보유 팀이 수리 중입니다...</h3>' +
+          '<div style="font-family:\'Nanum Gothic\',sans-serif;font-size:13.5px;font-weight:800;color:#475569;">성 Lv.3 달성 후 수리 망치를 구입하면 밤마다 체력을 회복할 수 있습니다!</div>' +
+        '</div>';
+      return;
+    }
+
     ensureLocalHammerRunning(tm);
-    const prof = HAMMER_LEVEL_PROFILES[Math.max(0, Math.min(3, tm.hammerLv || 0))];
+    const prof = HAMMER_LEVEL_PROFILES[Math.max(1, Math.min(3, tm.hammerLv || 1))];
     const combDmg = hammerGaugeSession.roundCombinedDamageByTeam[tm.teamIdx] || 0;
     const myStop = hammerGaugeSession.stoppedByTeam[tm.teamIdx];
     const barHtml = prof.segments.map(function(s) {
@@ -3580,14 +4028,22 @@ function bulkAddIslandQuizzes() {
   const ta = document.getElementById('bulk-textarea'); if (!ta || !ta.value.trim()) return;
   ta.value.trim().split('\n').forEach(function(line) {
     const p = line.split('|').map(function(s) { return s.trim(); });
-    if (p.length >= 2) getActiveMgrBank().unshift({ theme: p.length >= 3 ? p[0] : '상식', q: p.length >= 3 ? p[1] : p[0], ans: p.length >= 3 ? p[2] : p[1] });
+    if (p.length >= 2) getActiveMgrBank().unshift({ theme: p.length >= 3 ? p[0] : '상식역사', q: p.length >= 3 ? p[1] : p[0], ans: p.length >= 3 ? p[2] : p[1] });
   });
   saveIslandQuizBanks(); ta.value = ''; renderIslandQuizMgrList();
 }
-function addSingleIslandQuizRow() { getActiveMgrBank().push({ theme: '상식', q: '새 문제', ans: '정답' }); saveIslandQuizBanks(); renderIslandQuizMgrList(); }
+function addSingleIslandQuizRow() { getActiveMgrBank().push({ theme: '상식역사', q: '새 문제', ans: '정답' }); saveIslandQuizBanks(); renderIslandQuizMgrList(); }
 function fillTwoHundredQuizBank() { buildSeedBanks(); saveIslandQuizBanks(); renderIslandQuizMgrList(); }
 function clearCurrentQuizTab() { if (isEvoTierTab(currentQuizMgrTab)) evoTierBanks[currentQuizMgrTab] = []; else normalQuizBank = []; saveIslandQuizBanks(); renderIslandQuizMgrList(); }
 function closeQuizManager() { saveIslandQuizBanks(); document.getElementById('quiz-manager-modal').style.display = 'none'; }
+
+// 관리자 PC 실수 새로고침(F5) / 창 닫기 방지 경고
+window.addEventListener('beforeunload', function(e) {
+  if (appRole === 'host' && timeOfDay !== 'setup' && timeOfDay !== 'ended') {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 window.addEventListener('resize', function() {
   if (sharedThreeRenderer && teamsState && teamsState.length > 0) renderSharedFourViewport3D();
