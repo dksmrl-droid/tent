@@ -3,111 +3,114 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>🏝️ 생존 캠프 아일랜드 3D: 20일차 대격돌</title>
+<title>🏝️ 생존 캠프 아일랜드 3D: 20일차 대격돌 (완전판)</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-  * { box-sizing: border-box; font-family: 'Jua', 'Malgun Gothic', sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; word-break: keep-all; line-break: strict; }
-  html, body { margin: 0; padding: 0; background: #040b14; color: #1e293b; width: 100vw; height: 100dvh; overflow: hidden; }
+  * { box-sizing:border-box; font-family:'Jua','Malgun Gothic',sans-serif; user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; word-break:keep-all; line-break:strict; }
+  html, body { margin:0; padding:0; background:#040b14; color:#1e293b; width:100vw; height:100dvh; overflow:hidden; }
+  #role-select-screen { position:fixed; inset:0; background:radial-gradient(circle at 50% 15%,#1d6fa5 0%,#0b2545 55%,#030914 100%); z-index:240; display:flex; align-items:center; justify-content:center; padding:14px; overflow-y:auto; }
+  .role-card-wrap { background:rgba(255,253,248,0.98); width:96%; max-width:960px; border-radius:26px; padding:18px 22px; text-align:center; border:6px solid #f4a261; box-shadow:0 24px 60px rgba(0,0,0,0.85); }
+  .role-title { font-size:29px; color:#0b2545; margin:0 0 5px; }
+  .role-sub { font-family:'Nanum Gothic',sans-serif; font-size:12.5px; font-weight:800; color:#1d4ed8; margin-bottom:10px; }
+  .fb-config-box { background:#eff6ff; border:2px dashed #3b82f6; border-radius:14px; padding:8px 12px; margin-bottom:10px; text-align:left; }
+  .fb-input-row { display:flex; gap:8px; margin-top:4px; }
+  .fb-input-row input { flex:1; padding:7px 10px; border:2px solid #cbd5e1; border-radius:10px; font-family:'Nanum Gothic',sans-serif; font-size:13px; font-weight:700; user-select:text; }
+  .fb-save-btn { padding:7px 14px; background:linear-gradient(180deg,#3b82f6,#1d4ed8); color:#fff; border:none; border-radius:10px; font-size:14px; cursor:pointer; white-space:nowrap; box-shadow:0 3px 0 #1e3a8a; }
+  .role-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px; }
+  .role-box { border:4px solid #cbd5e1; border-radius:20px; padding:12px; display:flex; flex-direction:column; align-items:center; gap:7px; }
+  .role-box.host-box { border-color:#e76f51; background:#fff7f4; }
+  .role-box.player-box { border-color:#0d9488; background:#f0fdfa; }
+  .role-btn-big { width:100%; padding:11px; font-size:17.5px; color:#fff; border:none; border-radius:14px; cursor:pointer; }
+  .btn-enter-host { background:linear-gradient(180deg,#ff7b54,#c84b31); box-shadow:0 5px 0 #7c2d12; }
+  .btn-enter-player { background:linear-gradient(180deg,#14b8a6,#0f766e); box-shadow:0 5px 0 #115e59; }
+  .btn-enter-practice { background:linear-gradient(180deg,#3b82f6,#1d4ed8); box-shadow:0 5px 0 #1e3a8a; font-size:16.5px; }
+  .room-code-input { width:100%; padding:7px; font-size:21px; text-align:center; letter-spacing:6px; border:3px solid #0d9488; border-radius:12px; font-weight:bold; user-select:text; }
 
-  #role-select-screen { position: fixed; inset: 0; background: radial-gradient(circle at 50% 15%, #1d6fa5 0%, #0b2545 55%, #030914 100%); z-index: 240; display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto; }
-  .role-card-wrap { background: rgba(255,253,248,0.98); width: 96%; max-width: 960px; border-radius: 26px; padding: 18px 22px; text-align: center; border: 6px solid #f4a261; box-shadow: 0 24px 60px rgba(0,0,0,0.85); }
-  .role-title { font-size: 29px; color: #0b2545; margin: 0 0 5px; }
-  .role-sub { font-family: 'Nanum Gothic', sans-serif; font-size: 12.5px; font-weight: 800; color: #1d4ed8; margin-bottom: 10px; }
-  .fb-config-box { background: #eff6ff; border: 2px dashed #3b82f6; border-radius: 14px; padding: 8px 12px; margin-bottom: 10px; text-align: left; }
-  .fb-input-row { display: flex; gap: 8px; margin-top: 4px; }
-  .fb-input-row input { flex: 1; padding: 7px 10px; border: 2px solid #cbd5e1; border-radius: 10px; font-family: 'Nanum Gothic', sans-serif; font-size: 13px; font-weight: 700; user-select: text; }
-  .fb-save-btn { padding: 7px 14px; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border: none; border-radius: 10px; font-size: 14px; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 #1e3a8a; }
-  .role-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
-  .role-box { border: 4px solid #cbd5e1; border-radius: 20px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 7px; }
-  .role-box.host-box { border-color: #e76f51; background: #fff7f4; }
-  .role-box.player-box { border-color: #0d9488; background: #f0fdfa; }
-  .role-btn-big { width: 100%; padding: 11px; font-size: 17.5px; color: #fff; border: none; border-radius: 14px; cursor: pointer; }
-  .btn-enter-host { background: linear-gradient(180deg, #ff7b54, #c84b31); box-shadow: 0 5px 0 #7c2d12; }
-  .btn-enter-player { background: linear-gradient(180deg, #14b8a6, #0f766e); box-shadow: 0 5px 0 #115e59; }
-  .btn-enter-practice { background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 5px 0 #1e3a8a; font-size: 16.5px; }
-  .room-code-input { width: 100%; padding: 7px; font-size: 21px; text-align: center; letter-spacing: 6px; border: 3px solid #0d9488; border-radius: 12px; font-weight: bold; user-select: text; }
+  #host-top-bar { display:none; position:fixed; top:0; left:0; right:0; height:52px; background:linear-gradient(90deg,#061326,#132a4a,#061326); border-bottom:3px solid #f4a261; z-index:95; padding:0 12px; align-items:center; justify-content:space-between; gap:8px; color:#fff; }
+  .hb-group { display:flex; align-items:center; gap:6px; flex-wrap:nowrap; }
+  .hb-badge { background:rgba(255,255,255,0.14); border:2px solid #f4a261; padding:3px 10px; border-radius:11px; font-size:15px; color:#ffd166; white-space:nowrap; }
+  .hb-btn { padding:5px 10px; border:none; border-radius:10px; font-size:13px; color:#fff; cursor:pointer; white-space:nowrap; box-shadow:0 3px 0 rgba(0,0,0,0.35); }
+  .hb-btn.active-spd { background:#f4a261 !important; color:#0f172a !important; border:2px solid #fff; }
 
-  #host-top-bar { display: none; position: fixed; top: 0; left: 0; right: 0; height: 52px; background: linear-gradient(90deg, #061326, #132a4a, #061326); border-bottom: 3px solid #f4a261; z-index: 95; padding: 0 12px; align-items: center; justify-content: space-between; gap: 8px; color: #fff; }
-  .hb-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
-  .hb-badge { background: rgba(255,255,255,0.14); border: 2px solid #f4a261; padding: 3px 10px; border-radius: 11px; font-size: 15px; color: #ffd166; white-space: nowrap; }
-  .hb-btn { padding: 5px 10px; border: none; border-radius: 10px; font-size: 13px; color: #fff; cursor: pointer; white-space: nowrap; box-shadow: 0 3px 0 rgba(0,0,0,0.35); }
-  .hb-btn.active-spd { background: #f4a261 !important; color: #0f172a !important; border: 2px solid #fff; }
+  #setup-screen { display:none; position:fixed; top:60px; left:50%; transform:translateX(-50%); background:rgba(255,253,248,0.98); padding:16px 20px; border-radius:24px; box-shadow:0 20px 50px rgba(0,0,0,0.8); width:96%; max-width:1040px; border:5px solid #0d9488; max-height:calc(100dvh - 72px); overflow-y:auto; z-index:85; }
+  .setup-teams-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:12px 0; }
+  .team-setup-card { background:#f8fafc; border:3.5px solid #cbd5e1; border-radius:18px; padding:12px 14px; }
+  .team-setup-card input[type="text"] { width:48%; padding:7px 9px; border:2px solid #cbd5e1; border-radius:9px; font-family:'Nanum Gothic',sans-serif; font-size:13.5px; font-weight:800; margin-top:6px; user-select:text; }
+  .start-island-btn { width:100%; padding:12px; font-size:19px; background:linear-gradient(180deg,#14b8a6,#0f766e); color:#fff; border:none; border-radius:16px; cursor:pointer; box-shadow:0 5px 0 #115e59; }
 
-  #setup-screen { display: none; position: fixed; top: 60px; left: 50%; transform: translateX(-50%); background: rgba(255,253,248,0.98); padding: 16px 20px; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); width: 96%; max-width: 1040px; border: 5px solid #0d9488; max-height: calc(100dvh - 72px); overflow-y: auto; z-index: 85; }
-  .setup-teams-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 12px 0; }
-  .team-setup-card { background: #f8fafc; border: 3.5px solid #cbd5e1; border-radius: 18px; padding: 12px 14px; }
-  .team-setup-card input[type="text"] { width: 48%; padding: 7px 9px; border: 2px solid #cbd5e1; border-radius: 9px; font-family: 'Nanum Gothic', sans-serif; font-size: 13.5px; font-weight: 800; margin-top: 6px; user-select: text; }
-  .start-island-btn { width: 100%; padding: 12px; font-size: 19px; background: linear-gradient(180deg, #14b8a6, #0f766e); color: #fff; border: none; border-radius: 16px; cursor: pointer; box-shadow: 0 5px 0 #115e59; }
+  #island-arena-screen { display:none; position:fixed; top:52px; left:0; right:0; bottom:0; background:#040b14; flex-direction:column; z-index:45; }
+  .arena-stage-wrap { position:relative; flex:1; width:100%; min-height:0; overflow:hidden; }
+  #island-3d-canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #center-master-clock { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:75; pointer-events:none; background:radial-gradient(circle,rgba(6,19,38,0.97) 0%,rgba(15,23,42,0.94) 100%); border:4px solid #f4a261; border-radius:24px; padding:8px 24px; box-shadow:0 12px 35px rgba(0,0,0,0.88); text-align:center; color:#fff; min-width:270px; }
+  .cmc-phase { font-size:17px; color:#fde047; }
+  .cmc-time { font-size:40px; line-height:1.05; color:#fff; text-shadow:0 2px 6px #000; }
+  .cmc-sub { font-family:'Nanum Gothic',sans-serif; font-size:13px; font-weight:800; color:#93c5fd; margin-top:2px; }
+  #center-phase-alert { display:none; position:absolute; top:18%; left:50%; transform:translateX(-50%); z-index:80; pointer-events:none; background:linear-gradient(90deg,#991b1b,#dc2626,#991b1b); border:4px solid #fde047; border-radius:20px; padding:14px 28px; color:#fff; font-size:23px; text-align:center; box-shadow:0 16px 40px rgba(0,0,0,0.88); }
 
-  #island-arena-screen { display: none; position: fixed; top: 52px; left: 0; right: 0; bottom: 0; background: #040b14; flex-direction: column; z-index: 45; }
-  .arena-stage-wrap { position: relative; flex: 1; width: 100%; min-height: 0; overflow: hidden; }
-  #island-3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  #center-master-clock { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 75; pointer-events: none; background: radial-gradient(circle, rgba(6,19,38,0.97) 0%, rgba(15,23,42,0.94) 100%); border: 4px solid #f4a261; border-radius: 24px; padding: 8px 24px; box-shadow: 0 12px 35px rgba(0,0,0,0.88); text-align: center; color: #fff; min-width: 245px; }
-  .cmc-phase { font-size: 17px; color: #fde047; }
-  .cmc-time { font-size: 40px; line-height: 1.05; color: #fff; text-shadow: 0 2px 6px #000; }
-  .cmc-sub { font-family: 'Nanum Gothic', sans-serif; font-size: 13px; font-weight: 800; color: #93c5fd; margin-top: 2px; }
-  #center-phase-alert { display: none; position: absolute; top: 18%; left: 50%; transform: translateX(-50%); z-index: 80; pointer-events: none; background: linear-gradient(90deg, #991b1b, #dc2626, #991b1b); border: 4px solid #fde047; border-radius: 20px; padding: 14px 28px; color: #fff; font-size: 23px; text-align: center; box-shadow: 0 16px 40px rgba(0,0,0,0.88); }
+  .quad-hud-overlay { position:absolute; inset:0; display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr); pointer-events:none; }
+  .quad-hud-cell { position:relative; border:4px solid rgba(255,255,255,0.28); display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; }
+  .quad-hud-cell.ruined-camp { border-color:#94a3b8 !important; }
+  .q-top-banner { background:linear-gradient(180deg,rgba(4,12,24,0.96),rgba(4,12,24,0.82)); padding:6px 12px; display:flex; flex-direction:column; gap:4px; color:#fff; }
+  .q-title-row { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:17.5px; font-weight:800; }
+  .q-hp-bar-outer { width:100%; height:20px; background:rgba(15,23,42,0.96); border:2px solid rgba(255,255,255,0.5); border-radius:10px; overflow:hidden; position:relative; }
+  .q-hp-bar-fill { height:100%; background:linear-gradient(90deg,#22c55e,#86efac); transition:width 0.25s ease; }
+  .q-hp-bar-text { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'Nanum Gothic',sans-serif; font-size:13.5px; font-weight:800; color:#fff; text-shadow:0 1px 3px #000; }
+  .q-res-big-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-family:'Nanum Gothic',sans-serif; font-size:15px; font-weight:800; color:#fff; text-shadow:0 1px 2px #000; }
+  .q-dmg-popup { display:none; align-self:center; margin-top:auto; margin-bottom:36px; background:rgba(15,23,42,0.96); border:4px solid #f4a261; border-radius:16px; padding:9px 18px; color:#fff; font-size:17px; text-align:center; max-width:92%; box-shadow:0 8px 22px rgba(0,0,0,0.85); }
+  .q-bottom-ticker { background:rgba(4,12,24,0.94); padding:6px 12px; border-top:2px solid rgba(255,255,255,0.22); display:flex; flex-direction:column; gap:2px; }
+  .q-act-line { font-family:'Nanum Gothic',sans-serif; font-size:14.5px; font-weight:800; color:#7dd3fc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .q-evt-line { font-family:'Nanum Gothic',sans-serif; font-size:13.5px; font-weight:800; color:#fde047; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 
-  .quad-hud-overlay { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); pointer-events: none; }
-  .quad-hud-cell { position: relative; border: 4px solid rgba(255,255,255,0.28); display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
-  .quad-hud-cell.ruined-camp { border-color: #94a3b8 !important; }
-  .q-top-banner { background: linear-gradient(180deg, rgba(4,12,24,0.96), rgba(4,12,24,0.82)); padding: 6px 12px; display: flex; flex-direction: column; gap: 4px; color: #fff; }
-  .q-title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 17.5px; font-weight: 800; }
-  .q-hp-bar-outer { width: 100%; height: 20px; background: rgba(15,23,42,0.96); border: 2px solid rgba(255,255,255,0.5); border-radius: 10px; overflow: hidden; position: relative; }
-  .q-hp-bar-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #86efac); transition: width 0.25s ease; }
-  .q-hp-bar-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Nanum Gothic', sans-serif; font-size: 13.5px; font-weight: 800; color: #fff; text-shadow: 0 1px 3px #000; }
-  .q-res-big-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-family: 'Nanum Gothic', sans-serif; font-size: 15px; font-weight: 800; color: #ffffff; text-shadow: 0 1px 2px #000; }
-  .q-dmg-popup { display: none; align-self: center; margin-top: auto; margin-bottom: 36px; background: rgba(15,23,42,0.96); border: 4px solid #f4a261; border-radius: 16px; padding: 9px 18px; color: #fff; font-size: 17px; text-align: center; max-width: 92%; box-shadow: 0 8px 22px rgba(0,0,0,0.85); }
-  .q-bottom-ticker { background: rgba(4,12,24,0.94); padding: 6px 12px; border-top: 2px solid rgba(255,255,255,0.22); display: flex; flex-direction: column; gap: 2px; }
-  .q-act-line { font-family: 'Nanum Gothic', sans-serif; font-size: 14.5px; font-weight: 800; color: #7dd3fc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .q-evt-line { font-family: 'Nanum Gothic', sans-serif; font-size: 13.5px; font-weight: 800; color: #fde047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .island-bottom-dock { height:50px; background:rgba(6,19,38,0.98); border-top:3px solid #f4a261; padding:0 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; color:#fff; flex-shrink:0; z-index:60; }
+  .dock-action-btn { padding:6px 12px; font-size:14px; border:none; border-radius:10px; color:#fff; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,0.35); white-space:nowrap; }
 
-  .island-bottom-dock { height: 50px; background: rgba(6,19,38,0.98); border-top: 3px solid #f4a261; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: #fff; flex-shrink: 0; z-index: 60; }
-  .dock-action-btn { padding: 6px 12px; font-size: 14px; border: none; border-radius: 10px; color: #fff; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.35); white-space: nowrap; }
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:220; align-items:center; justify-content:center; padding:12px; }
+  .modal-card { background:#fffdf8; width:95%; max-width:880px; max-height:90dvh; overflow-y:auto; border-radius:26px; padding:20px 24px; border:6px solid #0d9488; text-align:center; box-shadow:0 20px 55px rgba(0,0,0,0.75); }
+  .manager-box { max-width:960px; height:88dvh; display:flex; flex-direction:column; gap:8px; }
+  #bulk-textarea { width:100%; height:74px; padding:8px; border:2px solid #cbd5e1; border-radius:10px; font-family:'Nanum Gothic',sans-serif; font-size:12.5px; font-weight:bold; resize:none; user-select:text; }
+  .quiz-list-container { flex:1; overflow-y:auto; border:2px solid #e2e8f0; border-radius:12px; padding:6px; background:#f8fafc; display:flex; flex-direction:column; gap:5px; }
+  .quiz-item-row { display:flex; gap:6px; align-items:center; background:#fff; padding:6px 8px; border-radius:8px; border:1px solid #e2e8f0; }
+  .q-input { flex:2.3; padding:5px 7px; border:1px solid #cbd5e1; border-radius:6px; font-family:'Nanum Gothic',sans-serif; font-size:12.5px; font-weight:bold; user-select:text; }
+  .a-input { flex:1; padding:5px 7px; border:1px solid #f4a261; background:#fffaf5; border-radius:6px; font-family:'Nanum Gothic',sans-serif; font-size:12.5px; font-weight:800; color:#c84b31; user-select:text; }
 
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 220; align-items: center; justify-content: center; padding: 12px; }
-  .modal-card { background: #fffdf8; width: 95%; max-width: 880px; max-height: 90dvh; overflow-y: auto; border-radius: 26px; padding: 20px 24px; border: 6px solid #0d9488; text-align: center; box-shadow: 0 20px 55px rgba(0,0,0,0.75); }
-  .manager-box { max-width: 960px; height: 88dvh; display: flex; flex-direction: column; gap: 8px; }
-  #bulk-textarea { width: 100%; height: 74px; padding: 8px; border: 2px solid #cbd5e1; border-radius: 10px; font-family: 'Nanum Gothic', sans-serif; font-size: 12.5px; font-weight: bold; resize: none; user-select: text; }
-  .quiz-list-container { flex: 1; overflow-y: auto; border: 2px solid #e2e8f0; border-radius: 12px; padding: 6px; background: #f8fafc; display: flex; flex-direction: column; gap: 5px; }
-  .quiz-item-row { display: flex; gap: 6px; align-items: center; background: #fff; padding: 6px 8px; border-radius: 8px; border: 1px solid #e2e8f0; }
-  .q-input { flex: 2.3; padding: 5px 7px; border: 1px solid #cbd5e1; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 12.5px; font-weight: bold; user-select: text; }
-  .a-input { flex: 1; padding: 5px 7px; border: 1px solid #f4a261; background: #fffaf5; border-radius: 6px; font-family: 'Nanum Gothic', sans-serif; font-size: 12.5px; font-weight: 800; color: #c84b31; user-select: text; }
-
-  #player-screen { display: none; position: fixed; inset: 0; background: linear-gradient(180deg, #0f3d5e 0%, #051421 100%); z-index: 190; overflow-y: auto; padding: 10px; color: #fff; }
-  .p-wrap { max-width: 940px; margin: 0 auto; display: flex; flex-direction: column; gap: 9px; padding-bottom: 40px; }
-  .p-header { background: rgba(255,255,255,0.12); border: 3px solid #f4a261; border-radius: 18px; padding: 9px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .p-crisis-banner { display: none; background: linear-gradient(90deg, #0f172a, #1e3a8a, #0f172a); border: 3px solid #fde047; border-radius: 14px; padding: 9px 14px; color: #fff; font-size: 15px; text-align: center; }
-  .p-approval-banner { display: none; background: linear-gradient(90deg, #7c2d12, #ea580c, #7c2d12); border: 3px solid #fde047; border-radius: 14px; padding: 10px 14px; color: #fff; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; box-shadow: 0 8px 22px rgba(234,88,12,0.45); }
-  .p-card { background: #fffdf8; color: #1e293b; border-radius: 22px; padding: 14px; border: 5px solid #2dd4bf; text-align: center; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
-  .p-nav-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .p-nav-btn { flex: 1; min-width: 100px; padding: 9px 6px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.12); color: #fff; font-size: 13.5px; cursor: pointer; }
-  .p-nav-btn.active { background: #f4a261; color: #0f172a; border-color: #fff; }
-  .short-inp { width: 100%; padding: 12px; font-size: 20px; text-align: center; border: 3px solid #0d9488; border-radius: 12px; font-family: 'Nanum Gothic', sans-serif; font-weight: 800; user-select: text; margin: 8px 0; }
-  .mcq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .mcq-btn { padding: 14px 8px; border-radius: 12px; border: 3px solid #2563eb; background: #eff6ff; font-size: 17px; cursor: pointer; }
-
-  .upg-grid-colorful { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
-  .upg-card-box { border-radius: 16px; padding: 11px 12px; border: 3px solid #cbd5e1; background: #ffffff; box-shadow: 0 4px 10px rgba(15,23,42,0.06); }
-  .upg-title-txt { font-size: 16.5px; color: #0b2545; margin-bottom: 3px; }
-  .upg-desc-txt { font-family: 'Nanum Gothic', sans-serif; font-size: 12px; font-weight: 800; color: #475569; margin-bottom: 7px; line-height: 1.4; }
-  .btn-pop-blue { padding: 7px 13px; border-radius: 10px; border: none; color: #fff; font-size: 14px; cursor: pointer; background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 3px 0 #1e3a8a; }
-  .btn-pop-teal { padding: 7px 13px; border-radius: 10px; border: none; color: #fff; font-size: 14px; cursor: pointer; background: linear-gradient(180deg, #14b8a6, #0f766e); box-shadow: 0 3px 0 #115e59; }
-  .btn-pop-amber { padding: 7px 13px; border-radius: 10px; border: none; color: #fff; font-size: 14px; cursor: pointer; background: linear-gradient(180deg, #f59e0b, #d97706); box-shadow: 0 3px 0 #92400e; }
-  .btn-pop-purple { padding: 7px 13px; border-radius: 10px; border: none; color: #fff; font-size: 14px; cursor: pointer; background: linear-gradient(180deg, #a855f7, #7e22ce); box-shadow: 0 3px 0 #581c87; }
-  .btn-pop-rose { padding: 7px 13px; border-radius: 10px; border: none; color: #fff; font-size: 14px; cursor: pointer; background: linear-gradient(180deg, #f43f5e, #be123c); box-shadow: 0 3px 0 #881337; }
-  .btn-locked { padding: 7px 13px; border-radius: 10px; border: 2px dashed #94a3b8; color: #64748b; font-size: 13.5px; background: #e2e8f0; cursor: not-allowed; box-shadow: none; }
-
-  .hammer-gauge-bar { position: relative; height: 34px; border-radius: 999px; overflow: hidden; display: flex; border: 3px solid #0f172a; margin: 12px 0; }
-  .hammer-seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #0f172a; }
-  .hammer-pin { position: absolute; top: -4px; bottom: -4px; width: 6px; background: #ffffff; border: 2px solid #0f172a; box-shadow: 0 0 8px #000; left: 0%; }
-  .mg-arena-box { background: #f8fafc; border: 3px solid #0284c7; border-radius: 16px; padding: 12px; margin-top: 8px; }
-  .mg-bar-wrap { position: relative; height: 28px; background: #e2e8f0; border-radius: 999px; border: 2px solid #0f172a; overflow: hidden; margin: 10px 0; }
-  .mg-target-zone { position: absolute; top: 0; bottom: 0; background: #22c55e; opacity: 0.75; }
-  .mg-cursor-dot { position: absolute; top: 0; bottom: 0; width: 8px; background: #ef4444; left: 0%; }
+  #player-screen { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#0f3d5e 0%,#051421 100%); z-index:190; overflow-y:auto; padding:10px; color:#fff; }
+  .p-wrap { max-width:940px; margin:0 auto; display:flex; flex-direction:column; gap:9px; padding-bottom:40px; }
+  .p-header { background:rgba(255,255,255,0.12); border:3px solid #f4a261; border-radius:18px; padding:9px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  .p-crisis-banner { display:none; background:linear-gradient(90deg,#0f172a,#1e3a8a,#0f172a); border:3px solid #fde047; border-radius:14px; padding:9px 14px; color:#fff; font-size:15px; text-align:center; }
+  .p-approval-banner { display:none; background:linear-gradient(90deg,#7c2d12,#ea580c,#7c2d12); border:3px solid #fde047; border-radius:14px; padding:10px 14px; color:#fff; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; box-shadow:0 8px 22px rgba(234,88,12,0.45); }
+  .p-card { background:#fffdf8; color:#1e293b; border-radius:22px; padding:14px; border:5px solid #2dd4bf; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.45); }
+  .p-nav-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .p-nav-btn { flex:1; min-width:100px; padding:9px 6px; border-radius:12px; border:2px solid rgba(255,255,255,0.3); background:rgba(255,255,255,0.12); color:#fff; font-size:13.5px; cursor:pointer; }
+  .p-nav-btn.active { background:#f4a261; color:#0f172a; border-color:#fff; }
+  .short-inp { width:100%; padding:12px; font-size:20px; text-align:center; border:3px solid #0d9488; border-radius:12px; font-family:'Nanum Gothic',sans-serif; font-weight:800; user-select:text; margin:8px 0; }
+  .mcq-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+  .mcq-btn { padding:14px 8px; border-radius:12px; border:3px solid #2563eb; background:#eff6ff; font-size:17px; cursor:pointer; }
+  .upg-grid-colorful { display:grid; grid-template-columns:1fr 1fr; gap:10px; text-align:left; }
+  .upg-card-box { border-radius:16px; padding:11px 12px; border:3px solid #cbd5e1; background:#fff; box-shadow:0 4px 10px rgba(15,23,42,0.06); }
+  .upg-title-txt { font-size:16.5px; color:#0b2545; margin-bottom:3px; }
+  .upg-desc-txt { font-family:'Nanum Gothic',sans-serif; font-size:12px; font-weight:800; color:#475569; margin-bottom:7px; line-height:1.4; }
+  .btn-pop-blue { padding:7px 13px; border-radius:10px; border:none; color:#fff; font-size:14px; cursor:pointer; background:linear-gradient(180deg,#3b82f6,#1d4ed8); box-shadow:0 3px 0 #1e3a8a; }
+  .btn-pop-teal { padding:7px 13px; border-radius:10px; border:none; color:#fff; font-size:14px; cursor:pointer; background:linear-gradient(180deg,#14b8a6,#0f766e); box-shadow:0 3px 0 #115e59; }
+  .btn-pop-amber { padding:7px 13px; border-radius:10px; border:none; color:#fff; font-size:14px; cursor:pointer; background:linear-gradient(180deg,#f59e0b,#d97706); box-shadow:0 3px 0 #92400e; }
+  .btn-pop-purple { padding:7px 13px; border-radius:10px; border:none; color:#fff; font-size:14px; cursor:pointer; background:linear-gradient(180deg,#a855f7,#7e22ce); box-shadow:0 3px 0 #581c87; }
+  .btn-pop-rose { padding:7px 13px; border-radius:10px; border:none; color:#fff; font-size:14px; cursor:pointer; background:linear-gradient(180deg,#f43f5e,#be123c); box-shadow:0 3px 0 #881337; }
+  .btn-locked { padding:7px 13px; border-radius:10px; border:2px dashed #94a3b8; color:#64748b; font-size:13.5px; background:#e2e8f0; cursor:not-allowed; }
+  .hammer-gauge-bar { position:relative; height:34px; border-radius:999px; overflow:hidden; display:flex; border:3px solid #0f172a; margin:12px 0; }
+  .hammer-seg { height:100%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:#0f172a; }
+  .hammer-pin { position:absolute; top:-4px; bottom:-4px; width:6px; background:#fff; border:2px solid #0f172a; box-shadow:0 0 8px #000; left:0%; }
+  .mg-bar-wrap { position:relative; height:28px; background:#e2e8f0; border-radius:999px; border:2px solid #0f172a; overflow:hidden; margin:10px 0; }
+  .mg-target-zone { position:absolute; top:0; bottom:0; background:#22c55e; opacity:0.75; }
+  .mg-cursor-dot { position:absolute; top:0; bottom:0; width:8px; background:#ef4444; left:0%; }
+  .crab-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:300px; margin:10px auto; }
+  .crab-hole { height:74px; border-radius:14px; border:3px solid #0284c7; background:#e0f2fe; font-size:34px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .crab-hole.active-crab { background:#fef08a; border-color:#ea580c; }
+  .vault-slot-row { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:10px 0; }
+  .vault-slot { width:36px; height:42px; border-radius:10px; border:3px solid #cbd5e1; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:900; background:#fff; }
+  .vault-slot.mine { border-color:#ea580c; background:#fff7ed; color:#c2410c; }
+  .vault-slot.done { border-color:#16a34a; background:#dcfce7; color:#15803d; }
 </style>
 </head>
 <body>
@@ -115,7 +118,7 @@
 <div id="role-select-screen">
   <div class="role-card-wrap">
     <h2 class="role-title">🏝️ 생존 캠프 아일랜드 3D: 20일차 대격돌</h2>
-    <div class="role-sub">4종목 400문제 · 하루 1방 제한 · 성강화 4학년 수학 30문제 · 펫 공격 로테이션 · 1인팀 지원 · 일시정지 버튼</div>
+    <div class="role-sub">수동 시작 대기 · 단계별 관리자 클릭 진행 · 미니게임 7종 완전 개편 · 수리 망치 A/B 교대 · 자원 부족 팝업 · 키보드 보호</div>
     <div class="fb-config-box">
       <div style="font-size:12.5px; color:#0b2545; font-family:'Nanum Gothic',sans-serif; font-weight:800;">🔗 실시간 서버 자동 연결</div>
       <div class="fb-input-row">
@@ -128,18 +131,18 @@
       <div class="role-box host-box">
         <div style="font-size:38px;">🖥️</div>
         <div style="font-size:18.5px; color:#c84b31;">관리자 (교실 TV / PC)</div>
-        <div style="font-size:12px; font-family:'Nanum Gothic',sans-serif; font-weight:800; color:#475569;">2×2 3D 전장 · 일시정지 · 1인팀 지원 · 펫 로테이션 원정</div>
+        <div style="font-size:12px; font-family:'Nanum Gothic',sans-serif; font-weight:800; color:#475569;">시작 버튼 대기 · 단계 전환 팝업 · 미니게임 결과표 · 일시정지</div>
         <button class="role-btn-big btn-enter-host" onclick="enterHostMode()">👑 4팀 대항전 방 개설</button>
       </div>
       <div class="role-box player-box">
         <div style="font-size:38px;">📱</div>
         <div style="font-size:18.5px; color:#0f766e;">탐험대원 태블릿 (최대 8대)</div>
-        <div style="font-size:12px; font-family:'Nanum Gothic',sans-serif; font-weight:800; color:#475569;">하루 1방 채집 · 2인 교차승인 · O/X 피드백 · 아침 수확 팝업</div>
+        <div style="font-size:12px; font-family:'Nanum Gothic',sans-serif; font-weight:800; color:#475569;">하루 1방 채집 · 키보드 보호 · 수리 망치 A/B 교대 · 자원 부족 알림</div>
         <input type="text" id="join-room-code-input" class="room-code-input" maxlength="4" placeholder="코드4자리">
         <button class="role-btn-big btn-enter-player" onclick="enterPlayerMode()">🏝️ 팀 참가하기</button>
       </div>
     </div>
-    <button class="role-btn-big btn-enter-practice" onclick="enterPracticeExperienceRoom()">🧪 연습 체험방 (자원 무제한 · 성 잠금 전체 해제 · 펫 6종/드래곤/시설/미니게임 즉시 테스트)</button>
+    <button class="role-btn-big btn-enter-practice" onclick="enterPracticeExperienceRoom()">🧪 연습 체험방 (자원 무제한 · 성 잠금 전체 해제 · 즉시 테스트)</button>
   </div>
 </div>
 
@@ -148,10 +151,11 @@
     <span style="font-size:17px; color:#ffd166;">🏝️ 생존 캠프 3D</span>
     <button id="hb-qr-btn" class="hb-btn" style="background:#f4a261; color:#0f172a;" onclick="openQrModal()">📱 코드:<b id="host-room-code-disp">----</b></button>
     <span class="hb-badge" id="hb-day-badge">1 / 20일차</span>
-    <span class="hb-badge" id="hb-tod-badge">☀️ 낮</span>
+    <span class="hb-badge" id="hb-tod-badge">⏳ 대기중</span>
   </div>
   <div class="hb-group">
-    <button id="hb-pause-btn" class="hb-btn" style="background:#f59e0b; color:#0f172a;" onclick="toggleHostPause()">⏸️ 일시정지</button>
+    <button id="hb-start-btn" class="hb-btn" style="background:#22c55e; font-size:14px; padding:5px 14px;" onclick="hostStartGame()">▶️ 게임 시작!</button>
+    <button id="hb-pause-btn" class="hb-btn" style="display:none; background:#f59e0b; color:#0f172a;" onclick="toggleHostPause()">⏸️ 일시정지</button>
     <button id="spd-btn-1" class="hb-btn active-spd" style="background:#475569;" onclick="setGameSpeed(1)">1x</button>
     <button id="spd-btn-2" class="hb-btn" style="background:#475569;" onclick="setGameSpeed(2)">2x</button>
     <button id="spd-btn-3" class="hb-btn" style="background:#475569;" onclick="setGameSpeed(3)">3x</button>
@@ -167,38 +171,60 @@
 <div id="setup-screen">
   <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f0fdfa; padding:10px 14px; border-radius:14px;">
     <span style="font-size:17px; color:#0b2545;">👥 4개 팀 설정 (결석생 있으면 [1인 팀] 체크 · 최대 20일차)</span>
-    <span style="font-family:'Nanum Gothic',sans-serif; font-size:12.5px; font-weight:800; color:#0f766e;">1인 팀 체크 시 즉시 승인 + 미니게임 1인 플레이 자동 전환</span>
+    <span style="font-family:'Nanum Gothic',sans-serif; font-size:12.5px; font-weight:800; color:#0f766e;">대기실 개막 후 상단 [▶️ 게임 시작!]을 눌러야 시간이 흐릅니다</span>
   </div>
   <div id="setup-teams-grid" class="setup-teams-grid"></div>
-  <button class="start-island-btn" onclick="startIslandSurvivalGame()">🌊 3D 20일차 생존 캠프 개막!</button>
+  <button class="start-island-btn" onclick="startIslandSurvivalGame()">🌊 3D 생존 캠프 대기실 열기 (입장 준비)</button>
 </div>
 
 <div id="island-arena-screen">
   <div class="arena-stage-wrap">
     <canvas id="island-3d-canvas"></canvas>
     <div id="center-master-clock">
-      <div class="cmc-phase" id="cmc-phase-label">☀️ 1일차 낮</div>
+      <div class="cmc-phase" id="cmc-phase-label">⏳ 입장 대기 중</div>
       <div class="cmc-time" id="cmc-time-label">05:00</div>
-      <div class="cmc-sub" id="cmc-quiz-label">2vs2 매칭: 1팀↔2팀 · 3팀↔4팀</div>
+      <div class="cmc-sub" id="cmc-quiz-label">상단 [▶️ 게임 시작!]을 누르면 시작됩니다</div>
     </div>
     <div id="center-phase-alert"></div>
     <div id="quad-hud-overlay" class="quad-hud-overlay"></div>
   </div>
   <div class="island-bottom-dock">
-    <span id="island-phase-desc" style="font-family:'Nanum Gothic',sans-serif; font-size:13px; font-weight:800; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">하루 1방 채집 · 펫 로테이션 원정 · 성 강화 중 구매잠금 · 일차 비례 재해</span>
+    <span id="island-phase-desc" style="font-family:'Nanum Gothic',sans-serif; font-size:13px; font-weight:800; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">모든 단계 관리자 수동 개입 · 미니게임 7종 완전 개편 · 수리 망치 A/B 교대</span>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
       <button id="btn-open-practice-pad" class="dock-action-btn" style="display:none; background:#2563eb;" onclick="openPracticeTabletOverlay()">📱 체험 패드 열기</button>
-      <button class="dock-action-btn" style="background:#d97706;" onclick="safeHostNextMiniGame()">🎲 랜덤 미니게임</button>
-      <button class="dock-action-btn" style="background:#b91c1c;" onclick="triggerMainCrisisSequence()">⚡ 재해▶펫원정▶망치</button>
+      <button class="dock-action-btn" style="background:#d97706;" onclick="startRandomMiniGame()">🎲 랜덤 미니게임</button>
+      <button class="dock-action-btn" style="background:#b91c1c;" onclick="triggerDisasterOnly()">🌪️ 자연재해</button>
+      <button class="dock-action-btn" style="background:#7c3aed;" onclick="runPetExpeditionRotation()">🐾 펫 원정</button>
+      <button class="dock-action-btn" style="background:#0284c7;" onclick="enterHammerPhase()">🔨 수리 망치</button>
       <button class="dock-action-btn" style="background:#0f766e;" onclick="safeHostProceedNextDay()">☀️ 다음 날</button>
     </div>
   </div>
 </div>
 
-<!-- 미니게임 7선 테스트 모달 -->
+<!-- 관리자 단계 전환 클릭 팝업 -->
+<div id="phase-transition-modal" class="modal-bg">
+  <div class="modal-card" style="border-color:#f59e0b; max-width:560px;">
+    <div id="pt-icon" style="font-size:52px;">⏰</div>
+    <h2 id="pt-title" style="margin:6px 0; color:#0b2545;">단계가 완료되었습니다!</h2>
+    <div id="pt-desc" style="font-family:'Nanum Gothic',sans-serif; font-size:14.5px; font-weight:800; color:#475569; margin-bottom:16px;"></div>
+    <div id="pt-buttons" style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;"></div>
+  </div>
+</div>
+
+<!-- 미니게임 결과 팝업 (TV 표시용) -->
+<div id="mg-result-modal" class="modal-bg">
+  <div class="modal-card" style="border-color:#0ea5e9; max-width:680px;">
+    <div style="font-size:46px;">🏆🎮</div>
+    <h2 id="mgr-title" style="margin:4px 0 8px; color:#0369a1;">미니게임 결과 발표!</h2>
+    <div id="mgr-list" style="display:flex; flex-direction:column; gap:8px; margin:12px 0;"></div>
+    <button type="button" class="btn-pop-rose" style="padding:12px 28px; font-size:17px;" onclick="closeMgResultAndRunDisaster()">🌪️ 자연재해 시작하기</button>
+  </div>
+</div>
+
+<!-- 미니게임 7선 선택 모달 -->
 <div id="mg-lab-modal" class="modal-bg">
   <div class="modal-card" style="border-color:#0ea5e9; max-width:740px;">
-    <h2 style="margin:0 0 6px; color:#0369a1;">🎮 관리자 미니게임 7선 실제 플레이 테스트</h2>
+    <h2 style="margin:0 0 6px; color:#0369a1;">🎮 관리자 미니게임 7선 선택 실행</h2>
     <div id="mg-lab-buttons" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0;"></div>
     <button class="fb-save-btn" style="background:#475569;" onclick="document.getElementById('mg-lab-modal').style.display='none'">닫기</button>
   </div>
@@ -216,7 +242,7 @@
       <button type="button" class="btn-pop-rose" style="padding:10px 16px; font-size:15px;" onclick="closeCastleEvoQuizModal()">취소 (문제 유지)</button>
     </div>
     <div style="margin-top:12px; padding-top:10px; border-top:2px dashed #cbd5e1;">
-      <div style="font-family:'Nanum Gothic',sans-serif; font-size:12px; font-weight:800; color:#64748b; margin-bottom:6px;">🔄 다른 문제로 바꾸기 (원하는 자원 30 소모 · 취소해도 문제는 유지됩니다)</div>
+      <div style="font-family:'Nanum Gothic',sans-serif; font-size:12px; font-weight:800; color:#64748b; margin-bottom:6px;">🔄 다른 문제로 바꾸기 (원하는 자원 30 소모)</div>
       <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
         <button type="button" class="btn-pop-amber" onclick="rerollCastleQuizWithResource('food')">🌾 식량 -30 교체</button>
         <button type="button" class="btn-pop-rose" onclick="rerollCastleQuizWithResource('wood')">🪵 목재 -30 교체</button>
@@ -227,7 +253,7 @@
   </div>
 </div>
 
-<!-- 아침 시설 자동 수확 팝업 모달 -->
+<!-- 아침 시설 자동 수확 팝업 -->
 <div id="morning-harvest-modal" class="modal-bg">
   <div class="modal-card" style="border-color:#f59e0b; max-width:500px;">
     <div style="font-size:48px;">☀️🌾</div>
@@ -329,7 +355,6 @@
 </div>
 
 <script>
-// ==================== 1부 상수: 낮 5분(300초) · 4종목 1:1 분리 · 국어(100) · 영어(100) ====================
 const MAX_SURVIVAL_DAYS = 20;
 const DAY_DURATION_SEC = 300;
 const DEFAULT_FIREBASE_URL = 'https://castle-23d2c-default-rtdb.asia-southeast1.firebasedatabase.app';
@@ -820,15 +845,15 @@ const NATURAL_DISASTERS = [
 
 const MINIGAME_LIST_7 = [
   { id: 'relay_rps',    name: '1. 릴레이 가위바위보 (실시간 PvP)',   kind: 'rps',     category: '⚔️ 실시간 PvP' },
-  { id: 'crab_catch',   name: '2. 해변 게 낚아채기 (10초 구간보상)', kind: 'crab',    category: '🏆 구간 보상형' },
+  { id: 'crab_catch',   name: '2. 해변 게 낚아채기 (3×3 두더지)',    kind: 'crab',    category: '🏆 구간 보상형' },
   { id: 'card_match',   name: '3. 같은 카드 찾기 4×4 (합계 순위)',   kind: 'cards',   category: '🏆 순위 보상형' },
-  { id: 'vault_hack',   name: '4. 보물상자 자물쇠 해킹 (10자리)',    kind: 'vault',   category: '🎯 미션형' },
+  { id: 'vault_hack',   name: '4. 보물상자 암호 해킹 (8자리 암기)',  kind: 'vault',   category: '🧠 협동 암기형' },
   { id: 'banana_steal', name: '5. 원숭이 바나나 뺏기 (2인 릴레이)',  kind: 'banana',  category: '🎯 미션형' },
   { id: 'duo_raft',     name: '6. 듀오 뗏목 줄다리기 (전력 연타)',   kind: 'mash',    category: '🎯 미션형' },
   { id: 'duo_surf',     name: '7. 듀오 파도타기 밸런스 (협동)',      kind: 'balance', category: '🎯 미션형' }
 ];
 
-// ==================== 2부: 3D 엔진(6종 전용 펫·드래곤 비행·고유 공격모션·테두리 울타리·겹침방지 시설) ====================
+// ==================== 3D 엔진 ====================
 let sharedThreeRenderer = null;
 let sharedIslandScenes = [];
 let animTime = 0;
@@ -1603,13 +1628,14 @@ function renderSharedFourViewport3D() {
     sharedThreeRenderer.render(scObj.scene, scObj.camera);
   }
 }
-// ==================== 3부: 전역 상태 · 사운드 · 문제 은행 · Firebase · 설정 · 태블릿 입장 ====================
+
+// ==================== 전역 상태 · 사운드 · 문제 은행 · Firebase ====================
 let fbApp = null, fbDb = null, fbConnected = false;
-let appRole = 'none'; // 'host' | 'player' | 'practice'
+let appRole = 'none';
 let roomCode = '';
 let myPlayerId = '';
 let currentDay = 1;
-let timeOfDay = 'day'; // 'day' | 'minigame' | 'crisis' | 'pet_battle' | 'hammer' | 'morning' | 'ended'
+let timeOfDay = 'waiting'; // 'waiting' | 'day' | 'day_done' | 'minigame' | 'mg_done' | 'crisis' | 'crisis_done' | 'pet_battle' | 'pet_done' | 'hammer' | 'hammer_done' | 'ended'
 let phaseTimeLeft = DAY_DURATION_SEC;
 let gameSpeedMult = 1;
 let isHostPaused = false;
@@ -1625,11 +1651,10 @@ let hostTickTimer = null;
 let animFrameId = null;
 let lastAnimTs = 0;
 
-// 태블릿 로컬 상태
 let pCurrentTab = 'gather';
 let pSelectedRoomId = 'room_food';
-let pActiveGatherRoom = null; // 입장 후 다른 방 이동 잠금용
-let pLastGatherDay = 0;       // 하루 1방 제한용
+let pActiveGatherRoom = null;
+let pLastGatherDay = 0;
 let pGatherQuizList = [];
 let pGatherQuizIdx = 0;
 let pGatherCorrectCnt = 0;
@@ -1637,23 +1662,16 @@ let pGatherEarnedRes = 0;
 let pGatherUseMcq = false;
 let pGatherMcqOptions = [];
 let pGatherFeedback = '';
-let pLastReportedActivity = '';
 let localMgState = null;
+let crabTimerId = null;
 let pLastMorningHarvestDay = 0;
 
-// 문제 은행 (로컬 수정 가능)
-let customQuizBank = {
-  normal: [],
-  evo_1_3: [],
-  evo_4_6: [],
-  evo_7_9: []
-};
+let customQuizBank = { normal: [], evo_1_3: [], evo_4_6: [], evo_7_9: [] };
 let currentQuizMgrTab = 'normal';
 
 const TEAM_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b'];
 const TEAM_NAMES_DEFAULT = ['1팀 (레드)', '2팀 (블루)', '3팀 (그린)', '4팀 (골드)'];
 
-// ---------- 효과음 ----------
 let audioCtx = null;
 function playSfx(type) {
   if (appRole === 'player' && tabletSoundMuted) return;
@@ -1690,7 +1708,6 @@ function toggleTabletSoundMute() {
   if (btn) btn.innerText = tabletSoundMuted ? '🔇 소리 OFF' : '🔊 소리 ON';
 }
 
-// ---------- 문제 은행 초기화 및 관리 ----------
 function initDefaultQuizBank() {
   customQuizBank.normal = [];
   Object.keys(SUBJECT_POOL).forEach(function(subj) {
@@ -1748,9 +1765,7 @@ function makeMcqChoices(correctAns, subj) {
     }
   } else {
     let fallbackIdx = 1;
-    while (picks.length < 3) {
-      picks.push('보기' + (fallbackIdx++));
-    }
+    while (picks.length < 3) picks.push('보기' + (fallbackIdx++));
   }
   picks.push(correctAns);
   for (let i = picks.length - 1; i > 0; i--) {
@@ -1765,12 +1780,7 @@ function openQuizManager(tab) {
   document.getElementById('quiz-manager-modal').style.display = 'flex';
   renderQuizManagerList();
 }
-
-function switchQuizMgrTab(tab) {
-  currentQuizMgrTab = tab;
-  renderQuizManagerList();
-}
-
+function switchQuizMgrTab(tab) { currentQuizMgrTab = tab; renderQuizManagerList(); }
 function renderQuizManagerList() {
   const list = customQuizBank[currentQuizMgrTab] || [];
   const box = document.getElementById('quiz-list-container');
@@ -1784,61 +1794,41 @@ function renderQuizManagerList() {
       '<button type="button" style="border:none; background:#ef4444; color:#fff; border-radius:6px; padding:4px 8px; cursor:pointer;" onclick="customQuizBank[\'' + currentQuizMgrTab + '\'].splice(' + idx + ',1); renderQuizManagerList(); updateQuizBankCounts();">✕</button></div>';
   }).join('');
 }
-
 function bulkAddIslandQuizzes() {
   const raw = document.getElementById('bulk-textarea').value.trim();
   if (!raw) return;
   const subjMap = { '국어': 'korean', '영어': 'english', '동요애니': 'song_ani', '상식역사': 'history_common' };
   raw.split('\n').forEach(function(line) {
     const parts = line.split('|').map(function(s) { return s.trim(); });
-    if (currentQuizMgrTab === 'normal' && parts.length >= 3) {
-      customQuizBank.normal.push({ subj: subjMap[parts[0]] || parts[0] || 'korean', q: parts[1], a: parts[2] });
-    } else if (parts.length >= 2) {
-      customQuizBank[currentQuizMgrTab].push({ q: parts[0], a: parts[1] });
-    }
+    if (currentQuizMgrTab === 'normal' && parts.length >= 3) customQuizBank.normal.push({ subj: subjMap[parts[0]] || parts[0] || 'korean', q: parts[1], a: parts[2] });
+    else if (parts.length >= 2) customQuizBank[currentQuizMgrTab].push({ q: parts[0], a: parts[1] });
   });
   document.getElementById('bulk-textarea').value = '';
-  updateQuizBankCounts();
-  renderQuizManagerList();
+  updateQuizBankCounts(); renderQuizManagerList();
 }
-
 function addSingleIslandQuizRow() {
   if (currentQuizMgrTab === 'normal') customQuizBank.normal.unshift({ subj: 'korean', q: '새 문제 입력', a: '정답' });
   else customQuizBank[currentQuizMgrTab].unshift({ q: '새 심화 문제', a: '정답' });
-  updateQuizBankCounts();
-  renderQuizManagerList();
+  updateQuizBankCounts(); renderQuizManagerList();
 }
-
-function fillTwoHundredQuizBank() {
-  initDefaultQuizBank();
-  renderQuizManagerList();
-}
-
+function fillTwoHundredQuizBank() { initDefaultQuizBank(); renderQuizManagerList(); }
 function clearCurrentQuizTab() {
   if (!confirm('현재 탭의 문제를 모두 비울까요?')) return;
-  customQuizBank[currentQuizMgrTab] = [];
-  updateQuizBankCounts();
-  renderQuizManagerList();
+  customQuizBank[currentQuizMgrTab] = []; updateQuizBankCounts(); renderQuizManagerList();
 }
-
 function closeQuizManager() {
   document.getElementById('quiz-manager-modal').style.display = 'none';
-  updateQuizBankCounts();
-  if (appRole === 'host') syncStateToFirebase();
+  updateQuizBankCounts(); if (appRole === 'host') syncStateToFirebase();
 }
 
-// ---------- Firebase 연결 ----------
 function initFirebase(dbUrl) {
   const url = (dbUrl || localStorage.getItem('island_fb_url') || DEFAULT_FIREBASE_URL).trim();
   const inp = document.getElementById('fb-db-url-input');
   if (inp) inp.value = url;
   const badge = document.getElementById('fb-status-badge');
   try {
-    if (firebase.apps && firebase.apps.length > 0) {
-      fbApp = firebase.apps[0];
-    } else {
-      fbApp = firebase.initializeApp({ databaseURL: url });
-    }
+    if (firebase.apps && firebase.apps.length > 0) fbApp = firebase.apps[0];
+    else fbApp = firebase.initializeApp({ databaseURL: url });
     fbDb = firebase.database();
     fbDb.ref('.info/connected').on('value', function(snap) {
       fbConnected = !!snap.val();
@@ -1877,50 +1867,29 @@ function syncStateToFirebase() {
 function sendPlayerAction(actionObj) {
   if (appRole === 'practice') {
     processPlayerAction(actionObj);
+    renderPlayerDashboard();
     return;
   }
   if (!fbDb || !roomCode) return;
   fbDb.ref('island_rooms/' + roomCode + '/actions').push(Object.assign({ ts: Date.now() }, actionObj));
 }
 
-// ---------- 초기 팀 데이터 생성 ----------
 function createInitialTeam(idx, name, color, isSolo, unlimitedRes) {
   const baseRes = unlimitedRes ? 9999 : 20;
   return {
-    teamIdx: idx,
-    name: name,
-    color: color,
-    isSolo: !!isSolo,
-    hp: 100,
-    maxHp: 100,
-    tentLv: 1,
-    landLv: 1,
-    fenceLv: 0,
-    hammerLv: 1,
-    food: baseRes,
-    wood: baseRes,
-    ore: baseRes,
-    rp: baseRes,
+    teamIdx: idx, name: name, color: color, isSolo: !!isSolo,
+    hp: 100, maxHp: 100, tentLv: 1, landLv: 1, fenceLv: 0, hammerLv: 1,
+    food: baseRes, wood: baseRes, ore: baseRes, rp: baseRes,
     facilities: { farm: 0, sawmill: 0, mine: 0, lab: 0 },
-    pet: null,
-    pendingApproval: null,
-    castleQuizLock: null,
-    currentCastleQuiz: null,
-    usedCastleQuizzes: [],
-    nightDmgTaken: 0,
-    hammerUsedToday: false,
-    activeDisasterKey: 'typhoon',
-    lastEventText: '생존 캠프 개막! 하루 1방 채집으로 자원을 모으세요.',
-    dmgPopupText: '',
-    dmgPopupUntil: 0,
-    isMonkeyMode: false,
-    revivedOnce: false,
-    rescueScore: 0,
-    lastMorningHarvest: null
+    pet: null, pendingApproval: null, castleQuizLock: null,
+    currentCastleQuiz: null, usedCastleQuizzes: [],
+    nightDmgTaken: 0, hammerUsedToday: false, activeDisasterKey: 'typhoon',
+    lastEventText: '입장 대기 중! 선생님이 [게임 시작!]을 누르면 시작됩니다.',
+    dmgPopupText: '', dmgPopupUntil: 0,
+    isMonkeyMode: false, revivedOnce: false, rescueScore: 0, lastMorningHarvest: null
   };
 }
 
-// ---------- 역할 선택 & 설정 ----------
 function enterHostMode() {
   appRole = 'host';
   roomCode = String(Math.floor(1000 + Math.random() * 9000));
@@ -1943,12 +1912,7 @@ function enterHostMode() {
 
 function renderSetupTeams() {
   const grid = document.getElementById('setup-teams-grid');
-  const defaultNames = [
-    ['곽우성', '김우빈'],
-    ['김민호', '박예설'],
-    ['박지안', '박지은'],
-    ['정세민', '정예영']
-  ];
+  const defaultNames = [['곽우성', '김우빈'], ['김민호', '박예설'], ['박지안', '박지은'], ['정세민', '정예영']];
   grid.innerHTML = [0, 1, 2, 3].map(function(t) {
     return '<div class="team-setup-card" style="border-color:' + TEAM_COLORS[t] + ';">' +
       '<div style="display:flex; justify-content:space-between; align-items:center;">' +
@@ -1973,18 +1937,18 @@ function startIslandSurvivalGame() {
     const nameB = (document.getElementById('setup-p' + t + '-b').value || '').trim();
     const realSolo = isSolo || !nameB;
     teamsState.push(createInitialTeam(t, TEAM_NAMES_DEFAULT[t], TEAM_COLORS[t], realSolo, false));
-    playersState.push({ id: 'p_' + t + '_0', teamIdx: t, slot: 0, name: nameA, activity: '대기중', gatherDoneDay: 0 });
-    if (!realSolo) {
-      playersState.push({ id: 'p_' + t + '_1', teamIdx: t, slot: 1, name: nameB, activity: '대기중', gatherDoneDay: 0 });
-    }
+    playersState.push({ id: 'p_' + t + '_0', teamIdx: t, slot: 0, name: nameA, activity: '입장 대기', gatherDoneDay: 0 });
+    if (!realSolo) playersState.push({ id: 'p_' + t + '_1', teamIdx: t, slot: 1, name: nameB, activity: '입장 대기', gatherDoneDay: 0 });
   }
   currentDay = 1;
-  timeOfDay = 'day';
+  timeOfDay = 'waiting';
   phaseTimeLeft = DAY_DURATION_SEC;
   isHostPaused = false;
   activeMiniGameState = null;
   petBattleSceneState = { active: false, attackerTeamIdx: -1, targetTeamIdx: -1, stage: 'idle', progress: 0 };
 
+  document.getElementById('hb-start-btn').style.display = 'inline-block';
+  document.getElementById('hb-pause-btn').style.display = 'none';
   document.getElementById('setup-screen').style.display = 'none';
   document.getElementById('island-arena-screen').style.display = 'flex';
   initSharedFourViewport3D();
@@ -1993,6 +1957,20 @@ function startIslandSurvivalGame() {
   startIslandLoops();
   syncStateToFirebase();
   openQrModal();
+}
+
+function hostStartGame() {
+  timeOfDay = 'day';
+  phaseTimeLeft = DAY_DURATION_SEC;
+  isHostPaused = false;
+  document.getElementById('hb-start-btn').style.display = 'none';
+  document.getElementById('hb-pause-btn').style.display = 'inline-block';
+  teamsState.forEach(function(tm) { tm.lastEventText = '☀️ 1일차 낮 시작! 하루 1방 채집으로 자원을 모으세요!'; });
+  showCenterAlert('🌊 1일차 생존 캠프 시작! (낮 5분)', 2500);
+  playSfx('ok');
+  updateHostHud();
+  syncStateToFirebase();
+  if (appRole === 'practice') renderPlayerDashboard();
 }
 
 function enterPracticeExperienceRoom() {
@@ -2004,6 +1982,8 @@ function enterPracticeExperienceRoom() {
   document.getElementById('setup-screen').style.display = 'none';
   document.getElementById('island-arena-screen').style.display = 'flex';
   document.getElementById('btn-open-practice-pad').style.display = 'inline-block';
+  document.getElementById('hb-start-btn').style.display = 'none';
+  document.getElementById('hb-pause-btn').style.display = 'inline-block';
 
   teamsState = [];
   playersState = [];
@@ -2033,10 +2013,7 @@ function openPracticeTabletOverlay() {
   document.getElementById('p-close-prac-btn').style.display = 'inline-block';
   renderPlayerDashboard();
 }
-
-function closePracticeTabletOverlay() {
-  document.getElementById('player-screen').style.display = 'none';
-}
+function closePracticeTabletOverlay() { document.getElementById('player-screen').style.display = 'none'; }
 
 function resetToSetup() {
   if (!confirm('현재 경기를 종료하고 팀 설정 화면으로 돌아갈까요?')) return;
@@ -2055,7 +2032,6 @@ function openQrModal() {
   document.getElementById('qr-modal').style.display = 'flex';
 }
 
-// ---------- 학생 태블릿 입장 & 실시간 수신 (줄다리기·파도타기 터치 패치 통합) ----------
 function enterPlayerMode(autoCode) {
   const code = (autoCode || document.getElementById('join-room-code-input').value || '').trim();
   if (code.length !== 4) { alert('4자리 방 코드를 입력해 주세요!'); return; }
@@ -2073,14 +2049,10 @@ function enterPlayerMode(autoCode) {
 
   fbDb.ref('island_rooms/' + roomCode + '/state').on('value', function(snap) {
     const st = snap.val();
-    if (!st) {
-      playersState = [];
-      renderPlayerLobbyChoices();
-      return;
-    }
+    if (!st) { playersState = []; renderPlayerLobbyChoices(); return; }
     const prevDay = currentDay;
     currentDay = st.currentDay || 1;
-    timeOfDay = st.timeOfDay || 'day';
+    timeOfDay = st.timeOfDay || 'waiting';
     phaseTimeLeft = st.phaseTimeLeft || 0;
     isHostPaused = !!st.paused;
     teamsState = Array.isArray(st.teams) ? st.teams : [];
@@ -2088,8 +2060,15 @@ function enterPlayerMode(autoCode) {
     activeMiniGameState = st.activeMiniGame || null;
     petBattleSceneState = st.petBattle || { active: false };
 
-    if (prevDay !== currentDay) {
-      pActiveGatherRoom = null;
+    if (prevDay !== currentDay) pActiveGatherRoom = null;
+
+    // 2라운드부터 주관식 키보드 내려감 방지: 망치 페이즈 벗어나면 즉시 망치 세션 종료
+    if (timeOfDay !== 'hammer' && hammerGaugeSession.active) {
+      hammerGaugeSession.active = false;
+      if (hammerGaugeSession.rafId) cancelAnimationFrame(hammerGaugeSession.rafId);
+    }
+    if (timeOfDay !== 'minigame' && crabTimerId) {
+      clearInterval(crabTimerId); crabTimerId = null;
     }
 
     const ctxNow = getMyPlayerCtx();
@@ -2103,27 +2082,25 @@ function enterPlayerMode(autoCode) {
     document.getElementById('p-lobby-card').style.display = 'none';
     document.getElementById('p-main-view').style.display = 'flex';
 
-    // 아침 시설 자동 수확 팝업
     if (ctxNow.tm.lastMorningHarvest && ctxNow.tm.lastMorningHarvest.day === currentDay && pLastMorningHarvestDay !== currentDay) {
       pLastMorningHarvestDay = currentDay;
       showMorningHarvestPopup(ctxNow.tm.lastMorningHarvest);
     }
 
+    const curTeamIdx = ctxNow.tm.teamIdx;
+    const isMgActiveForMe = (timeOfDay === 'minigame' && activeMiniGameState && curTeamIdx >= 0 && !(activeMiniGameState.completedByTeam && activeMiniGameState.completedByTeam[curTeamIdx]));
+
     const isBusyLocalMg = (
-      timeOfDay === 'minigame' &&
-      activeMiniGameState &&
-      (activeMiniGameState.kind === 'crab' || activeMiniGameState.kind === 'cards') &&
-      localMgState &&
-      localMgState.uid === activeMiniGameState.uid &&
-      !localMgState.submitted &&
-      !(activeMiniGameState.completedByTeam && activeMiniGameState.completedByTeam[ctxNow.tm.teamIdx])
+      isMgActiveForMe &&
+      (activeMiniGameState.kind === 'crab' || activeMiniGameState.kind === 'cards' || activeMiniGameState.kind === 'vault') &&
+      localMgState && localMgState.uid === activeMiniGameState.uid
     );
 
     const activeEl = document.activeElement;
-    const isTypingQuiz = activeEl && (activeEl.id === 'p-room-ans' || activeEl.id === 'p-rescue-inp' || activeEl.id === 'cq-answer-inp') && timeOfDay === 'day' && !hammerGaugeSession.active;
-
-    const curTeamIdx = ctxNow.tm.teamIdx;
-    const isMgActiveForMe = (timeOfDay === 'minigame' && activeMiniGameState && curTeamIdx >= 0 && !(activeMiniGameState.completedByTeam && activeMiniGameState.completedByTeam[curTeamIdx]));
+    const isTypingQuiz = (
+      (activeEl && (activeEl.id === 'p-room-ans' || activeEl.id === 'p-rescue-inp' || activeEl.id === 'cq-answer-inp')) ||
+      (pCurrentTab === 'gather' && !!pActiveGatherRoom)
+    ) && timeOfDay === 'day';
 
     if (isMgActiveForMe && activeMiniGameState.kind === 'mash' && document.getElementById('mg-mash-fill')) {
       document.getElementById('mg-mash-fill').style.width = ((activeMiniGameState.raftPower && activeMiniGameState.raftPower[curTeamIdx]) || 0) + '%';
@@ -2147,7 +2124,7 @@ function renderPlayerLobbyChoices() {
   const grid = document.getElementById('p-pick-grid');
   if (!grid) return;
   if (!Array.isArray(playersState) || playersState.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1 / -1; padding:18px; background:#f8fafc; border-radius:14px; border:2px dashed #94a3b8; font-family:\'Nanum Gothic\',sans-serif; font-size:14px; font-weight:800; color:#475569;">⏳ 선생님이 [3D 20일차 생존 캠프 개막!] 버튼을 누르면 내 팀과 이름 선택 버튼이 바로 나타납니다.</div>';
+    grid.innerHTML = '<div style="grid-column:1 / -1; padding:18px; background:#f8fafc; border-radius:14px; border:2px dashed #94a3b8; font-family:\'Nanum Gothic\',sans-serif; font-size:14px; font-weight:800; color:#475569;">⏳ 선생님이 대기실을 열면 내 팀과 이름 선택 버튼이 바로 나타납니다.</div>';
     return;
   }
   grid.innerHTML = playersState.map(function(p) {
@@ -2163,6 +2140,7 @@ function selectMyPlayerIdentity(pid) {
   localStorage.setItem('island_last_pid_' + roomCode, pid);
   document.getElementById('p-lobby-card').style.display = 'none';
   document.getElementById('p-main-view').style.display = 'flex';
+  sendPlayerAction({ type: 'set_activity', playerId: pid, text: '✅ 입장 완료' });
   playSfx('ok');
   renderPlayerDashboard();
 }
@@ -2185,12 +2163,7 @@ function switchPlayerTab(tab) {
 function renderTabletResStrip(tm) {
   const strip = document.getElementById('p-res-strip');
   if (!strip || !tm) return;
-  strip.innerHTML =
-    '<span>❤️ ' + tm.hp + '/' + tm.maxHp + '</span>' +
-    '<span>🌾 ' + tm.food + '</span>' +
-    '<span>🪵 ' + tm.wood + '</span>' +
-    '<span>⛏️ ' + tm.ore + '</span>' +
-    '<span>🔬 ' + tm.rp + '</span>';
+  strip.innerHTML = '<span>❤️ ' + tm.hp + '/' + tm.maxHp + '</span><span>🌾 ' + tm.food + '</span><span>🪵 ' + tm.wood + '</span><span>⛏️ ' + tm.ore + '</span><span>🔬 ' + tm.rp + '</span>';
 }
 
 function renderApprovalBanner(me, tm) {
@@ -2219,13 +2192,10 @@ function showMorningHarvestPopup(info) {
   document.getElementById('morning-harvest-modal').style.display = 'flex';
   playSfx('ok');
 }
+function closeMorningHarvestModal() { document.getElementById('morning-harvest-modal').style.display = 'none'; }
 
-function closeMorningHarvestModal() {
-  document.getElementById('morning-harvest-modal').style.display = 'none';
-}
-// ==================== 4부: 태블릿 UI · 호스트 엔진 · 펫 로테이션 · 미니게임 7종 · 망치 · 순위표 ====================
+// ==================== 4부: 호스트 단계 제어(수동 개입 팝업) · 미니게임 7종 완전 개편 · 망치 A/B 교대 · 자원 부족 팝업 ====================
 
-// ---------- 호스트 HUD · 일시정지 · 배속 · 메인 루프 ----------
 function renderQuadHudOverlay() {
   const overlay = document.getElementById('quad-hud-overlay');
   if (!overlay) return;
@@ -2245,8 +2215,8 @@ function renderQuadHudOverlay() {
       '</div>' +
       '<div id="q-dmg-pop-' + t + '" class="q-dmg-popup"></div>' +
       '<div class="q-bottom-ticker">' +
-        '<div id="q-act-' + t + '" class="q-act-line">대원 대기중</div>' +
-        '<div id="q-evt-' + t + '" class="q-evt-line">생존 캠프 개막!</div>' +
+        '<div id="q-act-' + t + '" class="q-act-line">입장 대기중</div>' +
+        '<div id="q-evt-' + t + '" class="q-evt-line">생존 캠프 대기실</div>' +
       '</div></div>';
   }).join('');
 }
@@ -2258,14 +2228,20 @@ function updateHostHud() {
   if (dayBadge) dayBadge.innerText = currentDay + ' / ' + MAX_SURVIVAL_DAYS + '일차';
 
   const todMap = {
+    waiting: '⏳ 입장 대기중',
     day: '☀️ 낮 (채집·건설)',
+    day_done: '⏰ 낮 종료 (대기)',
     minigame: '🎮 밤 미니게임',
+    mg_done: '📊 미니게임 종료',
     crisis: '🌪️ 자연재해',
+    crisis_done: '🌪️ 재해 종료',
     pet_battle: '🐾 펫 원정전',
+    pet_done: '🐾 원정 종료',
     hammer: '🔨 수리 망치',
+    hammer_done: '🔨 수리 종료',
     ended: '🏆 경기 종료'
   };
-  if (todBadge) todBadge.innerText = isHostPaused ? '⏸️ 일시정지' : (todMap[timeOfDay] || '☀️ 낮');
+  if (todBadge) todBadge.innerText = isHostPaused ? '⏸️ 일시정지' : (todMap[timeOfDay] || '');
   if (pauseBtn) {
     pauseBtn.innerText = isHostPaused ? '▶️ 재개' : '⏸️ 일시정지';
     pauseBtn.style.background = isHostPaused ? '#22c55e' : '#f59e0b';
@@ -2283,8 +2259,13 @@ function updateHostHud() {
     timeEl.innerText = mm + ':' + ss;
   }
   if (subEl) {
-    const rotOrder = [0, 1, 2, 3].map(function(i) { return (((currentDay - 1 + i) % 4) + 1) + '팀'; }).join('→');
-    subEl.innerText = '오늘 펫 원정 순서: ' + rotOrder;
+    if (timeOfDay === 'waiting') {
+      subEl.innerText = '상단 [▶️ 게임 시작!]을 누르면 시작됩니다';
+    } else {
+      const rotOrder = [0, 1, 2, 3].map(function(i) { return (((currentDay - 1 + i) % 4) + 1) + '팀'; }).join('→');
+      const hamTurn = (currentDay % 2 === 1) ? '대원 A' : '대원 B';
+      subEl.innerText = '펫 순서: ' + rotOrder + ' · 망치: ' + hamTurn;
+    }
   }
 
   const now = Date.now();
@@ -2311,14 +2292,9 @@ function updateHostHud() {
 
     const pop = document.getElementById('q-dmg-pop-' + t);
     if (pop) {
-      if (tm.dmgPopupText && tm.dmgPopupUntil > now) {
-        pop.style.display = 'block';
-        pop.innerText = tm.dmgPopupText;
-      } else {
-        pop.style.display = 'none';
-      }
+      if (tm.dmgPopupText && tm.dmgPopupUntil > now) { pop.style.display = 'block'; pop.innerText = tm.dmgPopupText; }
+      else pop.style.display = 'none';
     }
-
     const actEl = document.getElementById('q-act-' + t);
     if (actEl) {
       const members = playersState.filter(function(p) { return p.teamIdx === t; });
@@ -2335,6 +2311,18 @@ function showCenterAlert(msg, ms) {
   el.innerText = msg;
   el.style.display = 'block';
   setTimeout(function() { if (el.innerText === msg) el.style.display = 'none'; }, ms || 2600);
+}
+
+// 관리자 단계 전환 팝업 띄우기 (절대 자동 넘어감 없음)
+function showPhaseTransitionModal(icon, title, desc, buttonsHtml) {
+  document.getElementById('pt-icon').innerText = icon;
+  document.getElementById('pt-title').innerText = title;
+  document.getElementById('pt-desc').innerText = desc;
+  document.getElementById('pt-buttons').innerHTML = buttonsHtml;
+  document.getElementById('phase-transition-modal').style.display = 'flex';
+}
+function hidePhaseTransitionModal() {
+  document.getElementById('phase-transition-modal').style.display = 'none';
 }
 
 function toggleHostPause() {
@@ -2364,7 +2352,7 @@ function startIslandLoops() {
   function animLoop(ts) {
     const dt = Math.min(0.1, (ts - lastAnimTs) / 1000);
     lastAnimTs = ts;
-    if (!isHostPaused) {
+    if (!isHostPaused && timeOfDay !== 'waiting') {
       animTime += dt * (timeOfDay === 'day' ? gameSpeedMult : 1);
     }
     renderSharedFourViewport3D();
@@ -2374,11 +2362,14 @@ function startIslandLoops() {
 
   let syncCounter = 0;
   hostTickTimer = setInterval(function() {
-    if (isHostPaused || timeOfDay === 'ended') return;
-    const step = (timeOfDay === 'day') ? (0.18 * gameSpeedMult) : 0.18;
-    phaseTimeLeft -= step;
+    if (isHostPaused || timeOfDay === 'waiting' || timeOfDay === 'ended') return;
+    if (timeOfDay === 'day_done' || timeOfDay === 'mg_done' || timeOfDay === 'crisis_done' || timeOfDay === 'pet_done' || timeOfDay === 'hammer_done') return;
 
-    // 미니게임 실시간 틱 (파도타기 밸런스 / 줄다리기)
+    const step = (timeOfDay === 'day') ? (0.18 * gameSpeedMult) : 0.18;
+    if (timeOfDay === 'day' || timeOfDay === 'minigame' || timeOfDay === 'hammer') {
+      phaseTimeLeft -= step;
+    }
+
     if (timeOfDay === 'minigame' && activeMiniGameState) {
       tickActiveMiniGame(0.18);
     }
@@ -2386,44 +2377,58 @@ function startIslandLoops() {
     if (phaseTimeLeft <= 0) {
       phaseTimeLeft = 0;
       if (timeOfDay === 'day') {
-        startRandomMiniGame();
+        timeOfDay = 'day_done';
+        playSfx('alert');
+        showPhaseTransitionModal(
+          '🌙',
+          currentDay + '일차 낮 시간이 종료되었습니다!',
+          '학생들의 채집과 정비가 끝났다면 아래 버튼을 눌러 밤 미니게임을 시작하세요.',
+          '<button type="button" class="btn-pop-amber" style="padding:12px 24px; font-size:17px;" onclick="hidePhaseTransitionModal(); startRandomMiniGame();">🎲 밤 미니게임 시작</button>' +
+          '<button type="button" class="btn-pop-blue" style="padding:12px 20px; font-size:15px;" onclick="hidePhaseTransitionModal(); openMiniGameLabModal();">🎮 미니게임 직접 선택</button>'
+        );
       } else if (timeOfDay === 'minigame') {
-        finishActiveMiniGameAndProceed();
+        timeOfDay = 'mg_done';
+        playSfx('alert');
+        showPhaseTransitionModal(
+          '📊',
+          '미니게임 시간이 종료되었습니다!',
+          '결과 확인하기 버튼을 누르면 팀별 순위, 기록, 획득 보상이 TV에 발표됩니다.',
+          '<button type="button" class="btn-pop-blue" style="padding:12px 26px; font-size:17px;" onclick="hidePhaseTransitionModal(); showMiniGameResultModal();">📊 미니게임 결과 확인하기</button>'
+        );
       } else if (timeOfDay === 'hammer') {
-        proceedToNextDay();
+        timeOfDay = 'hammer_done';
+        playSfx('ok');
+        showPhaseTransitionModal(
+          '☀️',
+          '수리 망치 타임이 종료되었습니다!',
+          '모든 팀의 복구가 끝났습니다. 다음 날 아침으로 넘어가 시설 수확을 진행할까요?',
+          '<button type="button" class="btn-pop-teal" style="padding:12px 28px; font-size:18px;" onclick="hidePhaseTransitionModal(); proceedToNextDay();">☀️ ' + (currentDay + 1) + '일차 아침 시작</button>'
+        );
       }
+      syncStateToFirebase();
     }
 
     updateHostHud();
     syncCounter++;
     const needFastSync = (timeOfDay === 'minigame' && activeMiniGameState && (activeMiniGameState.kind === 'mash' || activeMiniGameState.kind === 'balance'));
-    if (needFastSync || syncCounter % 5 === 0) {
-      syncStateToFirebase();
-    }
+    if (needFastSync || syncCounter % 5 === 0) syncStateToFirebase();
   }, 180);
 }
 
 function hostForceClearPendingApprovals() {
-  teamsState.forEach(function(tm) {
-    tm.pendingApproval = null;
-    tm.castleQuizLock = null;
-  });
+  teamsState.forEach(function(tm) { tm.pendingApproval = null; tm.castleQuizLock = null; });
   showCenterAlert('✔ 모든 팀의 승인 대기 및 성 강화 잠금을 초기화했습니다.', 2000);
-  updateHostHud();
-  syncStateToFirebase();
+  updateHostHud(); syncStateToFirebase();
   if (appRole === 'practice') renderPlayerDashboard();
-}
-
-function safeHostNextMiniGame() {
-  startRandomMiniGame();
 }
 
 function safeHostProceedNextDay() {
   if (timeOfDay === 'day' && !confirm('아직 낮 시간입니다. 미니게임과 재해를 건너뛰고 바로 다음 날로 넘어갈까요?')) return;
+  hidePhaseTransitionModal();
   proceedToNextDay();
 }
 
-// ---------- 미니게임 7종 호스트 제어 ----------
+// ---------- 미니게임 7종 완전 개편 ----------
 function openMiniGameLabModal() {
   const box = document.getElementById('mg-lab-buttons');
   box.innerHTML = MINIGAME_LIST_7.map(function(m) {
@@ -2439,34 +2444,33 @@ function startRandomMiniGame() {
 }
 
 function startSpecificMiniGame(mgId) {
+  hidePhaseTransitionModal();
   const info = MINIGAME_LIST_7.find(function(m) { return m.id === mgId; }) || MINIGAME_LIST_7[0];
   timeOfDay = 'minigame';
-  phaseTimeLeft = (info.kind === 'crab') ? 22 : 45;
+  phaseTimeLeft = (info.kind === 'crab') ? 15 : 40;
 
   const uid = 'mg_' + Date.now();
-  const st = {
-    uid: uid,
-    id: info.id,
-    name: info.name,
-    kind: info.kind,
+  activeMiniGameState = {
+    uid: uid, id: info.id, name: info.name, kind: info.kind,
+    startedAt: Date.now(),
     completedByTeam: [false, false, false, false],
     scores: [0, 0, 0, 0],
+    rewardGiven: [0, 0, 0, 0],
+    recordText: ['참여 중', '참여 중', '참여 중', '참여 중'],
     rpsChoices: {},
-    vaultCode: Array.from({ length: 10 }, function() { return Math.floor(Math.random() * 4); }),
+    vaultCode: Array.from({ length: 8 }, function() { return Math.floor(Math.random() * 4) + 1; }),
     vaultProg: [0, 0, 0, 0],
+    vaultWrong: [0, 0, 0, 0],
+    vaultHintUntil: [0, 0, 0, 0],
     bananaProg: [0, 0, 0, 0],
     raftPower: [0, 0, 0, 0],
     surfData: [0, 1, 2, 3].map(function() { return { tilt: 50, sec: 0, drift: (Math.random() < 0.5 ? -1 : 1) }; })
   };
-  activeMiniGameState = st;
   showCenterAlert('🎮 밤 미니게임 시작! ' + info.name, 2600);
   playSfx('alert');
   updateHostHud();
   syncStateToFirebase();
-  if (appRole === 'practice') {
-    pCurrentTab = 'minigame';
-    renderPlayerDashboard();
-  }
+  if (appRole === 'practice') { pCurrentTab = 'minigame'; renderPlayerDashboard(); }
 }
 
 function tickActiveMiniGame(dt) {
@@ -2476,6 +2480,8 @@ function tickActiveMiniGame(dt) {
     for (let t = 0; t < 4; t++) {
       if (!mg.completedByTeam[t] && mg.raftPower[t] > 0) {
         mg.raftPower[t] = Math.max(0, mg.raftPower[t] - 6 * dt);
+        mg.scores[t] = Math.round(mg.raftPower[t]);
+        mg.recordText[t] = mg.scores[t] + '% 도달';
       }
     }
   } else if (mg.kind === 'balance') {
@@ -2487,51 +2493,115 @@ function tickActiveMiniGame(dt) {
       sd.tilt = Math.max(5, Math.min(95, sd.tilt + sd.drift * 16 * dt));
       if (sd.tilt >= 35 && sd.tilt <= 65) {
         sd.sec += dt;
+        mg.scores[t] = Math.round(sd.sec * 25);
+        mg.recordText[t] = sd.sec.toFixed(1) + '초 유지';
         if (sd.sec >= 4.0) {
           mg.completedByTeam[t] = true;
           mg.scores[t] = 100;
-          rewardMiniGameTeam(t, 25, '🏄 파도타기 성공! 전원 자원 +25');
+          mg.recordText[t] = '4.0초 유지 성공!';
+          rewardMiniGameTeam(t, 25, '🏄 파도타기 성공! 모든 자원 +25');
         }
       }
     }
   }
   const allDone = teamsState.every(function(tm, t) { return tm.isMonkeyMode || mg.completedByTeam[t]; });
-  if (allDone && phaseTimeLeft > 2) phaseTimeLeft = 1.5;
+  if (allDone && phaseTimeLeft > 1) phaseTimeLeft = 0.5;
 }
 
 function rewardMiniGameTeam(tIdx, bonus, msg) {
   const tm = teamsState[tIdx];
   if (!tm || tm.isMonkeyMode) return;
   tm.food += bonus; tm.wood += bonus; tm.ore += bonus; tm.rp += bonus;
+  if (activeMiniGameState && activeMiniGameState.rewardGiven) activeMiniGameState.rewardGiven[tIdx] += bonus;
   tm.lastEventText = msg;
   tm.dmgPopupText = msg;
   tm.dmgPopupUntil = Date.now() + 3000;
 }
 
-function finishActiveMiniGameAndProceed() {
+function showMiniGameResultModal() {
   const mg = activeMiniGameState;
-  if (mg) {
-    if (mg.kind === 'cards') {
-      const ranked = [0, 1, 2, 3].filter(function(t) { return !teamsState[t].isMonkeyMode; })
-        .sort(function(a, b) { return (mg.scores[b] || 0) - (mg.scores[a] || 0); });
-      const prizes = [30, 20, 12, 6];
-      ranked.forEach(function(t, r) {
-        if ((mg.scores[t] || 0) > 0) rewardMiniGameTeam(t, prizes[r] || 5, '🃏 카드 찾기 ' + (r + 1) + '위! 모든 자원 +' + (prizes[r] || 5));
-      });
+  if (!mg) { triggerDisasterOnly(); return; }
+
+  // 미정산 종목(가위바위보 PvP / 게 잡기 / 카드 찾기) 일괄 정산
+  if (mg.kind === 'rps') {
+    const pairs = [[0, 1], [2, 3]];
+    const beats = { '✌️ 가위': '🖐️ 보', '✊ 바위': '✌️ 가위', '🖐️ 보': '✊ 바위' };
+    pairs.forEach(function(pr) {
+      const a = pr[0], b = pr[1];
+      const ca = mg.rpsChoices[a], cb = mg.rpsChoices[b];
+      if (ca && cb) {
+        if (ca === cb) {
+          mg.scores[a] = 50; mg.scores[b] = 50;
+          mg.recordText[a] = ca + ' (무승부)'; mg.recordText[b] = cb + ' (무승부)';
+          rewardMiniGameTeam(a, 15, '✌️ 가위바위보 무승부 +15');
+          rewardMiniGameTeam(b, 15, '✌️ 가위바위보 무승부 +15');
+        } else if (beats[ca] === cb) {
+          mg.scores[a] = 100; mg.scores[b] = 10;
+          mg.recordText[a] = ca + ' (승리!)'; mg.recordText[b] = cb + ' (패배)';
+          rewardMiniGameTeam(a, 30, '🏆 가위바위보 승리! +30');
+          rewardMiniGameTeam(b, 8, '가위바위보 참여 +8');
+        } else {
+          mg.scores[b] = 100; mg.scores[a] = 10;
+          mg.recordText[b] = cb + ' (승리!)'; mg.recordText[a] = ca + ' (패배)';
+          rewardMiniGameTeam(b, 30, '🏆 가위바위보 승리! +30');
+          rewardMiniGameTeam(a, 8, '가위바위보 참여 +8');
+        }
+      } else if (ca) {
+        mg.scores[a] = 100; mg.recordText[a] = ca + ' (부전승)'; rewardMiniGameTeam(a, 25, '가위바위보 부전승 +25');
+      } else if (cb) {
+        mg.scores[b] = 100; mg.recordText[b] = cb + ' (부전승)'; rewardMiniGameTeam(b, 25, '가위바위보 부전승 +25');
+      }
+    });
+  } else if (mg.kind === 'crab') {
+    for (let t = 0; t < 4; t++) {
+      if (teamsState[t].isMonkeyMode) continue;
+      const cnt = mg.scores[t] || 0;
+      const bonus = cnt >= 12 ? 30 : (cnt >= 7 ? 20 : (cnt >= 1 ? 10 : 0));
+      mg.recordText[t] = '🦀 ' + cnt + '마리 포획';
+      if (bonus > 0) rewardMiniGameTeam(t, bonus, '🦀 게 ' + cnt + '마리 포획! +' + bonus);
     }
-    activeMiniGameState = null;
+  } else if (mg.kind === 'cards') {
+    const ranked = [0, 1, 2, 3].filter(function(t) { return !teamsState[t].isMonkeyMode; })
+      .sort(function(a, b) { return (mg.scores[b] || 0) - (mg.scores[a] || 0); });
+    const prizes = [30, 20, 12, 6];
+    ranked.forEach(function(t, r) {
+      const sc = mg.scores[t] || 0;
+      mg.recordText[t] = '🃏 ' + sc + '쌍 성공';
+      if (sc > 0) rewardMiniGameTeam(t, prizes[r] || 5, '🃏 카드 ' + (r + 1) + '위! +' + (prizes[r] || 5));
+    });
   }
-  triggerMainCrisisSequence();
+
+  const sorted = [0, 1, 2, 3].sort(function(a, b) { return (mg.scores[b] || 0) - (mg.scores[a] || 0); });
+  document.getElementById('mgr-title').innerText = '🏆 ' + mg.name + ' 결과 발표!';
+  document.getElementById('mgr-list').innerHTML = sorted.map(function(t, idx) {
+    const tm = teamsState[t];
+    const medal = ['🥇 1위', '🥈 2위', '🥉 3위', '4위'][idx];
+    const rew = (mg.rewardGiven && mg.rewardGiven[t]) || 0;
+    return '<div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; border-radius:14px; border:3px solid ' + tm.color + '; background:#fff;">' +
+      '<span style="font-size:19px; color:' + tm.color + ';">' + medal + ' · ' + tm.name + '</span>' +
+      '<span style="font-family:\'Nanum Gothic\',sans-serif; font-size:15px; font-weight:800; color:#0f172a;">' + (mg.recordText[t] || '-') + '</span>' +
+      '<span style="font-size:16px; color:#16a34a; font-weight:800;">모든 자원 +' + rew + '</span></div>';
+  }).join('');
+
+  activeMiniGameState = null;
+  updateHostHud();
+  syncStateToFirebase();
+  document.getElementById('mg-result-modal').style.display = 'flex';
 }
 
-// ---------- 자연재해 ▶ 펫 로테이션 원정 ▶ 수리 망치 시퀀스 ----------
-function triggerMainCrisisSequence() {
+function closeMgResultAndRunDisaster() {
+  document.getElementById('mg-result-modal').style.display = 'none';
+  triggerDisasterOnly();
+}
+
+// ---------- 자연재해 ▶ (클릭) ▶ 펫 원정 ▶ (클릭) ▶ 수리 망치 ----------
+function triggerDisasterOnly() {
+  hidePhaseTransitionModal();
   timeOfDay = 'crisis';
-  phaseTimeLeft = 5;
   activeMiniGameState = null;
   const dis = NATURAL_DISASTERS[Math.floor(Math.random() * NATURAL_DISASTERS.length)];
   const dayBonus = (currentDay - 1) * 3;
-  showCenterAlert(dis.icon + ' ' + currentDay + '일차 자연재해: ' + dis.name + ' 습격!', 3200);
+  showCenterAlert(dis.icon + ' ' + currentDay + '일차 자연재해: ' + dis.name + ' 습격!', 3000);
   playSfx('alert');
 
   teamsState.forEach(function(tm) {
@@ -2550,8 +2620,16 @@ function triggerMainCrisisSequence() {
 
   setTimeout(function() {
     if (timeOfDay !== 'crisis') return;
-    runPetExpeditionRotation();
-  }, Math.round(3200 / gameSpeedMult));
+    timeOfDay = 'crisis_done';
+    updateHostHud();
+    syncStateToFirebase();
+    showPhaseTransitionModal(
+      '🐾',
+      '자연재해가 지나갔습니다!',
+      '이제 오늘의 펫 로테이션 원정전을 시작할까요?',
+      '<button type="button" class="btn-pop-purple" style="padding:12px 26px; font-size:17px;" onclick="hidePhaseTransitionModal(); runPetExpeditionRotation();">🐾 펫 원정전 시작</button>'
+    );
+  }, 3000);
 }
 
 function applyTeamDamage(tm, dmg, label) {
@@ -2569,8 +2647,8 @@ function applyTeamDamage(tm, dmg, label) {
 }
 
 function runPetExpeditionRotation() {
+  hidePhaseTransitionModal();
   timeOfDay = 'pet_battle';
-  // 매일 공격 순서 로테이션: 1일차 0→1→2→3, 2일차 1→2→3→0 ...
   const order = [0, 1, 2, 3].map(function(i) { return (currentDay - 1 + i) % 4; });
   const queue = [];
   order.forEach(function(atkIdx) {
@@ -2582,7 +2660,14 @@ function runPetExpeditionRotation() {
   });
 
   if (queue.length === 0) {
-    enterHammerPhase();
+    timeOfDay = 'pet_done';
+    updateHostHud(); syncStateToFirebase();
+    showPhaseTransitionModal(
+      '🔨',
+      '출격할 펫이 없습니다!',
+      '바로 수리 망치 타임으로 넘어갈까요? (오늘 담당: ' + (currentDay % 2 === 1 ? '대원 A' : '대원 B') + ')',
+      '<button type="button" class="btn-pop-amber" style="padding:12px 26px; font-size:17px;" onclick="hidePhaseTransitionModal(); enterHammerPhase();">🔨 수리 망치 타임 시작</button>'
+    );
     return;
   }
 
@@ -2590,13 +2675,19 @@ function runPetExpeditionRotation() {
   function runNextPetStrike() {
     if (qIdx >= queue.length) {
       petBattleSceneState = { active: false, attackerTeamIdx: -1, targetTeamIdx: -1, stage: 'idle', progress: 0 };
-      enterHammerPhase();
+      timeOfDay = 'pet_done';
+      updateHostHud(); syncStateToFirebase();
+      showPhaseTransitionModal(
+        '🔨',
+        '펫 원정전이 모두 끝났습니다!',
+        '이제 수리 망치 타임으로 넘어가 오늘 입은 피해를 복구할까요? (오늘 담당: ' + (currentDay % 2 === 1 ? '대원 A' : '대원 B') + ')',
+        '<button type="button" class="btn-pop-amber" style="padding:12px 26px; font-size:17px;" onclick="hidePhaseTransitionModal(); enterHammerPhase();">🔨 수리 망치 타임 시작</button>'
+      );
       return;
     }
     const item = queue[qIdx++];
     const atkTm = teamsState[item.atkIdx];
     const tgtTm = teamsState[item.tgtIdx];
-    // 앞선 공격으로 이미 죽었으면 공격 취소
     if (!atkTm || atkTm.isMonkeyMode || !atkTm.pet || atkTm.pet.hp <= 0 || !tgtTm || tgtTm.isMonkeyMode) {
       runNextPetStrike();
       return;
@@ -2605,19 +2696,11 @@ function runPetExpeditionRotation() {
     showCenterAlert('🐾 ' + (item.atkIdx + 1) + '팀 ' + atkTm.pet.name + ' 원정 출격 ▶ ' + (item.tgtIdx + 1) + '팀!', 2400);
     playSfx('alert');
 
-    const stages = [
-      { name: 'departing', dur: 700 },
-      { name: 'striking',  dur: 1500 },
-      { name: 'returning', dur: 700 }
-    ];
-    let sIdx = 0;
-    let strikeApplied = false;
+    const stages = [{ name: 'departing', dur: 700 }, { name: 'striking', dur: 1500 }, { name: 'returning', dur: 700 }];
+    let sIdx = 0, strikeApplied = false;
 
     function runStage() {
-      if (sIdx >= stages.length) {
-        runNextPetStrike();
-        return;
-      }
+      if (sIdx >= stages.length) { runNextPetStrike(); return; }
       const stg = stages[sIdx++];
       const t0 = performance.now();
       const iv = setInterval(function() {
@@ -2630,28 +2713,17 @@ function runPetExpeditionRotation() {
             tgtTm.pet.hp = Math.max(0, tgtTm.pet.hp - atkVal);
             tgtTm.dmgPopupText = '🐾 ' + atkTm.pet.name + ' 공격! 수비 펫 -' + atkVal;
             tgtTm.dmgPopupUntil = Date.now() + 2600;
-            if (tgtTm.pet.hp <= 0) {
-              tgtTm.pet = null;
-              tgtTm.lastEventText = '💥 수비 펫이 쓰러졌습니다!';
-            }
+            if (tgtTm.pet.hp <= 0) { tgtTm.pet = null; tgtTm.lastEventText = '💥 수비 펫이 쓰러졌습니다!'; }
           } else {
             const fenceRed = Math.round(atkVal * (tgtTm.fenceLv * 0.15));
             const dmg = Math.max(5, atkVal - fenceRed);
             applyTeamDamage(tgtTm, dmg, '🐾 ' + (item.atkIdx + 1) + '팀 ' + atkTm.pet.name + ' 습격 -' + dmg + ' HP!');
           }
-          // 원정 체력 소모
           atkTm.pet.hp = Math.max(0, atkTm.pet.hp - PET_ATTACK_SELF_HP_COST);
-          if (atkTm.pet.hp <= 0) {
-            atkTm.lastEventText = '💫 ' + atkTm.pet.name + '이(가) 체력을 다해 퇴장했습니다.';
-            atkTm.pet = null;
-          }
-          updateHostHud();
-          syncStateToFirebase();
+          if (atkTm.pet.hp <= 0) { atkTm.lastEventText = '💫 ' + atkTm.pet.name + '이(가) 체력을 다해 퇴장했습니다.'; atkTm.pet = null; }
+          updateHostHud(); syncStateToFirebase();
         }
-        if (p >= 1) {
-          clearInterval(iv);
-          runStage();
-        }
+        if (p >= 1) { clearInterval(iv); runStage(); }
       }, 60);
     }
     runStage();
@@ -2660,24 +2732,21 @@ function runPetExpeditionRotation() {
 }
 
 function enterHammerPhase() {
+  hidePhaseTransitionModal();
   timeOfDay = 'hammer';
   phaseTimeLeft = 18;
-  showCenterAlert('🔨 수리 망치 타임! 오늘 입은 피해를 복구하세요! (18초)', 2600);
+  const turnWho = (currentDay % 2 === 1) ? '대원 A' : '대원 B';
+  showCenterAlert('🔨 수리 망치 타임! (' + turnWho + ' 차례 · 18초)', 2600);
   playSfx('ok');
   updateHostHud();
   syncStateToFirebase();
-  if (appRole === 'practice') {
-    pCurrentTab = 'minigame';
-    renderPlayerDashboard();
-  }
+  if (appRole === 'practice') { pCurrentTab = 'minigame'; renderPlayerDashboard(); }
 }
 
 function proceedToNextDay() {
   if (currentDay >= MAX_SURVIVAL_DAYS) {
     timeOfDay = 'ended';
-    updateHostHud();
-    syncStateToFirebase();
-    openFinalRankModal();
+    updateHostHud(); syncStateToFirebase(); openFinalRankModal();
     return;
   }
   currentDay++;
@@ -2686,18 +2755,13 @@ function proceedToNextDay() {
   activeMiniGameState = null;
   petBattleSceneState = { active: false, attackerTeamIdx: -1, targetTeamIdx: -1, stage: 'idle', progress: 0 };
 
-  // 아침 시설 자동 수확
   teamsState.forEach(function(tm) {
-    tm.pendingApproval = null;
-    tm.castleQuizLock = null;
-    tm.nightDmgTaken = 0;
-    tm.hammerUsedToday = false;
+    tm.pendingApproval = null; tm.castleQuizLock = null;
+    tm.nightDmgTaken = 0; tm.hammerUsedToday = false;
     if (tm.isMonkeyMode) return;
     const f = tm.facilities || { farm: 0, sawmill: 0, mine: 0, lab: 0 };
-    const gf = FACILITY_DAILY_YIELD[f.farm] || 0;
-    const gw = FACILITY_DAILY_YIELD[f.sawmill] || 0;
-    const go = FACILITY_DAILY_YIELD[f.mine] || 0;
-    const gr = FACILITY_DAILY_YIELD[f.lab] || 0;
+    const gf = FACILITY_DAILY_YIELD[f.farm] || 0, gw = FACILITY_DAILY_YIELD[f.sawmill] || 0;
+    const go = FACILITY_DAILY_YIELD[f.mine] || 0, gr = FACILITY_DAILY_YIELD[f.lab] || 0;
     if (gf + gw + go + gr > 0) {
       tm.food += gf; tm.wood += gw; tm.ore += go; tm.rp += gr;
       tm.lastMorningHarvest = { day: currentDay, food: gf, wood: gw, ore: go, rp: gr };
@@ -2711,57 +2775,81 @@ function proceedToNextDay() {
   playersState.forEach(function(p) { p.activity = '대기중'; });
   pActiveGatherRoom = null;
 
-  showCenterAlert('☀️ ' + currentDay + '일차 아침! (오늘 1방 채집 가능)', 2400);
+  showCenterAlert('☀️ ' + currentDay + '일차 아침 시작! (하루 1방 채집)', 2400);
   playSfx('ok');
   updateHostHud();
   syncStateToFirebase();
-  if (appRole === 'practice') {
-    pCurrentTab = 'gather';
-    renderPlayerDashboard();
-  }
+  if (appRole === 'practice') { pCurrentTab = 'gather'; renderPlayerDashboard(); }
 }
 
-// ---------- 학생 액션 처리 (호스트 / 연습방 공용) ----------
+// ---------- 비용 계산 & 자원 부족 체크 ----------
+function getUpgradeCost(tm, p) {
+  if (!tm || !p) return {};
+  if (p.kind === 'land') return { wood: 30 * tm.landLv, ore: 20 * tm.landLv };
+  if (p.kind === 'fence') return { wood: 35 * (tm.fenceLv + 1), ore: 30 * (tm.fenceLv + 1) };
+  if (p.kind === 'hammer') return { wood: 25 * (tm.hammerLv + 1), ore: 35 * (tm.hammerLv + 1) };
+  if (p.kind === 'facility') {
+    const cur = (tm.facilities && tm.facilities[p.facKey]) || 0;
+    return { wood: 30 * (cur + 1), ore: 25 * (cur + 1), rp: 20 * (cur + 1) };
+  }
+  if (p.kind === 'buy_pet') {
+    const cat = PET_CATALOG.find(function(x) { return x.id === p.petId; }) || {};
+    return { food: cat.food || 0, wood: cat.wood || 0, ore: cat.ore || 0, rp: cat.rp || 0 };
+  }
+  if (p.kind === 'evolve_pet' && tm.pet) {
+    const n = tm.pet.stage + 1;
+    return { food: 40 * n, ore: 25 * n, rp: 25 * n };
+  }
+  if (p.kind === 'feed_pet') return { food: 15 };
+  return {};
+}
+
+function getMissingResourcesText(tm, cost) {
+  if (appRole === 'practice') return '';
+  const lacks = [];
+  if ((cost.food || 0) > (tm.food || 0)) lacks.push('🌾 식량 ' + (cost.food - tm.food) + ' 부족');
+  if ((cost.wood || 0) > (tm.wood || 0)) lacks.push('🪵 목재 ' + (cost.wood - tm.wood) + ' 부족');
+  if ((cost.ore || 0)  > (tm.ore || 0))  lacks.push('⛏️ 철광석 ' + (cost.ore - tm.ore) + ' 부족');
+  if ((cost.rp || 0)   > (tm.rp || 0))   lacks.push('🔬 연구 ' + (cost.rp - tm.rp) + ' 부족');
+  return lacks.join('\n');
+}
+
+function getCastleUpgradeCost(curLv) {
+  const n = Math.max(1, curLv);
+  return { food: 15 + n * 10, wood: 20 + n * 15, ore: 15 + n * 12, rp: 10 + n * 10 };
+}
+
+// ---------- 학생 액션 처리 ----------
 function processPlayerAction(act) {
   if (!act || !act.type) return;
   const tm = (act.teamIdx !== undefined) ? teamsState[act.teamIdx] : null;
   const pl = act.playerId ? playersState.find(function(p) { return p.id === act.playerId; }) : null;
 
-  if (act.type === 'set_activity' && pl) {
-    pl.activity = act.text || '대기중';
-    updateHostHud();
-    return;
-  }
+  if (act.type === 'set_activity' && pl) { pl.activity = act.text || '대기중'; updateHostHud(); return; }
 
   if (act.type === 'gather_reward' && tm && !tm.isMonkeyMode) {
     if (act.resKey && act.amount > 0) tm[act.resKey] = (tm[act.resKey] || 0) + act.amount;
     if (pl && act.doneDay) pl.gatherDoneDay = act.doneDay;
-    tm.lastEventText = (pl ? pl.name : '대원') + ' 채집 +' + act.amount;
-    updateHostHud();
-    syncStateToFirebase();
-    return;
+    if (act.amount > 0) tm.lastEventText = (pl ? pl.name : '대원') + ' 채집 +' + act.amount;
+    updateHostHud(); syncStateToFirebase(); return;
   }
 
   if (act.type === 'rescue_correct' && tm && tm.isMonkeyMode) {
     tm.rescueScore = (tm.rescueScore || 0) + 4;
     if (tm.rescueScore >= 20 && !tm.revivedOnce) {
-      tm.revivedOnce = true;
-      tm.isMonkeyMode = false;
+      tm.revivedOnce = true; tm.isMonkeyMode = false;
       tm.hp = Math.round(tm.maxHp * 0.65);
       tm.food += 40; tm.wood += 40; tm.ore += 40; tm.rp += 40;
       tm.lastEventText = '🎉 구조 복구 완료! 1회 부활했습니다!';
       showCenterAlert('🎉 ' + (tm.teamIdx + 1) + '팀 구조 복구 부활 성공!', 2600);
     }
-    updateHostHud();
-    syncStateToFirebase();
-    return;
+    updateHostHud(); syncStateToFirebase(); return;
   }
 
   if (act.type === 'set_castle_lock' && tm) {
     tm.castleQuizLock = act.locked ? { by: act.playerId, ts: Date.now() } : null;
     if (act.quizObj) tm.currentCastleQuiz = act.quizObj;
-    syncStateToFirebase();
-    return;
+    syncStateToFirebase(); return;
   }
 
   if (act.type === 'reroll_castle_quiz' && tm) {
@@ -2769,45 +2857,29 @@ function processPlayerAction(act) {
     if (appRole !== 'practice' && (tm[rk] || 0) < CASTLE_REROLL_COST) return;
     if (appRole !== 'practice') tm[rk] -= CASTLE_REROLL_COST;
     tm.currentCastleQuiz = act.newQuiz;
-    syncStateToFirebase();
-    return;
+    syncStateToFirebase(); return;
   }
 
   if (act.type === 'complete_castle_upgrade' && tm && !tm.isMonkeyMode) {
     const cost = getCastleUpgradeCost(tm.tentLv);
-    if (appRole !== 'practice' && (tm.food < cost.food || tm.wood < cost.wood || tm.ore < cost.ore || tm.rp < cost.rp)) {
-      tm.castleQuizLock = null;
-      syncStateToFirebase();
-      return;
-    }
-    if (appRole !== 'practice') {
-      tm.food -= cost.food; tm.wood -= cost.wood; tm.ore -= cost.ore; tm.rp -= cost.rp;
-    }
+    if (getMissingResourcesText(tm, cost)) { tm.castleQuizLock = null; syncStateToFirebase(); return; }
+    if (appRole !== 'practice') { tm.food -= cost.food; tm.wood -= cost.wood; tm.ore -= cost.ore; tm.rp -= cost.rp; }
     tm.tentLv = Math.min(10, tm.tentLv + 1);
     tm.maxHp = 100 + (tm.tentLv - 1) * 20;
     tm.hp = Math.min(tm.maxHp, tm.hp + 25);
     if (tm.currentCastleQuiz) tm.usedCastleQuizzes.push(tm.currentCastleQuiz.q);
-    tm.currentCastleQuiz = null;
-    tm.castleQuizLock = null;
-    tm.lastEventText = '🏰 성 Lv.' + tm.tentLv + ' 강화 성공! (최대HP ' + tm.maxHp + ')';
+    tm.currentCastleQuiz = null; tm.castleQuizLock = null;
+    tm.lastEventText = '🏰 성 Lv.' + tm.tentLv + ' 강화 성공!';
     tm.dmgPopupText = '🏰 성 Lv.' + tm.tentLv + ' 달성!';
     tm.dmgPopupUntil = Date.now() + 2600;
-    updateHostHud();
-    syncStateToFirebase();
-    return;
+    updateHostHud(); syncStateToFirebase(); return;
   }
 
-  // 구매/강화 요청 (성 강화 잠금 중 차단 + 1인팀/연습방 즉시 승인)
   if (act.type === 'request_upgrade' && tm && !tm.isMonkeyMode) {
     if (tm.castleQuizLock) return;
-    if (tm.isSolo || appRole === 'practice') {
-      executeTeamUpgrade(tm, act.payload);
-    } else {
-      tm.pendingApproval = { requesterId: act.playerId, label: act.label, payload: act.payload };
-    }
-    updateHostHud();
-    syncStateToFirebase();
-    return;
+    if (tm.isSolo || appRole === 'practice') executeTeamUpgrade(tm, act.payload);
+    else tm.pendingApproval = { requesterId: act.playerId, label: act.label, payload: act.payload };
+    updateHostHud(); syncStateToFirebase(); return;
   }
 
   if (act.type === 'approve_pending' && tm && tm.pendingApproval) {
@@ -2815,34 +2887,22 @@ function processPlayerAction(act) {
     const pay = tm.pendingApproval.payload;
     tm.pendingApproval = null;
     executeTeamUpgrade(tm, pay);
-    updateHostHud();
-    syncStateToFirebase();
-    return;
+    updateHostHud(); syncStateToFirebase(); return;
   }
 
-  if (act.type === 'cancel_approval' && tm) {
-    tm.pendingApproval = null;
-    syncStateToFirebase();
-    return;
-  }
+  if (act.type === 'cancel_approval' && tm) { tm.pendingApproval = null; syncStateToFirebase(); return; }
 
   if (act.type === 'set_pet_target' && tm && tm.pet) {
     tm.pet.targetTeamIdx = act.targetTeamIdx;
     tm.lastEventText = '🎯 펫 공격 대상 ▶ ' + (act.targetTeamIdx + 1) + '팀 지정';
-    updateHostHud();
-    syncStateToFirebase();
-    return;
+    updateHostHud(); syncStateToFirebase(); return;
   }
 
-  // 미니게임 액션
   if (act.type === 'mg_action' && timeOfDay === 'minigame' && activeMiniGameState && tm) {
     handleMiniGameAction(act, tm);
-    updateHostHud();
-    syncStateToFirebase();
-    return;
+    updateHostHud(); syncStateToFirebase(); return;
   }
 
-  // 수리 망치 결과
   if (act.type === 'hammer_result' && timeOfDay === 'hammer' && tm && !tm.isMonkeyMode && !tm.hammerUsedToday) {
     tm.hammerUsedToday = true;
     const baseDmg = Math.max(10, tm.nightDmgTaken || 15);
@@ -2851,81 +2911,59 @@ function processPlayerAction(act) {
     tm.lastEventText = '🔨 수리 망치 ' + act.pct + '% 적중! HP +' + heal;
     tm.dmgPopupText = '🔨 HP +' + heal + ' 복구!';
     tm.dmgPopupUntil = Date.now() + 2600;
-    updateHostHud();
-    syncStateToFirebase();
+    updateHostHud(); syncStateToFirebase();
   }
-}
-
-function getCastleUpgradeCost(curLv) {
-  const n = Math.max(1, curLv);
-  return { food: 15 + n * 10, wood: 20 + n * 15, ore: 15 + n * 12, rp: 10 + n * 10 };
 }
 
 function executeTeamUpgrade(tm, p) {
   if (!tm || !p) return;
   const free = (appRole === 'practice');
-  function canPay(c) {
-    if (free) return true;
-    return tm.food >= (c.food || 0) && tm.wood >= (c.wood || 0) && tm.ore >= (c.ore || 0) && tm.rp >= (c.rp || 0);
-  }
-  function pay(c) {
+  const cost = getUpgradeCost(tm, p);
+  if (getMissingResourcesText(tm, cost)) return;
+
+  function pay() {
     if (free) return;
-    tm.food -= (c.food || 0); tm.wood -= (c.wood || 0); tm.ore -= (c.ore || 0); tm.rp -= (c.rp || 0);
+    tm.food -= (cost.food || 0); tm.wood -= (cost.wood || 0); tm.ore -= (cost.ore || 0); tm.rp -= (cost.rp || 0);
   }
 
   if (p.kind === 'land' && tm.landLv < 5) {
-    const c = { wood: 30 * tm.landLv, ore: 20 * tm.landLv };
-    if (!canPay(c)) return;
-    pay(c); tm.landLv++; tm.lastEventText = '🏝️ 섬 영토 Lv.' + tm.landLv + ' 확장!';
+    pay(); tm.landLv++; tm.lastEventText = '🏝️ 섬 영토 Lv.' + tm.landLv + ' 확장!';
   } else if (p.kind === 'fence' && tm.fenceLv < 3) {
     const req = CASTLE_REQ_BY_STAGE[tm.fenceLv + 1] || 3;
     if (!free && tm.tentLv < req) return;
-    const c = { wood: 35 * (tm.fenceLv + 1), ore: 30 * (tm.fenceLv + 1) };
-    if (!canPay(c)) return;
-    pay(c); tm.fenceLv++; tm.lastEventText = '🛡️ 울타리 Lv.' + tm.fenceLv + ' 강화!';
+    pay(); tm.fenceLv++; tm.lastEventText = '🛡️ 울타리 Lv.' + tm.fenceLv + ' 강화!';
   } else if (p.kind === 'hammer' && tm.hammerLv < 3) {
     const req = CASTLE_REQ_BY_STAGE[tm.hammerLv + 1] || 3;
     if (!free && tm.tentLv < req) return;
-    const c = { wood: 25 * (tm.hammerLv + 1), ore: 35 * (tm.hammerLv + 1) };
-    if (!canPay(c)) return;
-    pay(c); tm.hammerLv++; tm.lastEventText = '🔨 수리 망치 Lv.' + tm.hammerLv + ' 업그레이드!';
+    pay(); tm.hammerLv++; tm.lastEventText = '🔨 수리 망치 Lv.' + tm.hammerLv + ' 업그레이드!';
   } else if (p.kind === 'facility') {
     const cur = tm.facilities[p.facKey] || 0;
     if (cur >= 3) return;
     const req = CASTLE_REQ_BY_STAGE[cur + 1] || 3;
     if (!free && tm.tentLv < req) return;
-    const c = { wood: 30 * (cur + 1), ore: 25 * (cur + 1), rp: 20 * (cur + 1) };
-    if (!canPay(c)) return;
-    pay(c); tm.facilities[p.facKey] = cur + 1;
+    pay(); tm.facilities[p.facKey] = cur + 1;
     tm.lastEventText = '🏭 ' + p.facName + ' Lv.' + (cur + 1) + ' 건설!';
   } else if (p.kind === 'buy_pet') {
     const cat = PET_CATALOG.find(function(x) { return x.id === p.petId; });
-    if (!cat) return;
-    if (!free && tm.tentLv < cat.reqCastle) return;
-    if (!canPay(cat)) return;
-    pay(cat);
-    const defTgt = (tm.teamIdx + 1) % 4;
+    if (!cat || (!free && tm.tentLv < cat.reqCastle)) return;
+    pay();
     tm.pet = {
       id: cat.id, tier: cat.tier, icon: cat.icon, name: cat.name, moveKind: cat.moveKind,
-      stage: 1, hp: cat.hp, maxHp: cat.hp, atk: cat.atk, baseScale: cat.baseScale, targetTeamIdx: defTgt
+      stage: 1, hp: cat.hp, maxHp: cat.hp, atk: cat.atk, baseScale: cat.baseScale, targetTeamIdx: (tm.teamIdx + 1) % 4
     };
     tm.lastEventText = '🐾 ' + cat.icon + ' ' + cat.name + ' 영입 완료!';
   } else if (p.kind === 'evolve_pet' && tm.pet && tm.pet.stage < 3) {
     const nextStg = tm.pet.stage + 1;
     const req = nextStg === 2 ? 5 : 7;
     if (!free && tm.tentLv < req) return;
-    const c = { food: 40 * nextStg, ore: 25 * nextStg, rp: 25 * nextStg };
-    if (!canPay(c)) return;
-    pay(c);
+    pay();
     tm.pet.stage = nextStg;
     tm.pet.maxHp = Math.round(tm.pet.maxHp * 1.45);
     tm.pet.hp = tm.pet.maxHp;
     tm.pet.atk = Math.round(tm.pet.atk * 1.4);
     tm.lastEventText = '✨ ' + tm.pet.name + ' ' + nextStg + '단 진화 성공!';
   } else if (p.kind === 'feed_pet' && tm.pet) {
-    const c = { food: 15 };
-    if (!canPay(c)) return;
-    pay(c);
+    pay();
     tm.pet.hp = Math.min(tm.pet.maxHp, tm.pet.hp + 25);
     tm.lastEventText = '🍖 ' + tm.pet.name + ' 먹이 주기 (HP ' + tm.pet.hp + '/' + tm.pet.maxHp + ')';
   }
@@ -2939,37 +2977,52 @@ function handleMiniGameAction(act, tm) {
   if (mg.kind === 'rps') {
     mg.rpsChoices[t] = act.choice;
     mg.completedByTeam[t] = true;
-    const wins = [0, 1, 2, 3].filter(function(x) { return mg.rpsChoices[x]; }).length;
-    rewardMiniGameTeam(t, 15 + (wins === 1 ? 5 : 0), '✌️ 가위바위보 참여 완료! 자원 +15');
+    mg.recordText[t] = act.choice + ' 선택 완료';
   } else if (mg.kind === 'crab') {
-    mg.completedByTeam[t] = true;
-    const cnt = act.score || 0;
-    const bonus = cnt >= 15 ? 30 : (cnt >= 10 ? 20 : 10);
-    rewardMiniGameTeam(t, bonus, '🦀 게 ' + cnt + '마리 포획! 자원 +' + bonus);
+    mg.scores[t] = Math.max(mg.scores[t] || 0, act.score || 0);
+    mg.recordText[t] = '🦀 ' + mg.scores[t] + '마리';
+    if (act.done) mg.completedByTeam[t] = true;
   } else if (mg.kind === 'cards') {
-    mg.completedByTeam[t] = true;
-    mg.scores[t] = act.score || 0;
-    tm.lastEventText = '🃏 카드 찾기 ' + mg.scores[t] + '쌍 완료! 순위 집계 대기';
+    mg.scores[t] = Math.max(mg.scores[t] || 0, act.score || 0);
+    mg.recordText[t] = '🃏 ' + mg.scores[t] + '쌍';
+    if (mg.scores[t] >= 8) mg.completedByTeam[t] = true;
   } else if (mg.kind === 'vault') {
     const idx = mg.vaultProg[t] || 0;
     if (act.digit === mg.vaultCode[idx]) {
       mg.vaultProg[t] = idx + 1;
-      if (mg.vaultProg[t] >= 10) {
+      mg.scores[t] = mg.vaultProg[t] * 12;
+      mg.recordText[t] = mg.vaultProg[t] + ' / 8자리 성공';
+      if (mg.vaultProg[t] >= 8) {
         mg.completedByTeam[t] = true;
-        rewardMiniGameTeam(t, 25, '🔐 자물쇠 10자리 해킹 성공! 자원 +25');
+        mg.scores[t] = 100;
+        mg.recordText[t] = '🔐 8자리 완벽 해킹!';
+        rewardMiniGameTeam(t, 25, '🔐 보물상자 암호 해킹 성공! +25');
+      }
+    } else {
+      mg.vaultWrong[t] = (mg.vaultWrong[t] || 0) + 1;
+      if (mg.vaultWrong[t] >= 3) {
+        mg.vaultWrong[t] = 0;
+        mg.vaultHintUntil[t] = Date.now() + 1800;
       }
     }
   } else if (mg.kind === 'banana') {
     mg.bananaProg[t] = (mg.bananaProg[t] || 0) + 1;
+    mg.scores[t] = mg.bananaProg[t] * 12;
+    mg.recordText[t] = '🍌 ' + mg.bananaProg[t] + ' / 8회';
     if (mg.bananaProg[t] >= 8) {
       mg.completedByTeam[t] = true;
-      rewardMiniGameTeam(t, 25, '🍌 바나나 뺏기 성공! 자원 +25');
+      mg.scores[t] = 100;
+      mg.recordText[t] = '🍌 바나나 뺏기 완료!';
+      rewardMiniGameTeam(t, 25, '🍌 바나나 뺏기 성공! +25');
     }
   } else if (mg.kind === 'mash') {
-    mg.raftPower[t] = Math.min(100, (mg.raftPower[t] || 0) + 4.5);
+    mg.raftPower[t] = Math.min(100, (mg.raftPower[t] || 0) + 5.0);
+    mg.scores[t] = Math.round(mg.raftPower[t]);
+    mg.recordText[t] = mg.scores[t] + '% 도달';
     if (mg.raftPower[t] >= 100) {
       mg.completedByTeam[t] = true;
-      rewardMiniGameTeam(t, 25, '🚣 뗏목 줄다리기 완주! 자원 +25');
+      mg.recordText[t] = '🚣 100% 완주!';
+      rewardMiniGameTeam(t, 25, '🚣 뗏목 줄다리기 완주! +25');
     }
   } else if (mg.kind === 'balance') {
     const sd = mg.surfData[t];
@@ -2977,7 +3030,7 @@ function handleMiniGameAction(act, tm) {
   }
 }
 
-// ---------- 태블릿 대시보드 렌더링 ----------
+// ---------- 태블릿 대시보드 ----------
 function renderPlayerDashboard() {
   const ctx = getMyPlayerCtx();
   if (!ctx || !ctx.me || !ctx.tm) return;
@@ -2993,9 +3046,15 @@ function renderPlayerDashboard() {
 
   const cb = document.getElementById('p-crisis-banner');
   if (cb) {
-    if (isHostPaused) {
+    if (timeOfDay === 'waiting') {
+      cb.style.display = 'block';
+      cb.innerText = '⏳ 입장 완료! 선생님이 [▶️ 게임 시작!] 버튼을 누를 때까지 잠시 기다려 주세요.';
+    } else if (isHostPaused) {
       cb.style.display = 'block';
       cb.innerText = '⏸️ 선생님이 게임을 일시정지했습니다. (점심시간/휴식 중)';
+    } else if (timeOfDay === 'day_done' || timeOfDay === 'mg_done' || timeOfDay === 'crisis_done' || timeOfDay === 'pet_done' || timeOfDay === 'hammer_done') {
+      cb.style.display = 'block';
+      cb.innerText = '⏳ 선생님이 다음 단계로 넘길 때까지 교실 TV 화면을 봐 주세요!';
     } else if (timeOfDay === 'minigame' && activeMiniGameState) {
       cb.style.display = 'block';
       cb.innerText = '🎮 밤 미니게임 진행 중! [미니게임/망치] 탭으로 이동하세요!';
@@ -3013,6 +3072,11 @@ function renderPlayerDashboard() {
   const panel = document.getElementById('p-dynamic-panel');
   if (!panel) return;
 
+  if (timeOfDay === 'waiting') {
+    panel.innerHTML = '<div style="font-size:48px; margin:10px 0;">🏝️</div><h3 style="margin:0 0 8px;">생존 캠프 입장 완료!</h3><div style="color:#475569;">모든 친구가 들어온 뒤 선생님이 <b>[▶️ 게임 시작!]</b>을 누르면 바로 시작됩니다.</div>';
+    return;
+  }
+
   if (timeOfDay === 'minigame' || timeOfDay === 'hammer') {
     pCurrentTab = 'minigame';
     ['gather', 'tent', 'animal', 'minigame'].forEach(function(t) {
@@ -3027,7 +3091,7 @@ function renderPlayerDashboard() {
   else renderMiniGameTab(panel, me, tm);
 }
 
-// ---------- 탭 1: 채집 (하루 1방 제한 + 입장 후 방 이동 잠금) / 원숭이 복구 ----------
+// ---------- 탭 1: 채집 ----------
 function renderGatherTab(panel, me, tm) {
   if (tm.isMonkeyMode) {
     panel.innerHTML =
@@ -3088,7 +3152,7 @@ function enterSelectedGatherRoom(roomId) {
   const ctx = getMyPlayerCtx();
   if (!ctx || !ctx.me || !ctx.tm) return;
   if (appRole !== 'practice' && (pLastGatherDay === currentDay || ctx.me.gatherDoneDay === currentDay)) {
-    alert('오늘은 이미 채집을 완료했습니다! 상점이나 성 강화를 이용해 보세요.');
+    alert('오늘은 이미 채집을 완료했습니다!');
     return;
   }
   const room = GATHER_ROOMS.find(function(r) { return r.id === roomId; }) || GATHER_ROOMS[0];
@@ -3100,11 +3164,8 @@ function enterSelectedGatherRoom(roomId) {
   pLastGatherDay = currentDay;
   pActiveGatherRoom = roomId;
   pGatherQuizList = pool.slice(0, 10);
-  pGatherQuizIdx = 0;
-  pGatherCorrectCnt = 0;
-  pGatherEarnedRes = 0;
-  pGatherUseMcq = false;
-  pGatherFeedback = '';
+  pGatherQuizIdx = 0; pGatherCorrectCnt = 0; pGatherEarnedRes = 0;
+  pGatherUseMcq = false; pGatherFeedback = '';
   sendPlayerAction({ type: 'set_activity', playerId: ctx.me.id, text: room.name + ' 채집 중' });
   renderPlayerDashboard();
 }
@@ -3127,8 +3188,7 @@ function submitGatherAnswer(val, isMcq) {
   const ok = normalizeAns(val) === normalizeAns(qObj.a);
   if (ok) {
     const amt = isMcq ? 5 : 10;
-    pGatherCorrectCnt++;
-    pGatherEarnedRes += amt;
+    pGatherCorrectCnt++; pGatherEarnedRes += amt;
     pGatherFeedback = '⭕ 정답! +' + amt;
     playSfx('ok');
     sendPlayerAction({ type: 'gather_reward', teamIdx: ctx.tm.teamIdx, playerId: ctx.me.id, resKey: room.resKey, amount: amt });
@@ -3137,8 +3197,7 @@ function submitGatherAnswer(val, isMcq) {
     playSfx('fail');
   }
 
-  pGatherQuizIdx++;
-  pGatherUseMcq = false;
+  pGatherQuizIdx++; pGatherUseMcq = false;
   if (pGatherQuizIdx >= pGatherQuizList.length) {
     pActiveGatherRoom = null;
     sendPlayerAction({ type: 'gather_reward', teamIdx: ctx.tm.teamIdx, playerId: ctx.me.id, resKey: room.resKey, amount: 0, doneDay: currentDay });
@@ -3153,25 +3212,19 @@ function submitGatherAnswer(val, isMcq) {
 function startRescueQuizPrompt() {
   const ctx = getMyPlayerCtx();
   if (!ctx || !ctx.tm) return;
-  const pool = customQuizBank.normal;
-  const q = pool[Math.floor(Math.random() * pool.length)];
+  const q = customQuizBank.normal[Math.floor(Math.random() * customQuizBank.normal.length)];
   const ans = prompt('🐒 구조 복구 퀴즈:\n' + q.q);
   if (ans !== null && normalizeAns(ans) === normalizeAns(q.a)) {
-    playSfx('ok');
-    alert('⭕ 정답! 복구 점수 +4');
+    playSfx('ok'); alert('⭕ 정답! 복구 점수 +4');
     sendPlayerAction({ type: 'rescue_correct', teamIdx: ctx.tm.teamIdx, playerId: ctx.me.id });
   } else if (ans !== null) {
-    playSfx('fail');
-    alert('❌ 오답! 정답은 "' + q.a + '" 입니다.');
+    playSfx('fail'); alert('❌ 오답! 정답은 "' + q.a + '" 입니다.');
   }
 }
 
-// ---------- 탭 2: 성/섬/시설 강화 (성 강화 중 구매 차단 + 연습방 잠금 해제) ----------
+// ---------- 탭 2: 섬/시설 강화 ----------
 function renderTentTab(panel, me, tm) {
-  if (tm.isMonkeyMode) {
-    panel.innerHTML = '<div style="padding:18px; font-size:16px; color:#b45309;">🐒 원숭이 모드에서는 먼저 [채집/복구] 탭에서 부활해야 합니다.</div>';
-    return;
-  }
+  if (tm.isMonkeyMode) { panel.innerHTML = '<div style="padding:18px; font-size:16px; color:#b45309;">🐒 원숭이 모드에서는 먼저 부활해야 합니다.</div>'; return; }
   const free = (appRole === 'practice');
   const lockedByCastle = !!tm.castleQuizLock;
   const cCost = getCastleUpgradeCost(tm.tentLv);
@@ -3204,7 +3257,7 @@ function renderTentTab(panel, me, tm) {
       '</div>' +
       '<div class="upg-card-box">' +
         '<div class="upg-title-txt">🛡️ 테두리 울타리 (Lv.' + tm.fenceLv + ' / 3)</div>' +
-        '<div class="upg-desc-txt">재해·펫 피해 경감 (Lv당 14~15%) · 비용: 🪵' + (35 * (tm.fenceLv + 1)) + ' ⛏️' + (30 * (tm.fenceLv + 1)) + '</div>' +
+        '<div class="upg-desc-txt">재해·펫 피해 경감 · 비용: 🪵' + (35 * (tm.fenceLv + 1)) + ' ⛏️' + (30 * (tm.fenceLv + 1)) + '</div>' +
         (tm.fenceLv >= 3 ? '<button class="btn-locked" disabled>MAX</button>' : reqBtn(CASTLE_REQ_BY_STAGE[tm.fenceLv + 1] || 3, '🛡️ 울타리 Lv.' + (tm.fenceLv + 1), { kind: 'fence' }, 'btn-pop-blue')) +
       '</div>' +
       '<div class="upg-card-box">' +
@@ -3228,11 +3281,18 @@ function requestTeamUpgrade(label, payload) {
   const ctx = getMyPlayerCtx();
   if (!ctx || !ctx.me || !ctx.tm) return;
   if (ctx.tm.castleQuizLock) { alert('현재 성 강화 문제를 풀고 있어 구매/강화가 잠겨 있습니다.'); return; }
+  // 자원 부족 시 즉시 팝업 안내
+  const cost = getUpgradeCost(ctx.tm, payload);
+  const lackMsg = getMissingResourcesText(ctx.tm, cost);
+  if (lackMsg) {
+    playSfx('fail');
+    alert('💰 자원이 부족해서 구매/강화할 수 없습니다!\n\n' + lackMsg);
+    return;
+  }
   playSfx('click');
   sendPlayerAction({ type: 'request_upgrade', teamIdx: ctx.tm.teamIdx, playerId: ctx.me.id, label: label, payload: payload });
 }
 
-// ---------- 성 강화 심화 수학 모달 ----------
 function pickCastleMathQuiz(tm) {
   const tierKey = tm.tentLv <= 3 ? 'evo_1_3' : (tm.tentLv <= 6 ? 'evo_4_6' : 'evo_7_9');
   const pool = (customQuizBank[tierKey] || []).filter(function(x) { return !(tm.usedCastleQuizzes || []).includes(x.q); });
@@ -3245,8 +3305,10 @@ function openCastleEvoQuizModal() {
   if (!ctx || !ctx.me || !ctx.tm) return;
   const tm = ctx.tm;
   const cost = getCastleUpgradeCost(tm.tentLv);
-  if (appRole !== 'practice' && (tm.food < cost.food || tm.wood < cost.wood || tm.ore < cost.ore || tm.rp < cost.rp)) {
-    alert('자원이 부족합니다! (필요: 🌾' + cost.food + ' 🪵' + cost.wood + ' ⛏️' + cost.ore + ' 🔬' + cost.rp + ')');
+  const lackMsg = getMissingResourcesText(tm, cost);
+  if (lackMsg) {
+    playSfx('fail');
+    alert('💰 성 강화에 필요한 자원이 부족합니다!\n\n' + lackMsg);
     return;
   }
   const quiz = tm.currentCastleQuiz || pickCastleMathQuiz(tm);
@@ -3270,7 +3332,8 @@ function rerollCastleQuizWithResource(resKey) {
   const ctx = getMyPlayerCtx();
   if (!ctx || !ctx.tm) return;
   if (appRole !== 'practice' && (ctx.tm[resKey] || 0) < CASTLE_REROLL_COST) {
-    alert('해당 자원이 30 미만이라 교체할 수 없습니다.');
+    playSfx('fail');
+    alert('💰 해당 자원이 30 미만이라 교체할 수 없습니다.');
     return;
   }
   const newQ = pickCastleMathQuiz(ctx.tm);
@@ -3294,12 +3357,9 @@ function submitCastleEvoQuizAnswer() {
   }
 }
 
-// ---------- 탭 3: 펫 영입 · 3단 진화 · 먹이 · 원정 대상 ----------
+// ---------- 탭 3: 펫 ----------
 function renderAnimalTab(panel, me, tm) {
-  if (tm.isMonkeyMode) {
-    panel.innerHTML = '<div style="padding:18px; font-size:16px; color:#b45309;">🐒 원숭이 모드에서는 펫을 관리할 수 없습니다.</div>';
-    return;
-  }
+  if (tm.isMonkeyMode) { panel.innerHTML = '<div style="padding:18px; font-size:16px; color:#b45309;">🐒 원숭이 모드에서는 펫을 관리할 수 없습니다.</div>'; return; }
   const free = (appRole === 'practice');
   const lockedByCastle = !!tm.castleQuizLock;
   let html = '';
@@ -3345,14 +3405,26 @@ function renderAnimalTab(panel, me, tm) {
   panel.innerHTML = html;
 }
 
-// ---------- 탭 4: 미니게임 7종 (1인 팀 자동 지원) + 수리 망치 ----------
+// ---------- 탭 4: 미니게임 7종 (완전 개편) + 수리 망치 (A/B 교대) ----------
 function renderMiniGameTab(panel, me, tm) {
   if (timeOfDay === 'hammer') {
     if (tm.isMonkeyMode) { panel.innerHTML = '<h3>🐒 원숭이 모드는 수리 망치를 사용할 수 없습니다.</h3>'; return; }
     if (tm.hammerUsedToday) { panel.innerHTML = '<h3>✅ 오늘 수리 망치 복구를 완료했습니다!</h3>'; return; }
+
+    // 수리 망치 A/B 번갈아 치기 (홀수 날 A, 짝수 날 B / 1인팀·연습방은 항상 가능)
+    const todaySlot = (currentDay % 2 === 1) ? 0 : 1;
+    const isMyHammerTurn = (tm.isSolo || appRole === 'practice' || me.slot === todaySlot);
+    if (!isMyHammerTurn) {
+      panel.innerHTML =
+        '<div style="font-size:46px;">🔨</div>' +
+        '<h3>오늘은 ' + (todaySlot === 0 ? '대원 A' : '대원 B') + '가 수리 망치를 칠 차례입니다!</h3>' +
+        '<div style="color:#475569;">다음 날에는 내가 망치를 치게 됩니다. 짝꿍을 응원해 주세요!</div>';
+      return;
+    }
+
     const prof = HAMMER_LEVEL_PROFILES[tm.hammerLv] || HAMMER_LEVEL_PROFILES[1];
     panel.innerHTML =
-      '<h3 style="margin:0 0 6px; color:#b45309;">🔨 수리 망치 Lv.' + tm.hammerLv + ' (오늘 입은 피해 ' + (tm.nightDmgTaken || 0) + ' HP 복구)</h3>' +
+      '<h3 style="margin:0 0 6px; color:#b45309;">🔨 수리 망치 Lv.' + tm.hammerLv + ' (내 차례! 오늘 피해 ' + (tm.nightDmgTaken || 0) + ' HP 복구)</h3>' +
       '<div class="hammer-gauge-bar">' +
         prof.segments.map(function(s) { return '<div class="hammer-seg" style="width:' + s.w + '%; background:' + s.c + ';">' + s.pct + '%</div>'; }).join('') +
         '<div id="hammer-pin-el" class="hammer-pin"></div>' +
@@ -3370,30 +3442,48 @@ function renderMiniGameTab(panel, me, tm) {
   const mg = activeMiniGameState;
   const t = tm.teamIdx;
   if (mg.completedByTeam && mg.completedByTeam[t]) {
-    panel.innerHTML = '<div style="font-size:46px;">🎉</div><h3>' + mg.name + ' 완료!</h3><div style="color:#475569;">다른 팀이 끝날 때까지 잠시 기다려 주세요.</div>';
+    if (crabTimerId) { clearInterval(crabTimerId); crabTimerId = null; }
+    panel.innerHTML = '<div style="font-size:46px;">🎉</div><h3>' + mg.name + ' 완료!</h3><div style="color:#475569;">선생님이 결과 확인하기를 누를 때까지 잠시 기다려 주세요.</div>';
     return;
   }
 
-  const canDoA = tm.isSolo || me.slot === 0;
-  const canDoB = tm.isSolo || me.slot === 1;
+  const canDoA = tm.isSolo || appRole === 'practice' || me.slot === 0;
+  const canDoB = tm.isSolo || appRole === 'practice' || me.slot === 1;
 
   if (mg.kind === 'rps') {
-    panel.innerHTML = '<h3>✌️ ' + mg.name + '</h3><div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">' +
+    const oppIdx = (t === 0 ? 1 : (t === 1 ? 0 : (t === 2 ? 3 : 2)));
+    panel.innerHTML = '<h3>✌️ ' + mg.name + ' (vs ' + (oppIdx + 1) + '팀)</h3>' +
+      '<div style="color:#475569; margin-bottom:10px;">가위·바위·보 중 하나를 선택하세요! (결과 발표 때 승부 공개)</div>' +
+      '<div style="display:flex; gap:10px; justify-content:center;">' +
       ['✌️ 가위', '✊ 바위', '🖐️ 보'].map(function(c) {
-        return '<button type="button" class="btn-pop-blue" style="padding:16px 22px; font-size:20px;" onclick="sendPlayerAction({type:\'mg_action\',teamIdx:' + t + ',choice:\'' + c + '\'})">' + c + '</button>';
+        return '<button type="button" class="btn-pop-blue" style="padding:16px 22px; font-size:20px;" onclick="playSfx(\'click\'); sendPlayerAction({type:\'mg_action\',teamIdx:' + t + ',choice:\'' + c + '\'});">' + c + '</button>';
       }).join('') + '</div>';
   } else if (mg.kind === 'crab') {
-    if (!localMgState || localMgState.uid !== mg.uid) localMgState = { uid: mg.uid, score: 0, submitted: false };
-    panel.innerHTML = '<h3>🦀 ' + mg.name + ' (현재 ' + localMgState.score + '마리)</h3>' +
-      '<button type="button" class="btn-pop-rose" style="padding:24px 40px; font-size:24px; margin:12px 0;" onclick="localMgState.score++; playSfx(\'click\'); renderMiniGameTab(document.getElementById(\'p-dynamic-panel\'), getMyPlayerCtx().me, getMyPlayerCtx().tm);">🦀 게 낚아채기! (+1)</button><br>' +
-      '<button type="button" class="btn-pop-teal" onclick="localMgState.submitted=true; sendPlayerAction({type:\'mg_action\',teamIdx:' + t + ',score:localMgState.score});">✔ 점수 제출하기</button>';
+    if (!localMgState || localMgState.uid !== mg.uid) {
+      localMgState = { uid: mg.uid, score: 0, activeHole: Math.floor(Math.random() * 9) };
+      if (crabTimerId) clearInterval(crabTimerId);
+      crabTimerId = setInterval(function() {
+        if (timeOfDay !== 'minigame' || !activeMiniGameState || activeMiniGameState.kind !== 'crab') {
+          clearInterval(crabTimerId); crabTimerId = null; return;
+        }
+        localMgState.activeHole = Math.floor(Math.random() * 9);
+        const ctxNow = getMyPlayerCtx();
+        if (ctxNow && ctxNow.me && ctxNow.tm) renderMiniGameTab(document.getElementById('p-dynamic-panel'), ctxNow.me, ctxNow.tm);
+      }, 650);
+    }
+    panel.innerHTML = '<h3>🦀 ' + mg.name + ' (포획: ' + localMgState.score + '마리)</h3>' +
+      '<div style="font-size:13px; color:#475569;">🦀 게가 튀어나온 구멍을 빠르게 터치하세요! (실시간 자동 집계)</div>' +
+      '<div class="crab-grid">' + [0,1,2,3,4,5,6,7,8].map(function(h) {
+        const isCrab = (localMgState.activeHole === h);
+        return '<button type="button" class="crab-hole ' + (isCrab ? 'active-crab' : '') + '" onclick="hitCrabHole(' + h + ',' + t + ')">' + (isCrab ? '🦀' : '🕳️') + '</button>';
+      }).join('') + '</div>';
   } else if (mg.kind === 'cards') {
     if (!localMgState || localMgState.uid !== mg.uid) {
       const icons = ['🍎','🍌','🍇','🍓','🍊','🍉','🥝','🍒'];
       const deck = icons.concat(icons).sort(function() { return Math.random() - 0.5; });
-      localMgState = { uid: mg.uid, deck: deck, open: [], matched: {}, score: 0, submitted: false };
+      localMgState = { uid: mg.uid, deck: deck, open: [], matched: {}, score: 0 };
     }
-    panel.innerHTML = '<h3>🃏 ' + mg.name + ' (성공 ' + localMgState.score + ' / 8쌍)</h3>' +
+    panel.innerHTML = '<h3>🃏 ' + mg.name + ' (성공 ' + localMgState.score + ' / 8쌍 · 실시간 집계)</h3>' +
       '<div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; max-width:340px; margin:10px auto;">' +
         localMgState.deck.map(function(ic, idx) {
           const isOpen = localMgState.matched[idx] || localMgState.open.includes(idx);
@@ -3401,24 +3491,57 @@ function renderMiniGameTab(panel, me, tm) {
         }).join('') +
       '</div>';
   } else if (mg.kind === 'vault') {
+    // 8자리 협동 암기 암호: 5초 암기 (앞 4자리 A / 뒤 4자리 B) + 3회 오답 시 1.8초 힌트
+    if (!localMgState || localMgState.uid !== mg.uid) {
+      localMgState = { uid: mg.uid, wrongFlash: false };
+      setTimeout(function() {
+        const ctxNow = getMyPlayerCtx();
+        if (timeOfDay === 'minigame' && activeMiniGameState && activeMiniGameState.uid === mg.uid && ctxNow && ctxNow.me && ctxNow.tm) {
+          renderMiniGameTab(document.getElementById('p-dynamic-panel'), ctxNow.me, ctxNow.tm);
+        }
+      }, 5100);
+    }
+    const elapsed = Date.now() - (mg.startedAt || 0);
+    const inMemorize = (elapsed < 5000);
+    const inHint = ((mg.vaultHintUntil && mg.vaultHintUntil[t]) || 0) > Date.now();
     const prog = (mg.vaultProg && mg.vaultProg[t]) || 0;
-    const targetDigit = mg.vaultCode[prog];
-    const isATurn = (prog % 2 === 0);
-    const myTurn = isATurn ? canDoA : canDoB;
-    panel.innerHTML = '<h3>🔐 ' + mg.name + ' (' + prog + ' / 10자리)</h3>' +
-      '<div style="font-size:22px; margin:8px 0; color:#b45309;">이번 암호 숫자: <b>' + (targetDigit + 1) + '</b> (' + (isATurn ? '대원 A' : '대원 B') + ' 차례)</div>' +
-      (myTurn
-        ? '<div style="display:flex; gap:8px; justify-content:center;">' + [0,1,2,3].map(function(d) {
-            return '<button type="button" class="btn-pop-amber" style="padding:16px 24px; font-size:22px;" onclick="playSfx(\'click\'); sendPlayerAction({type:\'mg_action\',teamIdx:' + t + ',digit:' + d + '});">' + (d + 1) + '</button>';
-          }).join('') + '</div>'
-        : '<div style="color:#64748b; padding:12px;">짝꿍이 누를 차례입니다!</div>');
+    const isFrontPhase = (prog < 4);
+    const myTurn = isFrontPhase ? canDoA : canDoB;
+
+    const slotsHtml = '<div class="vault-slot-row">' + mg.vaultCode.map(function(num, idx) {
+      const isDone = idx < prog;
+      const isMine = (tm.isSolo || appRole === 'practice') ? true : (me.slot === 0 ? idx < 4 : idx >= 4);
+      let showVal = '❓';
+      if (isDone) showVal = num;
+      else if ((inMemorize || inHint) && isMine) showVal = num;
+      return '<div class="vault-slot ' + (isDone ? 'done' : (isMine ? 'mine' : '')) + '">' + showVal + '</div>';
+    }).join('') + '</div>';
+
+    if (inMemorize) {
+      const leftSec = Math.max(1, Math.ceil((5000 - elapsed) / 1000));
+      panel.innerHTML = '<h3>🔐 ' + mg.name + ' — 암기 시간 (' + leftSec + '초)</h3>' +
+        '<div style="color:#c2410c; font-weight:800;">' + (tm.isSolo || appRole === 'practice' ? '8자리 암호를 모두 외우세요!' : (me.slot === 0 ? '대원 A: 앞 4자리를 외우세요!' : '대원 B: 뒤 4자리를 외우세요!')) + '</div>' +
+        slotsHtml;
+    } else {
+      panel.innerHTML = '<h3>🔐 ' + mg.name + ' (' + prog + ' / 8자리)</h3>' +
+        (inHint ? '<div style="color:#16a34a; font-weight:800;">💡 3회 오답 힌트! 내 담당 숫자를 다시 확인하세요!</div>' : '') +
+        (localMgState.wrongFlash ? '<div style="color:#dc2626; font-weight:800;">❌ 오답! 다시 눌러 보세요!</div>' : '') +
+        slotsHtml +
+        (myTurn
+          ? '<div style="margin:6px 0; font-weight:800; color:#0f766e;">' + (prog + 1) + '번째 숫자를 입력하세요!</div>' +
+            '<div style="display:flex; gap:10px; justify-content:center;">' + [1,2,3,4].map(function(d) {
+              return '<button type="button" class="btn-pop-amber" style="padding:16px 24px; font-size:22px;" onclick="pressVaultDigit(' + d + ',' + t + ')">' + d + '</button>';
+            }).join('') + '</div>'
+          : '<div style="color:#64748b; padding:12px;">' + (isFrontPhase ? '대원 A가 앞 4자리를 입력 중입니다!' : '대원 B가 뒤 4자리를 입력 중입니다!') + '</div>');
+    }
   } else if (mg.kind === 'banana') {
     const prog = (mg.bananaProg && mg.bananaProg[t]) || 0;
     const isATurn = (prog % 2 === 0);
     const myTurn = isATurn ? canDoA : canDoB;
     panel.innerHTML = '<h3>🍌 ' + mg.name + ' (' + prog + ' / 8회)</h3>' +
+      '<div class="mg-bar-wrap"><div style="height:100%; width:' + (prog * 12.5) + '%; background:#f59e0b;"></div></div>' +
       (myTurn
-        ? '<button type="button" class="btn-pop-amber" style="padding:20px 36px; font-size:22px; margin-top:10px;" onclick="playSfx(\'click\'); sendPlayerAction({type:\'mg_action\',teamIdx:' + t + '});">🍌 바나나 뺏기!</button>'
+        ? '<button type="button" class="btn-pop-amber" style="padding:20px 36px; font-size:22px; margin-top:8px;" onclick="playSfx(\'click\'); sendPlayerAction({type:\'mg_action\',teamIdx:' + t + '});">🍌 바나나 뺏기!</button>'
         : '<div style="color:#64748b; padding:14px;">짝꿍 차례입니다!</div>');
   } else if (mg.kind === 'mash') {
     const pwr = (mg.raftPower && mg.raftPower[t]) || 0;
@@ -3437,6 +3560,33 @@ function renderMiniGameTab(panel, me, tm) {
   }
 }
 
+function hitCrabHole(h, teamIdx) {
+  if (!localMgState) return;
+  if (localMgState.activeHole === h) {
+    localMgState.score++;
+    localMgState.activeHole = Math.floor(Math.random() * 9);
+    playSfx('ok');
+    sendPlayerAction({ type: 'mg_action', teamIdx: teamIdx, score: localMgState.score });
+  } else {
+    playSfx('fail');
+  }
+  const ctx = getMyPlayerCtx();
+  if (ctx && ctx.me && ctx.tm) renderMiniGameTab(document.getElementById('p-dynamic-panel'), ctx.me, ctx.tm);
+}
+
+function pressVaultDigit(d, teamIdx) {
+  if (!activeMiniGameState || !localMgState) return;
+  const prog = (activeMiniGameState.vaultProg && activeMiniGameState.vaultProg[teamIdx]) || 0;
+  const correct = (d === activeMiniGameState.vaultCode[prog]);
+  localMgState.wrongFlash = !correct;
+  playSfx(correct ? 'ok' : 'fail');
+  sendPlayerAction({ type: 'mg_action', teamIdx: teamIdx, digit: d });
+  if (appRole !== 'practice') {
+    const ctx = getMyPlayerCtx();
+    if (ctx && ctx.me && ctx.tm) renderMiniGameTab(document.getElementById('p-dynamic-panel'), ctx.me, ctx.tm);
+  }
+}
+
 function flipLocalCard(idx, teamIdx) {
   if (!localMgState || localMgState.matched[idx] || localMgState.open.includes(idx) || localMgState.open.length >= 2) return;
   localMgState.open.push(idx);
@@ -3449,10 +3599,7 @@ function flipLocalCard(idx, teamIdx) {
       localMgState.matched[a] = true; localMgState.matched[b] = true;
       localMgState.open = []; localMgState.score++;
       playSfx('ok');
-      if (localMgState.score >= 8) {
-        localMgState.submitted = true;
-        sendPlayerAction({ type: 'mg_action', teamIdx: teamIdx, score: 8 });
-      }
+      sendPlayerAction({ type: 'mg_action', teamIdx: teamIdx, score: localMgState.score });
       renderMiniGameTab(document.getElementById('p-dynamic-panel'), ctx.me, ctx.tm);
     } else {
       setTimeout(function() {
@@ -3496,7 +3643,6 @@ function stopHammerGauge() {
   sendPlayerAction({ type: 'hammer_result', teamIdx: hammerGaugeSession.teamIdx, pct: hitPct });
 }
 
-// ---------- 최종 순위표 ----------
 function openFinalRankModal() {
   const sorted = teamsState.slice().sort(function(a, b) {
     if (a.isMonkeyMode !== b.isMonkeyMode) return a.isMonkeyMode ? 1 : -1;
@@ -3513,12 +3659,8 @@ function openFinalRankModal() {
   document.getElementById('rank-modal').style.display = 'flex';
 }
 
-// ---------- 초기화 & 실수 새로고침 방지 ----------
 window.addEventListener('beforeunload', function(e) {
-  if (appRole === 'host' && teamsState.length > 0) {
-    e.preventDefault();
-    e.returnValue = '';
-  }
+  if (appRole === 'host' && teamsState.length > 0) { e.preventDefault(); e.returnValue = ''; }
 });
 
 window.onload = function() {
