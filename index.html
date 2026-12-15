@@ -126,6 +126,17 @@
   .pet-role-tab { flex:1; padding:8px 6px; border-radius:11px; border:2.5px solid #cbd5e1; background:#f8fafc; color:#334155; font-size:14px; font-weight:800; cursor:pointer; }
   .pet-role-tab.active { background:#0d9488; color:#fff; border-color:#0f766e; }
   @keyframes stampPop { 0% { transform:scale(0.8); opacity:0.3; } 100% { transform:scale(1); opacity:1; } }
+
+  .auc-bid-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+  .auc-bid-item { background:#f8fafc; border:2px solid #cbd5e1; border-radius:12px; padding:8px; display:flex; flex-direction:column; gap:4px; }
+  .auc-bid-inp { width:100%; padding:8px; font-size:18px; text-align:center; border:2.5px solid #f59e0b; border-radius:10px; font-family:'Nanum Gothic',sans-serif; font-weight:800; user-select:text; }
+  .treasure-chest-btn { width:190px; height:190px; border-radius:28px; border:6px solid #78350f; background:linear-gradient(180deg,#b45309,#78350f); font-size:92px; cursor:pointer; display:flex; align-items:center; justify-content:center; margin:14px auto; box-shadow:0 10px 0 #451a03, 0 18px 34px rgba(0,0,0,0.4); transition:transform 0.06s ease, background 0.15s ease, border-color 0.15s ease; touch-action:manipulation; }
+  .treasure-chest-btn:active { transform:scale(0.94); }
+  .treasure-chest-btn.lit-gold { border-color:#fef08a; background:linear-gradient(180deg,#fde047,#f59e0b); box-shadow:0 0 36px #fde047, 0 10px 0 #b45309; }
+  .roll-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin:12px 0; }
+  .roll-name-btn { padding:14px 8px; border-radius:14px; border:3px solid #0284c7; background:#f0f9ff; font-size:19px; font-weight:800; color:#0f172a; cursor:pointer; touch-action:manipulation; }
+  .roll-name-btn.pressed-btn { background:#cbd5e1; border-color:#64748b; color:#334155; opacity:0.72; }
+
 </style>
 </head>
 <body>
@@ -247,6 +258,8 @@
     </div>
     <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
       <button id="btn-toggle-3d-studio" class="dock-action-btn" style="display:none; background:#0284c7;" onclick="studioToggleStudioBar()">🧪 3D 모션 리모컨</button><button id="btn-open-practice-pad" class="dock-action-btn" style="display:none; background:#2563eb;" onclick="openPracticeTabletOverlay()">📱 체험 패드 열기</button>
+      <button class="dock-action-btn" style="background:#9333ea;" onclick="hostStartSecretAuction(true)">🔨 경매장</button>
+      <button class="dock-action-btn" style="background:#ca8a04;" onclick="hostStartTreasureIsland(true)">🏝️ 보물섬</button>
       <button class="dock-action-btn" style="background:#d97706;" onclick="startRandomMiniGame()">🎲 랜덤 미니게임</button>
       <button class="dock-action-btn" style="background:#b91c1c;" onclick="triggerDisasterOnly()">🌪️ 자연재해</button>
       <button class="dock-action-btn" style="background:#7c3aed;" onclick="runPetExpeditionRotation()">🐾 펫 원정</button>
@@ -350,6 +363,74 @@
     <h2 id="gs-title" style="margin:4px 0 8px; color:#0f766e;">채집 완료!</h2>
     <div id="gs-body" style="font-family:'Nanum Gothic',sans-serif; font-size:16px; font-weight:800; background:#f0fdfa; border:2px solid #14b8a6; border-radius:14px; padding:14px; margin:10px 0; line-height:1.7; color:#0b2545;"></div>
     <button type="button" class="btn-pop-teal" style="padding:10px 30px; font-size:16px;" onclick="document.getElementById('gather-summary-modal').style.display='none'">✔ 확인</button>
+  </div>
+</div>
+
+
+<!-- 호스트 비밀 경매장 TV 모달 -->
+<div id="host-auction-modal" class="modal-bg" style="z-index:225;">
+  <div class="modal-card" style="border-color:#9333ea; max-width:720px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="ha-round-pill" style="background:#f3e8ff; color:#6b21a8; border:2px solid #a855f7; padding:3px 12px; border-radius:99px; font-size:14px; font-weight:800;">🔨 비밀 경매장</span>
+      <span id="ha-timer" style="font-size:24px; color:#dc2626; font-weight:800;">40초</span>
+    </div>
+    <div id="ha-item-icon" style="font-size:56px; margin-top:4px;">🏰</div>
+    <h2 id="ha-item-title" style="margin:4px 0; color:#581c87;">전설 아이템 경매!</h2>
+    <div id="ha-item-desc" style="font-family:'Nanum Gothic',sans-serif; font-size:14.5px; font-weight:800; background:#faf5ff; border:2px solid #c084fc; border-radius:12px; padding:10px; margin:8px 0; color:#1e293b;"></div>
+    <div id="ha-bid-status" style="display:flex; flex-direction:column; gap:7px; margin:10px 0;"></div>
+    <div id="ha-actions" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+      <button type="button" class="btn-pop-purple" style="padding:10px 24px; font-size:16px;" onclick="hostFinalizeSecretAuction()">🔨 경매 즉시 마감 &amp; 결과 공개</button>
+    </div>
+  </div>
+</div>
+
+<!-- 호스트 황금 보물섬 TV 모달 -->
+<div id="host-treasure-modal" class="modal-bg" style="z-index:225;">
+  <div class="modal-card" style="border-color:#eab308; max-width:700px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="ht-round-pill" style="background:#fef9c3; color:#854d0e; border:2px solid #eab308; padding:3px 12px; border-radius:99px; font-size:14px; font-weight:800;">🏝️ 돌발 황금 보물섬!</span>
+      <span id="ht-timer" style="font-size:24px; color:#dc2626; font-weight:800;">03:00</span>
+    </div>
+    <div id="ht-icon" style="font-size:56px; margin-top:4px;">🚨🏝️</div>
+    <h2 id="ht-title" style="margin:4px 0; color:#a16207;">황금 보물섬 출현! 선착순 1팀 독식!</h2>
+    <div id="ht-reward-box" style="font-family:'Nanum Gothic',sans-serif; font-size:15px; font-weight:800; background:#fefce8; border:2px solid #facc15; border-radius:12px; padding:10px; margin:8px 0; color:#713f12;"></div>
+    <div id="ht-status-box" style="font-family:'Nanum Gothic',sans-serif; font-size:15px; font-weight:800; color:#0f172a; margin:10px 0;"></div>
+    <div id="ht-actions" style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+      <button type="button" class="btn-pop-rose" style="padding:10px 22px; font-size:15px;" onclick="hostEndTreasureIsland(null, '교사가 보물섬을 종료했습니다.')">⏹️ 보물섬 조기 종료</button>
+    </div>
+  </div>
+</div>
+
+<!-- 태블릿 비밀 경매장 모달 (채집 화면 유지 오버레이) -->
+<div id="player-auction-modal" class="modal-bg" style="z-index:235;">
+  <div class="modal-card" style="border-color:#9333ea; max-width:540px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="background:#f3e8ff; color:#6b21a8; padding:3px 10px; border-radius:99px; font-size:13px; font-weight:800;">🔨 비밀 경매장</span>
+      <span id="pa-timer" style="font-size:20px; color:#dc2626; font-weight:800;">40초</span>
+    </div>
+    <div id="pa-item-box" style="margin:8px 0;"></div>
+    <div id="pa-body"></div>
+  </div>
+</div>
+
+<!-- 태블릿 황금 보물섬 모달 (채집 화면 유지 오버레이) -->
+<div id="player-treasure-modal" class="modal-bg" style="z-index:235;">
+  <div class="modal-card" style="border-color:#eab308; max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="background:#fef9c3; color:#854d0e; padding:3px 10px; border-radius:99px; font-size:13px; font-weight:800;">🏝️ 황금 보물섬</span>
+      <span id="pt-ti-timer" style="font-size:20px; color:#dc2626; font-weight:800;">03:00</span>
+    </div>
+    <div id="pt-ti-body" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<!-- 태블릿 경매 낙찰: 원하는 시설 무료 +1레벨 선택 모달 -->
+<div id="player-fac-pick-modal" class="modal-bg" style="z-index:238;">
+  <div class="modal-card" style="border-color:#0d9488; max-width:480px;">
+    <div style="font-size:44px;">🏭✨</div>
+    <h2 style="margin:4px 0 8px; color:#0f766e;">경매 낙찰! 원하는 시설 +1레벨</h2>
+    <div style="font-family:'Nanum Gothic',sans-serif; font-size:13.5px; font-weight:800; color:#475569; margin-bottom:10px;">성 레벨 제한 없이 아래 시설 중 1개를 즉시 업그레이드하세요!</div>
+    <div id="pfp-buttons" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"></div>
   </div>
 </div>
 
@@ -567,7 +648,7 @@ function getAliveLeaderAndTrailer() {
 }
 
 const GATHER_ROOMS = [
-  { id: 'room_food', name: '🌾 황금 들판', resKey: 'food', subj: 'korean',         desc: '4학년 국어 교과서 100문제 · 정답 시 식량 +10 (주관식 · 객관식 +5 · 콤보 보너스!)' },
+  { id: 'room_food', name: '🌾 황금 들판', resKey: 'food', subj: 'korean',         desc: '국어 맞춤법 20유형(5문제씩 100문제) · 정답 시 식량 +10 (주관식 · 콤보 보너스!)' },
   { id: 'room_wood', name: '🪵 통나무 숲', resKey: 'wood', subj: 'english',        desc: '영어 단어·알파벳 100문제 · 정답 시 나무 +10 (객관식 +5 · 주관식 콤보 보너스!)' },
   { id: 'room_ore',  name: '🪙 황금 광산', resKey: 'ore',  subj: 'song_ani',       desc: '우리나라 도시·국경일·위인 100문제 · 정답 시 금 +10 (객관식 +5 · 주관식 콤보 보너스!)' },
   { id: 'room_rp',   name: '🔬 별빛 유적', resKey: 'rp',   subj: 'history_common', desc: '4학년 사회 200문제 (PDF 핵심 총정리) · 정답 시 연구 +10 (객관식 +5 · 주관식 콤보 보너스!)' },
@@ -577,404 +658,404 @@ const GATHER_ROOMS = [
 const SUBJECT_POOL = {
   "korean": [
     {
-      "q": "이야기를 이루는 세 가지 요소는 인물, 사건, 그리고 무엇인가요?",
-      "a": "배경"
+      "q": "\"내일 현장체험학습에 ____ 갈지 짝꿍과 의논했다.\" (어떻게 / 어떡해)",
+      "a": "어떻게"
     },
     {
-      "q": "이야기에서 사건이 일어나는 시간과 장소를 무엇이라고 하나요?",
-      "a": "배경"
+      "q": "\"지갑을 버스에 두고 내렸으니 이제 ____!\" (어떻게 / 어떡해)",
+      "a": "어떡해"
     },
     {
-      "q": "이야기 속에서 행동하고 말하는 사람이나 동물을 무엇이라고 하나요?",
-      "a": "인물"
+      "q": "\"이 종이학은 ____ 접어야 예쁘게 완성되나요?\" (어떻게 / 어떡해)",
+      "a": "어떻게"
     },
     {
-      "q": "이야기 속에서 인물이 겪는 여러 가지 일을 무엇이라고 하나요?",
-      "a": "사건"
+      "q": "\"비가 억수로 내리는데 우산이 없으니 ____?\" (어떻게 / 어떡해)",
+      "a": "어떡해"
     },
     {
-      "q": "시에서 빗방울이 '똑똑똑' 떨어지는 것처럼 소리를 흉내 내는 말을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "흉내내는말"
+      "q": "\"갑자기 정전이 돼서 앞이 안 보이는데 ____!\" (어떻게 / 어떡해)",
+      "a": "어떡해"
     },
     {
-      "q": "어떤 대상을 비슷한 다른 대상에 빗대어 표현하는 방법을 무엇이라고 하나요? (2글자)",
-      "a": "비유"
+      "q": "\"숙제를 전부 끝마치면 게임을 해도 ____.\" (되 / 돼)",
+      "a": "돼"
     },
     {
-      "q": "'내 마음은 호수요'처럼 '~은 ~이다' 형태로 빗대어 표현하는 비유법은?",
-      "a": "은유법"
+      "q": "\"도서관 안에서는 큰 소리로 떠들면 안 ____.\" (되 / 돼)",
+      "a": "돼"
     },
     {
-      "q": "'구름이 솜사탕 같다'처럼 '~처럼, ~같이'를 써서 빗대어 표현하는 비유법은?",
-      "a": "직유법"
+      "q": "\"훌륭한 과학자가 ____고 싶다.\" (되 / 돼)",
+      "a": "되"
     },
     {
-      "q": "사람이 아닌 대상을 사람처럼 생각하고 행동하게 표현하는 방법은?",
-      "a": "의인법"
+      "q": "\"안전모를 써야 자전거를 탈 수 ____니?\" (되 / 돼)",
+      "a": "되"
     },
     {
-      "q": "시에서 한 줄을 이루는 단위를 무엇이라고 하나요? (1글자)",
-      "a": "행"
+      "q": "\"지금 출발해야 기차 시간에 늦지 않고 도착할 수 ____.\" (되 / 돼)",
+      "a": "돼"
     },
     {
-      "q": "시에서 여러 행이 모여 이루는 덩어리를 무엇이라고 하나요? (1글자)",
-      "a": "연"
+      "q": "\"알쏭달쏭한 넌센스 퀴즈의 정답을 단번에 ____.\" (맞혔다 / 맞췄다)",
+      "a": "맞혔다"
     },
     {
-      "q": "시를 읽을 때 느껴지는 말의 가락을 무엇이라고 하나요? (2글자)",
-      "a": "운율"
+      "q": "\"활을 당겨 과녁 한가운데를 정확히 ____.\" (맞혔다 / 맞췄다)",
+      "a": "맞혔다"
     },
     {
-      "q": "문장에서 '누가' 또는 '무엇이'에 해당하는 주체가 되는 성분을 무엇이라고 하나요?",
-      "a": "주어"
+      "q": "\"친구와 머리를 맞대어 300조각 퍼즐을 ____.\" (맞혔다 / 맞췄다)",
+      "a": "맞췄다"
     },
     {
-      "q": "문장에서 주어가 '어찌한다, 어떠하다, 무엇이다'를 풀이하는 성분을 무엇이라고 하나요?",
-      "a": "서술어"
+      "q": "\"합창 대회에 나가려고 친구들과 화음을 ____.\" (맞혔다 / 맞췄다)",
+      "a": "맞췄다"
     },
     {
-      "q": "문장에서 '누구를, 무엇을'에 해당하는 대상을 나타내는 성분은?",
-      "a": "목적어"
+      "q": "\"선생님께서 내신 마지막 수학 문제를 정확히 ____.\" (맞혔다 / 맞췄다)",
+      "a": "맞혔다"
     },
     {
-      "q": "'철수가 사과를 먹는다.'에서 주어에 해당하는 낱말은?",
-      "a": "철수가"
+      "q": "\"형과 동생은 생김새는 닮았지만 취미는 서로 ____.\" (다르다 / 틀리다)",
+      "a": "다르다"
     },
     {
-      "q": "'철수가 사과를 먹는다.'에서 서술어에 해당하는 낱말은?",
-      "a": "먹는다"
+      "q": "\"수학 문제에서 단위 하나를 잘못 써서 ____.\" (달랐다 / 틀렸다)",
+      "a": "틀렸다"
     },
     {
-      "q": "'철수가 사과를 먹는다.'에서 목적어에 해당하는 낱말은?",
-      "a": "사과를"
+      "q": "\"우리 지역과 이웃 지역의 자연환경은 많이 ____.\" (다르다 / 틀리다)",
+      "a": "다르다"
     },
     {
-      "q": "'하늘이 매우 푸르다.'에서 서술어는 무엇인가요?",
-      "a": "푸르다"
+      "q": "\"받아쓰기 공책을 확인해 보니 한 글자도 안 ____.\" (달랐다 / 틀렸다)",
+      "a": "틀렸다"
     },
     {
-      "q": "국어사전에서 '먹었다, 먹으니, 먹고' 같은 움직임을 나타내는 말은 어떤 형태로 찾나요?",
-      "a": "기본형"
+      "q": "\"사람마다 좋아하는 음식과 색깔은 서로 ____.\" (다르다 / 틀리다)",
+      "a": "다르다"
     },
     {
-      "q": "'먹었다'를 국어사전에서 찾을 때의 기본형은 무엇인가요?",
-      "a": "먹다"
+      "q": "\"암탉이 따뜻한 둥지에 달걀 다섯 개를 ____.\" (낳았다 / 나았다)",
+      "a": "낳았다"
     },
     {
-      "q": "'예뻤다'를 국어사전에서 찾을 때의 기본형은 무엇인가요?",
-      "a": "예쁘다"
+      "q": "\"푹 쉬고 약을 먹었더니 목감기가 말끔히 ____.\" (낳았다 / 나았다)",
+      "a": "나았다"
     },
     {
-      "q": "'달렸다'를 국어사전에서 찾을 때의 기본형은 무엇인가요?",
-      "a": "달리다"
-    },
-    {
-      "q": "'고마워서'를 국어사전에서 찾을 때의 기본형은 무엇인가요?",
-      "a": "고맙다"
-    },
-    {
-      "q": "국어사전에서 낱말을 배열할 때 가장 먼저 오는 자음자는 무엇인가요?",
-      "a": "ㄱ"
-    },
-    {
-      "q": "국어사전에서 낱말을 배열할 때 가장 먼저 오는 모음자는 무엇인가요?",
-      "a": "ㅏ"
-    },
-    {
-      "q": "국어사전에서 '가방'과 '나비' 중 먼저 나오는 낱말은?",
-      "a": "가방"
-    },
-    {
-      "q": "국어사전에서 '나무'와 '노래' 중 먼저 나오는 낱말은?",
-      "a": "나무"
-    },
-    {
-      "q": "국어사전에서 '산'과 '살' 중 먼저 나오는 낱말은?",
-      "a": "산"
-    },
-    {
-      "q": "듣는 사람이나 문장의 대상을 공손하게 대우하여 표현하는 말을 무엇이라고 하나요?",
-      "a": "높임말"
-    },
-    {
-      "q": "'밥'을 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "진지"
-    },
-    {
-      "q": "'나이'를 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "연세"
-    },
-    {
-      "q": "'이름'을 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "성함"
-    },
-    {
-      "q": "'생일'을 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "생신"
-    },
-    {
-      "q": "'집'을 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "댁"
-    },
-    {
-      "q": "'먹다'를 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "드시다"
-    },
-    {
-      "q": "'자다'를 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "주무시다"
-    },
-    {
-      "q": "'말하다'를 어른께 높여 이르는 말은 무엇인가요?",
-      "a": "말씀하시다"
-    },
-    {
-      "q": "'주다'를 어른께 낮추어 공손히 이르는 말은 무엇인가요?",
-      "a": "드리다"
-    },
-    {
-      "q": "'묻다(질문하다)'를 어른께 공손히 이르는 말은 무엇인가요?",
-      "a": "여쭙다"
-    },
-    {
-      "q": "'데리고 가다'를 어른께 공손히 이르는 말은 '____ 가다'입니다.",
-      "a": "모시고"
-    },
-    {
-      "q": "실제로 있었던 일이나 증명할 수 있는 객관적인 내용을 무엇이라고 하나요? (사실 / 의견)",
-      "a": "사실"
-    },
-    {
-      "q": "어떤 대상에 대한 자신의 생각이나 느낌, 주장을 무엇이라고 하나요? (사실 / 의견)",
-      "a": "의견"
-    },
-    {
-      "q": "'우리나라의 수도는 서울이다.'는 사실인가요, 의견인가요?",
-      "a": "사실"
-    },
-    {
-      "q": "'독서는 가장 즐거운 취미이다.'는 사실인가요, 의견인가요?",
-      "a": "의견"
-    },
-    {
-      "q": "자신의 의견이 옳다는 것을 뒷받침하기 위해 대는 이유나 증거를 무엇이라고 하나요?",
-      "a": "근거"
-    },
-    {
-      "q": "글의 중심이 되는 가장 중요한 생각을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "중심생각"
-    },
-    {
-      "q": "문단에서 가장 중요한 내용을 담고 있는 문장을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "중심문장"
-    },
-    {
-      "q": "중심 문장을 자세히 설명하거나 예를 들어 도와주는 문장을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "뒷받침문장"
-    },
-    {
-      "q": "글의 중요한 내용만 간추려 짧게 정리하는 것을 무엇이라고 하나요?",
-      "a": "요약"
-    },
-    {
-      "q": "앞 문장과 뒤 문장을 자연스럽게 연결해 주는 말을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "이어주는말"
-    },
-    {
-      "q": "앞 내용과 반대되는 내용을 이어 줄 때 쓰는 말은? (그리고 / 그러나)",
-      "a": "그러나"
-    },
-    {
-      "q": "앞 내용이 원인이 되어 뒤의 결과가 나올 때 쓰는 이어 주는 말은? (그래서 / 하지만)",
-      "a": "그래서"
-    },
-    {
-      "q": "앞 내용에 비슷한 내용을 덧붙여 이어 줄 때 쓰는 말은? (그리고 / 그런데)",
-      "a": "그리고"
-    },
-    {
-      "q": "여러 사람이 모여 공동의 문제를 해결하려고 함께 의논하는 말하기 방식은?",
-      "a": "회의"
-    },
-    {
-      "q": "학급 회의에서 회의를 이끌고 발언권을 주는 역할을 하는 사람은?",
-      "a": "사회자"
-    },
-    {
-      "q": "학급 회의에서 회의 내용을 빠짐없이 적는 역할을 하는 사람은?",
-      "a": "서기"
-    },
-    {
-      "q": "학급 회의에서 다루기로 정한 의논 거리를 무엇이라고 하나요?",
-      "a": "주제"
-    },
-    {
-      "q": "어떤 문제에 대해 찬성과 반대로 나뉘어 각자의 근거를 대며 설득하는 말하기는?",
-      "a": "토론"
-    },
-    {
-      "q": "어떤 문제의 가장 좋은 해결 방법을 찾기 위해 여럿이 협력해 의견을 나누는 말하기는?",
-      "a": "토의"
-    },
-    {
-      "q": "마음을 전하기 위해 받는 사람, 첫인사, 전할 말, 끝인사, 쓴 날짜, 쓴 사람을 갖추어 쓰는 글은?",
-      "a": "편지"
-    },
-    {
-      "q": "편지에서 가장 먼저 쓰는 '할머니께' 같은 부분을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "받는사람"
-    },
-    {
-      "q": "편지의 맨 마지막에 날짜와 함께 적는 '올림, 드림' 앞의 이름은 누구인가요? (띄어쓰기 없이)",
-      "a": "쓴사람"
-    },
-    {
-      "q": "어떤 대상을 관찰하거나 조사한 내용을 정리하여 알리기 위해 쓰는 글은?",
-      "a": "보고서"
-    },
-    {
-      "q": "보고서를 쓸 때 글만 쓰는 것보다 내용을 한눈에 보기 쉽게 넣는 시각 자료는 표와 무엇인가요?",
-      "a": "그래프"
-    },
-    {
-      "q": "책을 읽고 난 뒤 자신의 생각과 느낌을 적어 남기는 글을 무엇이라고 하나요?",
-      "a": "독후감"
-    },
-    {
-      "q": "하루 동안 겪은 일과 자신의 생각이나 느낌을 날짜와 함께 쓰는 글은?",
-      "a": "일기"
-    },
-    {
-      "q": "만화에서 인물이 하는 말을 담아 놓은 동그란 테두리를 무엇이라고 하나요?",
-      "a": "말풍선"
-    },
-    {
-      "q": "만화에서 인물의 속마음을 구름 모양으로 나타내는 것을 '생각 ____'이라고 합니다.",
-      "a": "말풍선"
-    },
-    {
-      "q": "영화나 연극에서 인물들이 주고받는 말을 무엇이라고 하나요?",
-      "a": "대사"
-    },
-    {
-      "q": "연극 대본에서 인물의 행동이나 표정, 무대 상황을 괄호 안에 설명해 놓은 글을 무엇이라고 하나요?",
-      "a": "지문"
-    },
-    {
-      "q": "다른 사람의 글이나 자료를 베끼지 않고 어디서 가져왔는지 밝히는 것을 '____ 밝히기'라고 합니다.",
-      "a": "출처"
-    },
-    {
-      "q": "말하는 이의 표정, 몸짓, 말투 등을 살피며 주의 깊게 듣는 태도를 무엇이라고 하나요? (2글자)",
-      "a": "경청"
-    },
-    {
-      "q": "상대방의 기분을 헤아려 따뜻하고 고운 말을 사용하는 언어 습관을 '____ 말 쓰기'라고 합니다.",
-      "a": "고운"
-    },
-    {
-      "q": "대화할 때 상대방의 말에 고개를 끄덕이며 '그렇구나' 하고 마음을 함께 느끼는 것을 무엇이라고 하나요?",
-      "a": "공감"
-    },
-    {
-      "q": "뜻이 서로 비슷한 낱말을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "비슷한말"
-    },
-    {
-      "q": "뜻이 서로 반대되는 낱말을 무엇이라고 하나요? (띄어쓰기 없이)",
-      "a": "반대말"
-    },
-    {
-      "q": "'크다'의 반대말은 무엇인가요?",
-      "a": "작다"
-    },
-    {
-      "q": "'빠르다'의 반대말은 무엇인가요?",
-      "a": "느리다"
-    },
-    {
-      "q": "'가깝다'의 반대말은 무엇인가요?",
-      "a": "멀다"
-    },
-    {
-      "q": "'밝다'의 반대말은 무엇인가요?",
-      "a": "어둡다"
-    },
-    {
-      "q": "'시작'의 반대말은 무엇인가요?",
-      "a": "끝"
-    },
-    {
-      "q": "'기쁘다'의 반대말은 무엇인가요?",
-      "a": "슬프다"
-    },
-    {
-      "q": "소리는 같지만 뜻이 다른 낱말(예: 먹는 배 / 타는 배)을 '____'라고 합니다. (동음이의어)",
-      "a": "동음이의어"
-    },
-    {
-      "q": "'밤'에는 '어두운 시간'과 '먹는 열매'처럼 여러 뜻이 있습니다. '먹는 배'와 소리가 같은 탈것은?",
-      "a": "배"
-    },
-    {
-      "q": "'가는 말이 고와야 오는 말이 ____.' 속담의 빈칸에 알맞은 말은?",
-      "a": "곱다"
-    },
-    {
-      "q": "'낮말은 새가 듣고 밤말은 ____가 듣는다.' 속담의 빈칸에 알맞은 동물 이름은?",
-      "a": "쥐"
-    },
-    {
-      "q": "'백지장도 맞들면 ____.' 속담의 빈칸에 알맞은 말은?",
+      "q": "\"무거운 짐은 혼자보다 둘이 함께 드는 것이 ____.\" (낳다 / 낫다)",
       "a": "낫다"
     },
     {
-      "q": "'천 리 길도 한 ____부터.' 속담의 빈칸에 알맞은 말은?",
-      "a": "걸음"
+      "q": "\"우리 집 강아지가 귀여운 새끼 네 마리를 ____.\" (낳았다 / 나았다)",
+      "a": "낳았다"
     },
     {
-      "q": "'소 잃고 ____ 고친다.' 속담의 빈칸에 알맞은 말은?",
-      "a": "외양간"
+      "q": "\"꾸준히 연습했더니 줄넘기 실력이 전보다 훨씬 ____.\" (낳아졌다 / 나아졌다)",
+      "a": "나아졌다"
     },
     {
-      "q": "'호랑이도 제 말 하면 ____.' 속담의 빈칸에 알맞은 말은?",
-      "a": "온다"
+      "q": "\"교실 게시판에 우리 모둠의 조사 보고서를 ____.\" (붙였다 / 부쳤다)",
+      "a": "붙였다"
     },
     {
-      "q": "'티끌 모아 ____.' 속담의 빈칸에 알맞은 말은?",
-      "a": "태산"
+      "q": "\"고향에 계신 할아버지께 명절 편지를 우편으로 ____.\" (붙였다 / 부쳤다)",
+      "a": "부쳤다"
     },
     {
-      "q": "'발 없는 말이 ____ 간다.' 속담의 빈칸에 알맞은 말은?",
-      "a": "천리"
+      "q": "\"명절을 맞아 온 가족이 둘러앉아 동그랑땡을 ____.\" (붙였다 / 부쳤다)",
+      "a": "부쳤다"
     },
     {
-      "q": "기억에 남는 책의 내용이나 장면을 친구에게 권하며 소개하는 활동을 '책 ____'라고 합니다.",
-      "a": "소개"
+      "q": "\"택배 상자 겉면에 깨짐 주의 스티커를 단단히 ____.\" (붙였다 / 부쳤다)",
+      "a": "붙였다"
     },
     {
-      "q": "글을 쓰기 전에 누구에게, 무엇을, 왜 쓸지 미리 짜 보는 것을 '글쓰기 ____ 세우기'라고 합니다.",
-      "a": "계획"
+      "q": "\"멀리 사는 사촌에게 생일 선물을 택배로 ____.\" (붙였다 / 부쳤다)",
+      "a": "부쳤다"
     },
     {
-      "q": "글을 다 쓴 뒤에 잘못된 글자나 어색한 문장을 찾아 바르게 고치는 활동을 무엇이라고 하나요?",
-      "a": "고쳐쓰기"
+      "q": "\"실험실에 들어갈 때는 보안경을 ____ 착용해야 한다.\" (반드시 / 반듯이)",
+      "a": "반드시"
     },
     {
-      "q": "문장이 끝났을 때 찍는 문장 부호(.)의 이름은 무엇인가요?",
-      "a": "마침표"
+      "q": "\"칠판에 자를 대고 선분을 ____ 그었다.\" (반드시 / 반듯이)",
+      "a": "반듯이"
     },
     {
-      "q": "묻는 문장의 끝에 찍는 문장 부호(?)의 이름은 무엇인가요?",
-      "a": "물음표"
+      "q": "\"친구와 한 약속은 어떤 일이 있어도 ____ 지켜야 한다.\" (반드시 / 반듯이)",
+      "a": "반드시"
     },
     {
-      "q": "놀라거나 부르거나 명령할 때 문장 끝에 찍는 문장 부호(!)의 이름은 무엇인가요?",
-      "a": "느낌표"
+      "q": "\"책상 위에 공책과 연필을 ____ 정리해 놓았다.\" (반드시 / 반듯이)",
+      "a": "반듯이"
     },
     {
-      "q": "남의 말이나 글에서 따온 내용을 표시할 때 쓰는 문장 부호(“ ”)의 이름은 무엇인가요? (띄어쓰기 없이)",
-      "a": "큰따옴표"
+      "q": "\"외출하고 돌아오면 ____ 손을 깨끗이 씻어야 한다.\" (반드시 / 반듯이)",
+      "a": "반드시"
+    },
+    {
+      "q": "\"선생님께서 지도에서 방위표 읽는 법을 ____ 주셨다.\" (가르쳐 / 가리켜)",
+      "a": "가르쳐"
+    },
+    {
+      "q": "\"안내원께서 손가락으로 박물관 입구를 ____.\" (가르켰다 / 가리켰다)",
+      "a": "가리켰다"
+    },
+    {
+      "q": "\"누나가 나에게 줄넘기 이단뛰기 요령을 ____ 주었다.\" (가르쳐 / 가리켜)",
+      "a": "가르쳐"
+    },
+    {
+      "q": "\"나침반의 빨간 바늘이 항상 북쪽을 ____ 있다.\" (가르키고 / 가리키고)",
+      "a": "가리키고"
+    },
+    {
+      "q": "\"시계의 짧은바늘이 숫자 3을 ____ 있다.\" (가르키고 / 가리키고)",
+      "a": "가리키고"
+    },
+    {
+      "q": "\"운동장에서 체육 수업을 하다가 모자를 ____.\" (잃어버렸다 / 잊어버렸다)",
+      "a": "잃어버렸다"
+    },
+    {
+      "q": "\"집에 오자마자 손 씻는 것을 깜빡 ____.\" (잃어버렸다 / 잊어버렸다)",
+      "a": "잊어버렸다"
+    },
+    {
+      "q": "\"소풍에서 아끼던 필통을 어디에 두었는지 ____.\" (잃어버렸다 / 잊어버렸다)",
+      "a": "잃어버렸다"
+    },
+    {
+      "q": "\"친구와 약속한 시간을 깜빡 ____.\" (잃어버렸다 / 잊어버렸다)",
+      "a": "잊어버렸다"
+    },
+    {
+      "q": "\"어릴 적에 읽었던 동화책 제목을 그만 ____.\" (잃어버렸다 / 잊어버렸다)",
+      "a": "잊어버렸다"
+    },
+    {
+      "q": "\"오늘따라 구름 한 점 없는 하늘이 ____ 더 푸르게 보인다.\" (왠지 / 웬지)",
+      "a": "왠지"
+    },
+    {
+      "q": "\"아침 일찍부터 교실에 모여 있으니 ____일이니?\" (웬일 / 왠일)",
+      "a": "웬일"
+    },
+    {
+      "q": "\"____ 바람이 불어도 넘어지지 않게 텐트를 고정했다.\" (웬만한 / 왠만한)",
+      "a": "웬만한"
+    },
+    {
+      "q": "\"아침부터 ____ 좋은 일이 생길 것 같은 기분이 든다.\" (왠지 / 웬지)",
+      "a": "왠지"
+    },
+    {
+      "q": "\"교문 앞에 ____ 낯선 강아지 한 마리가 앉아 있었다.\" (웬 / 왠)",
+      "a": "웬"
+    },
+    {
+      "q": "\"오늘은 바람이 ____ 불어서 산책하기 딱 좋다.\" (안 / 않)",
+      "a": "안"
+    },
+    {
+      "q": "\"시간이 부족해서 그림을 끝까지 다 그리지 ____았다.\" (안 / 않)",
+      "a": "않"
+    },
+    {
+      "q": "\"우리 반 친구들은 서로에게 거짓말을 하지 ____는다.\" (안 / 않)",
+      "a": "않"
+    },
+    {
+      "q": "\"아침을 든든하게 먹어서 아직 배가 ____ 고프다.\" (안 / 않)",
+      "a": "안"
+    },
+    {
+      "q": "\"비가 많이 와서 운동장에서 축구를 하지 ____았다.\" (안 / 않)",
+      "a": "않"
+    },
+    {
+      "q": "\"학생____ 지켜야 할 학교 규칙을 성실히 지켰다.\" (로서 / 로써)",
+      "a": "로서"
+    },
+    {
+      "q": "\"밀가루와 달걀____ 맛있는 팬케이크를 만들었다.\" (로서 / 로써)",
+      "a": "로써"
+    },
+    {
+      "q": "\"우리 반 반장____ 친구들의 의견을 잘 모으겠다.\" (로서 / 로써)",
+      "a": "로서"
+    },
+    {
+      "q": "\"꾸준한 연습____ 훌륭한 피아노 연주자가 되었다.\" (로서 / 로써)",
+      "a": "로써"
+    },
+    {
+      "q": "\"형____ 동생을 잘 보살펴 주고 아껴 주었다.\" (로서 / 로써)",
+      "a": "로서"
+    },
+    {
+      "q": "\"어제 읽____ 동화책을 오늘 끝까지 다 읽었다.\" (던 / 든)",
+      "a": "던"
+    },
+    {
+      "q": "\"축구____ 농구____ 운동이라면 무엇이든 좋아한다.\" (던 / 든)",
+      "a": "든"
+    },
+    {
+      "q": "\"지난여름에 갔____ 바닷가가 아직도 기억에 남는다.\" (던 / 든)",
+      "a": "던"
+    },
+    {
+      "q": "\"사과____ 배____ 제철 과일은 모두 맛있다.\" (던 / 든)",
+      "a": "든"
+    },
+    {
+      "q": "\"어릴 적에 살____ 동네를 오랜만에 다시 찾아갔다.\" (던 / 든)",
+      "a": "던"
+    },
+    {
+      "q": "\"어제 공원에서 직접 본 강아지가 정말 귀엽____.\" (데 / 대)",
+      "a": "데"
+    },
+    {
+      "q": "\"친구가 말하길 내일은 눈이 많이 온____.\" (데 / 대)",
+      "a": "대"
+    },
+    {
+      "q": "\"아까 급식실에 가 보니 오늘 반찬이 아주 맛있____.\" (데 / 대)",
+      "a": "데"
+    },
+    {
+      "q": "\"뉴스에서 올해 여름은 예년보다 더 덥____.\" (데 / 대)",
+      "a": "대"
+    },
+    {
+      "q": "\"직접 도서관에 가 보니까 새 책이 정말 많____.\" (데 / 대)",
+      "a": "데"
+    },
+    {
+      "q": "\"지금은 수업 중이니 ____ 점심시간에 자세히 이야기하자.\" (이따가 / 있다가)",
+      "a": "이따가"
+    },
+    {
+      "q": "\"교실에 10분만 더 ____ 함께 하교하자.\" (이따가 / 있다가)",
+      "a": "있다가"
+    },
+    {
+      "q": "\"숙제를 다 끝낸 뒤에 ____ 놀이터에 나가자.\" (이따가 / 있다가)",
+      "a": "이따가"
+    },
+    {
+      "q": "\"도서관에서 한 시간쯤 ____ 집으로 돌아갔다.\" (이따가 / 있다가)",
+      "a": "있다가"
+    },
+    {
+      "q": "\"조금만 기다려 줘, ____ 내가 간식을 가져다줄게.\" (이따가 / 있다가)",
+      "a": "이따가"
+    },
+    {
+      "q": "\"저 푸른 산 ____에는 넓은 평야가 펼쳐져 있다.\" (너머 / 넘어)",
+      "a": "너머"
+    },
+    {
+      "q": "\"강아지가 마당 울타리를 훌쩍 뛰어____ 달렸다.\" (너머 / 넘어)",
+      "a": "넘어"
+    },
+    {
+      "q": "\"창문 ____로 붉은 노을이 지는 모습이 보인다.\" (너머 / 넘어)",
+      "a": "너머"
+    },
+    {
+      "q": "\"고개를 ____ 다음 마을로 천천히 걸어갔다.\" (너머 / 넘어)",
+      "a": "넘어"
+    },
+    {
+      "q": "\"담장 ____에서 아이들의 즐거운 웃음소리가 들렸다.\" (너머 / 넘어)",
+      "a": "너머"
+    },
+    {
+      "q": "\"할머니께서 간장 양념에 멸치를 바삭하게 ____.\" (조렸다 / 졸였다)",
+      "a": "조렸다"
+    },
+    {
+      "q": "\"마지막 승부차기 순간에 모두가 가슴을 ____.\" (조렸다 / 졸였다)",
+      "a": "졸였다"
+    },
+    {
+      "q": "\"무와 고등어를 양념장에 넣고 맛있게 ____.\" (조렸다 / 졸였다)",
+      "a": "조렸다"
+    },
+    {
+      "q": "\"발표 순서를 기다리며 긴장해서 마음을 ____.\" (조렸다 / 졸였다)",
+      "a": "졸였다"
+    },
+    {
+      "q": "\"감자를 간장에 넣고 윤기가 나게 ____.\" (조렸다 / 졸였다)",
+      "a": "조렸다"
+    },
+    {
+      "q": "\"방금 끓인 보리차를 컵에 따라 한김 ____ 마셨다.\" (식혀 / 시켜)",
+      "a": "식혀"
+    },
+    {
+      "q": "\"저녁 메뉴로 가족들과 함께 맛있는 치킨을 ____ 먹었다.\" (식혀 / 시켜)",
+      "a": "시켜"
+    },
+    {
+      "q": "\"뜨거운 국을 숟가락으로 저어 살짝 ____.\" (식혔다 / 시켰다)",
+      "a": "식혔다"
+    },
+    {
+      "q": "\"운동 후 땀을 ____ 시원한 그늘에 앉아 쉬었다.\" (식히며 / 시키며)",
+      "a": "식히며"
+    },
+    {
+      "q": "\"선생님께서 모둠별로 발표 준비를 ____.\" (식히셨다 / 시키셨다)",
+      "a": "시키셨다"
+    },
+    {
+      "q": "\"참외와 수박은 단단한 ____를 깎아 내고 먹는다.\" (껍질 / 껍데기)",
+      "a": "껍질"
+    },
+    {
+      "q": "\"갯벌 체험을 하며 바지락과 소라 ____를 관찰했다.\" (껍질 / 껍데기)",
+      "a": "껍데기"
+    },
+    {
+      "q": "\"사과를 깨끗이 씻어서 ____째 아삭하게 먹었다.\" (껍질 / 껍데기)",
+      "a": "껍질"
+    },
+    {
+      "q": "\"삶은 달걀의 ____를 벗겨서 소금에 찍어 먹었다.\" (껍질 / 껍데기)",
+      "a": "껍데기"
+    },
+    {
+      "q": "\"귤의 ____를 까서 방 안에 놓으니 향긋하다.\" (껍질 / 껍데기)",
+      "a": "껍질"
+    },
+    {
+      "q": "\"풀린 운동화 끈을 다시 단단히 ____.\" (매었다 / 메었다)",
+      "a": "매었다"
+    },
+    {
+      "q": "\"아침에 무거운 책가방을 어깨에 ____ 등교했다.\" (메고 / 매고)",
+      "a": "메고"
+    },
+    {
+      "q": "\"할아버지께서 주말마다 밭에서 잡초를 ____.\" (매신다 / 메신다)",
+      "a": "매신다"
+    },
+    {
+      "q": "\"아빠가 출근하시기 전에 넥타이를 멋지게 ____.\" (매셨다 / 메셨다)",
+      "a": "매셨다"
+    },
+    {
+      "q": "\"소풍 가는 날 도시락이 든 배낭을 등에 ____.\" (메었다 / 매었다)",
+      "a": "메었다"
     }
   ],
   "english": [
@@ -5175,6 +5256,29 @@ let playersState = [];
 let activeMiniGameState = null;
 let activeDailyEvent = null;
 let petOrderRpsState = null;
+let activeAuctionState = null;
+let activeTreasureState = null;
+let savedDayTimeLeft = 60;
+let dayAuctionTriggeredDay = 0;
+let dayTreasureTriggeredDay = 0;
+let auctionTurnCount = 0;
+let auctionSeqIdx = 0;
+let treasureSeqIdx = 0;
+let localTreasureState = null;
+
+const AUCTION_ITEMS_ORDERED = [
+  { id: 'castle_up',   day: 3,  icon: '🏰', name: '성 레벨 즉시 승급권',    desc: '심화 문제·자원 없이 성 +1레벨 즉시 승급! (이미 Lv.15면 모든 자원 +35 환급)' },
+  { id: 'facility_up', day: 6,  icon: '🏭', name: '원하는 시설 레벨업권',   desc: '성 레벨 제한 없이 원하는 자동 시설 1종 즉시 +1레벨! (모두 Lv.3이면 모든 자원 +35 환급)' },
+  { id: 'invincible',  day: 9,  icon: '🛡️', name: '오늘 밤 무적 방어막',   desc: '오늘 밤 자연재해 + 상대 펫 공격 피해를 모두 0으로 완벽 방어!' },
+  { id: 'pet_evolve',  day: 12, icon: '🐾', name: '펫 무료 진화권',        desc: '성 레벨 제한 없이 현재 보유한 펫 1단계 즉시 무료 진화! (펫 없음/3단이면 모든 자원 +35 환급)' },
+  { id: 'repair_kit',  day: 18, icon: '🧰', name: '성 수리 키트 (+50 HP)', desc: '우리 성 체력을 즉시 +50 회복! (최대 체력 한도 내)' }
+];
+
+const TREASURE_QUESTS_ORDERED = [
+  { id: 'chest10',       day: 5,  rewardRes: 25, rewardHp: 0 },
+  { id: 'precious_name', day: 10, rewardRes: 50, rewardHp: 0 },
+  { id: 'roll_order',    day: 15, rewardRes: 80, rewardHp: 30 }
+];
 let petCustomOrder = null;
 let earlyVictoryShown = false;
 
@@ -5434,7 +5538,7 @@ function toggleTabletSoundMute() {
   if (btn) btn.innerText = tabletSoundMuted ? '🔇 소리 OFF' : '🔊 소리 ON';
 }
 
-const QUIZ_BANK_STORAGE_KEY = 'island_custom_quiz_bank_v13';
+const QUIZ_BANK_STORAGE_KEY = 'island_custom_quiz_bank_v16';
 
 function saveQuizBankLocal() {
   try { localStorage.setItem(QUIZ_BANK_STORAGE_KEY, JSON.stringify(customQuizBank)); } catch (e) {}
@@ -5607,6 +5711,8 @@ function syncStateToFirebase() {
     players: playersState,
     activeMiniGame: activeMiniGameState,
     activeDailyEvent: activeDailyEvent,
+    activeAuction: activeAuctionState,
+    activeTreasure: activeTreasureState,
     petOrderRps: petOrderRpsState,
     petBattle: petBattleSceneState,
     updatedAt: Date.now()
@@ -5640,7 +5746,7 @@ function createInitialTeam(idx, name, color, isSolo, unlimitedRes) {
     nightDmgTaken: 0, hammerUsedToday: false, activeDisasterKey: 'typhoon',
     lastEventText: '입장 대기 중! 선생님이 [게임 시작!]을 누르면 시작됩니다.',
     dmgPopupText: '', dmgPopupUntil: 0,
-    isMonkeyMode: false, revivedOnce: false, rescueCount: 0, monkeyBombToday: 0, monkeyHealToday: 0, freeUpgradeAvailable: false, lastMorningHarvest: null
+    isMonkeyMode: false, revivedOnce: false, rescueCount: 0, monkeyBombToday: 0, monkeyHealToday: 0, freeUpgradeAvailable: false, invincibleTonight: false, pendingFreeFacilityPick: false, lastMorningHarvest: null
   };
 }
 
@@ -5702,6 +5808,13 @@ function startIslandSurvivalGame() {
   isHostPaused = false;
   earlyVictoryShown = false;
   activeMiniGameState = null;
+  activeAuctionState = null;
+  activeTreasureState = null;
+  dayAuctionTriggeredDay = 0;
+  dayTreasureTriggeredDay = 0;
+  auctionTurnCount = 0;
+  auctionSeqIdx = 0;
+  treasureSeqIdx = 0;
   petBattleSceneState = { active: false, attackerTeamIdx: -1, targetTeamIdx: -1, stage: 'idle', progress: 0 };
 
   document.getElementById('hb-start-btn').style.display = 'inline-block';
@@ -5757,6 +5870,13 @@ function enterPracticeExperienceRoom() {
   isHostPaused = false;
   earlyVictoryShown = false;
   activeMiniGameState = null;
+  activeAuctionState = null;
+  activeTreasureState = null;
+  dayAuctionTriggeredDay = 0;
+  dayTreasureTriggeredDay = 0;
+  auctionTurnCount = 0;
+  auctionSeqIdx = 0;
+  treasureSeqIdx = 0;
   petBattleSceneState = { active: false, attackerTeamIdx: -1, targetTeamIdx: -1, stage: 'idle', progress: 0 };
 
   initSharedFourViewport3D();
@@ -6049,12 +6169,25 @@ function openPracticeTabletOverlay() {
   document.getElementById('p-main-view').style.display = 'flex';
   document.getElementById('p-close-prac-btn').style.display = 'inline-block';
   renderPlayerDashboard();
+  if (playersState[0] && teamsState[0]) syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]);
 }
-function closePracticeTabletOverlay() { document.getElementById('player-screen').style.display = 'none'; }
+function closePracticeTabletOverlay() {
+  document.getElementById('player-screen').style.display = 'none';
+  if (playersState[0] && teamsState[0]) syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]);
+}
 
 function resetToSetup() {
   if (!confirm('현재 경기를 종료하고 팀 설정 화면으로 돌아갈까요?')) return;
   stopIslandLoops();
+  activeAuctionState = null;
+  activeTreasureState = null;
+  dayAuctionTriggeredDay = 0;
+  dayTreasureTriggeredDay = 0;
+  auctionTurnCount = 0;
+  auctionSeqIdx = 0;
+  treasureSeqIdx = 0;
+  const ham = document.getElementById('host-auction-modal'); if (ham) ham.style.display = 'none';
+  const htm = document.getElementById('host-treasure-modal'); if (htm) htm.style.display = 'none';
   document.getElementById('island-arena-screen').style.display = 'none';
   document.getElementById('setup-screen').style.display = 'block';
   renderSetupTeams();
@@ -6094,9 +6227,10 @@ function enterPlayerMode(autoCode) {
     const st = snap.val();
     if (!st) { playersState = []; renderPlayerLobbyChoices(); return; }
     // 중복/동일 상태 패킷 무시로 태블릿 DOM 리렌더 과부하 및 튕김 방지
-    const stateSig = [st.currentDay, st.timeOfDay, st.paused ? 1 : 0, st.activeMiniGame ? st.activeMiniGame.uid : '', JSON.stringify(st.teams || []), JSON.stringify(st.players || []), JSON.stringify(st.petOrderRps || null)].join('|');
+    const stateSig = [st.currentDay, st.timeOfDay, st.paused ? 1 : 0, st.activeMiniGame ? st.activeMiniGame.uid : '', JSON.stringify(st.activeAuction || null), JSON.stringify(st.activeTreasure || null), JSON.stringify(st.teams || []), JSON.stringify(st.players || []), JSON.stringify(st.petOrderRps || null)].join('|');
     if (stateSig === lastAppliedStateSig) {
       phaseTimeLeft = st.phaseTimeLeft || 0;
+      updatePlayerOverlayTimers();
       return;
     }
     lastAppliedStateSig = stateSig;
@@ -6111,7 +6245,7 @@ function enterPlayerMode(autoCode) {
       if (crabTimerId) { clearInterval(crabTimerId); crabTimerId = null; }
       localMgState = null;
     }
-    if (timeOfDay !== 'day') {
+    if (timeOfDay !== 'day' && timeOfDay !== 'auction' && timeOfDay !== 'treasure') {
       const cqM = document.getElementById('castle-quiz-modal');
       if (cqM && cqM.style.display === 'flex') {
         cqM.style.display = 'none';
@@ -6125,11 +6259,13 @@ function enterPlayerMode(autoCode) {
     playersState = Array.isArray(st.players) ? st.players : [];
     activeMiniGameState = st.activeMiniGame || null;
     activeDailyEvent = st.activeDailyEvent || null;
+    activeAuctionState = st.activeAuction || null;
+    activeTreasureState = st.activeTreasure || null;
     petOrderRpsState = st.petOrderRps || null;
     petBattleSceneState = st.petBattle || { active: false };
 
 
-    if (prevDay !== currentDay || timeOfDay !== 'day') { pActiveGatherRoom = null; pMonkeyModeRoom = null; pMonkeyCurQuiz = null; pMonkeyStamp = null; pMonkeyBusy = false; }
+    if (prevDay !== currentDay || (timeOfDay !== 'day' && timeOfDay !== 'auction' && timeOfDay !== 'treasure')) { pActiveGatherRoom = null; pMonkeyModeRoom = null; pMonkeyCurQuiz = null; pMonkeyStamp = null; pMonkeyBusy = false; }
 
     // 2라운드부터 주관식 키보드 내려감 방지: 망치 페이즈 벗어나면 즉시 망치 세션 종료
     if (timeOfDay !== 'hammer' && hammerGaugeSession.active) {
@@ -6175,10 +6311,12 @@ function enterPlayerMode(autoCode) {
     );
 
     const activeEl = document.activeElement;
-    const isTypingQuiz = (
+    syncPlayerAuctionAndTreasureModals(ctxNow.me, ctxNow.tm);
+    const isTypingOverlay = (activeEl && (activeEl.id === 'auc-food' || activeEl.id === 'auc-wood' || activeEl.id === 'auc-ore' || activeEl.id === 'auc-rp' || activeEl.id === 'ti-name-inp'));
+    const isTypingQuiz = isTypingOverlay || ((
       (activeEl && (activeEl.id === 'p-room-ans' || activeEl.id === 'p-rescue-inp' || activeEl.id === 'cq-answer-inp')) ||
       (pCurrentTab === 'gather' && (!!pActiveGatherRoom || !!pMonkeyModeRoom))
-    ) && timeOfDay === 'day';
+    ) && (timeOfDay === 'day' || timeOfDay === 'auction' || timeOfDay === 'treasure'));
 
     const isHammerActiveForMe = (
       timeOfDay === 'hammer' &&
@@ -6336,6 +6474,8 @@ function updateHostHud() {
   const todMap = {
     waiting: '⏳ 입장 대기중',
     day: '☀️ 낮 (채집·건설)',
+    auction: '🔨 비밀 경매장',
+    treasure: '🏝️ 황금 보물섬',
     day_done: '⏰ 낮 종료 (대기)',
     mg_ready: '📢 미니게임 설명 대기',
     minigame: '🎮 밤 미니게임',
@@ -6493,10 +6633,32 @@ function startIslandLoops() {
   hostTickTimer = setInterval(function() {
     if (isHostPaused || timeOfDay === 'waiting' || timeOfDay === 'ended') return;
     if (timeOfDay === 'day_done' || timeOfDay === 'mg_ready' || timeOfDay === 'mg_done' || timeOfDay === 'crisis_done' || timeOfDay === 'pet_done' || timeOfDay === 'hammer_done') return;
+    if ((timeOfDay === 'auction' && activeAuctionState && activeAuctionState.closed) || (timeOfDay === 'treasure' && activeTreasureState && activeTreasureState.closed)) return;
 
     const step = (timeOfDay === 'day') ? (0.18 * gameSpeedMult) : 0.18;
-    if (timeOfDay === 'day' || timeOfDay === 'minigame' || timeOfDay === 'hammer') {
+    if (timeOfDay === 'day' || timeOfDay === 'minigame' || timeOfDay === 'hammer' || timeOfDay === 'auction' || timeOfDay === 'treasure') {
       phaseTimeLeft -= step;
+    }
+
+    // 낮 종료 1분 전(60초) 자동 이벤트 발동: 3·6·9·12·18일차 비밀 경매장 / 5·10·15일차 황금 보물섬
+    if (timeOfDay === 'day' && phaseTimeLeft <= 60 && phaseTimeLeft > 0) {
+      if ([3, 6, 9, 12, 18].includes(currentDay) && dayAuctionTriggeredDay !== currentDay) {
+        dayAuctionTriggeredDay = currentDay;
+        hostStartSecretAuction(false);
+        return;
+      } else if ([5, 10, 15].includes(currentDay) && dayTreasureTriggeredDay !== currentDay) {
+        dayTreasureTriggeredDay = currentDay;
+        hostStartTreasureIsland(false);
+        return;
+      }
+    }
+    if (timeOfDay === 'auction' && activeAuctionState && !activeAuctionState.closed) {
+      updateHostAuctionTimerUI();
+      const aliveTeamsA = teamsState.filter(function(tObj) { return !tObj.isMonkeyMode && tObj.hp > 0; });
+      const allBid = aliveTeamsA.length > 0 && aliveTeamsA.every(function(tObj) { return !!(activeAuctionState.bids && activeAuctionState.bids[tObj.teamIdx]); });
+      if (allBid && phaseTimeLeft > 7.2) phaseTimeLeft = 7.0;
+    } else if (timeOfDay === 'treasure' && activeTreasureState && !activeTreasureState.closed) {
+      updateHostTreasureTimerUI();
     }
 
     if (timeOfDay === 'minigame' && activeMiniGameState) {
@@ -6508,7 +6670,11 @@ function startIslandLoops() {
 
     if (phaseTimeLeft <= 0) {
       phaseTimeLeft = 0;
-      if (timeOfDay === 'day') {
+      if (timeOfDay === 'auction') {
+        hostFinalizeSecretAuction();
+      } else if (timeOfDay === 'treasure') {
+        hostEndTreasureIsland(null, '⏰ 3분 제한시간이 종료되었습니다! 아쉽게도 성공한 팀이 없습니다.');
+      } else if (timeOfDay === 'day') {
         timeOfDay = 'day_done';
         playSfx('alert');
         showPhaseTransitionModal(
@@ -6900,6 +7066,12 @@ function triggerDisasterOnly() {
 
 function applyTeamDamage(tm, dmg, label) {
   if (!tm || tm.isMonkeyMode) return;
+  if (tm.invincibleTonight) {
+    tm.lastEventText = '🛡️ [무적 방어막] 모든 피해 0 완벽 방어!';
+    tm.dmgPopupText = '🛡️ 무적 방어막 발동! 피해 0!';
+    tm.dmgPopupUntil = Date.now() + 2800;
+    return;
+  }
   tm.hp = Math.max(0, tm.hp - dmg);
   tm.nightDmgTaken += dmg;
   tm.lastEventText = label;
@@ -7084,6 +7256,11 @@ function runPetExpeditionRotation() {
     burningTeams.forEach(function(tObj) {
       const bDmg = tObj.burnDmgPerTurn;
       tObj.burnTurnsLeft = Math.max(0, (tObj.burnTurnsLeft || 0) - 1);
+      if (tObj.invincibleTonight) {
+        tObj.dmgPopupText = '🛡️ 무적 방어막! 화상 지속피해 0!';
+        tObj.dmgPopupUntil = Date.now() + 2400;
+        return;
+      }
       // 1) 고래 물감옥에 갇힌 펫이 있으면 1차로 갇힌 펫이 화상 피해를 받음
       if (tObj.trappedEnemyPet && tObj.trappedEnemyPet.hp > 0) {
         const tp = tObj.trappedEnemyPet;
@@ -7241,6 +7418,12 @@ function runPetExpeditionRotation() {
           const atkVal = Math.round((atkTm.pet.atk || 160) * (isFinale ? 1.2 : 1.0));
           aoeTargets.forEach(function(tIdx2) {
             const tObj = teamsState[tIdx2];
+            if (tObj.invincibleTonight) {
+              tObj.lastEventText = '🛡️ [무적 방어막] 불사조 공격 완벽 방어 (피해 0)!';
+              tObj.dmgPopupText = '🛡️ 무적 방어막! 불사조 피해 0!';
+              tObj.dmgPopupUntil = Date.now() + 3000;
+              return;
+            }
             // 1) 고래 물감옥에 갇힌 펫이 있으면 1차로 갇힌 펫이 불사조 공격을 대신 받음
             if (tObj.trappedEnemyPet && tObj.trappedEnemyPet.hp > 0) {
               const tp = tObj.trappedEnemyPet;
@@ -7440,9 +7623,16 @@ function runPetExpeditionRotation() {
           let atkWasPetrified = false;
           let atkWasTrapped = false;
 
-          // A. 1차 방어: 고래 물감옥에 갇힌 적 펫이 있는 경우 -> 갇힌 펫이 먼저 대신 맞고, 죽으면 초과분이 실제 고래/성에 진입!
+          // 0. 오늘 밤 무적 방어막 발동 시: 성·펫·물감옥 피해 및 반격/상태이상 모두 무효화!
           let remainingAtk = rawAtkVal;
-          if (tgtTm.trappedEnemyPet && tgtTm.trappedEnemyPet.hp > 0) {
+          if (tgtTm.invincibleTonight) {
+            remainingAtk = 0;
+            tgtTm.lastEventText = '🛡️ [무적 방어막] 상대 펫 공격 완벽 방어 (피해 0)!';
+            tgtTm.dmgPopupText = '🛡️ 무적 방어막 발동! 피해 0!';
+            tgtTm.dmgPopupUntil = Date.now() + 3000;
+          }
+          // A. 1차 방어: 고래 물감옥에 갇힌 적 펫이 있는 경우 -> 갇힌 펫이 먼저 대신 맞고, 죽으면 초과분이 실제 고래/성에 진입!
+          if (remainingAtk > 0 && tgtTm.trappedEnemyPet && tgtTm.trappedEnemyPet.hp > 0) {
             const tp = tgtTm.trappedEnemyPet;
             const ov = remainingAtk - tp.hp;
             tp.hp = Math.max(0, tp.hp - remainingAtk);
@@ -7653,6 +7843,10 @@ function proceedToNextDay() {
   timeOfDay = 'day';
   phaseTimeLeft = DAY_DURATION_SEC;
   activeMiniGameState = null;
+  activeAuctionState = null;
+  activeTreasureState = null;
+  dayAuctionTriggeredDay = 0;
+  dayTreasureTriggeredDay = 0;
   petOrderRpsState = null;
   petCustomOrder = null;
   petBattleSceneState = { active: false, attackerTeamIdx: -1, targetTeamIdx: -1, stage: 'idle', progress: 0 };
@@ -7701,7 +7895,7 @@ function proceedToNextDay() {
     tm.nightDmgTaken = 0; tm.hammerUsedToday = false;
     tm.monkeyBombToday = 0; tm.monkeyHealToday = 0;
     tm.burnTurnsLeft = 0; tm.burnDmgPerTurn = 0;
-    tm.freeUpgradeAvailable = isFairyDay;
+    tm.freeUpgradeAvailable = isFairyDay; tm.invincibleTonight = false;
     if (tm.isMonkeyMode) return;
     if (isPeaceDay) tm.hp = Math.min(tm.maxHp, tm.hp + 15);
     const f = tm.facilities || { farm: 0, sawmill: 0, mine: 0, lab: 0 };
@@ -7754,6 +7948,7 @@ function getUpgradeCost(tm, p) {
   }
   if (p.kind === 'feed_pet') return { food: getPetFeedCostAndHeal(tm.pet).food };
   if (p.kind === 'castle_challenge') return getCastleUpgradeCost(tm.tentLv);
+  if (p.kind === 'castle_instant') return getCastleInstantCost(tm.tentLv);
   if (p.kind === 'reroll_castle') { const o = {}; o[p.resKey] = CASTLE_REROLL_COST; return o; }
   if (p.kind === 'golden_exchange') {
     const o = {};
@@ -7776,6 +7971,22 @@ function getMissingResourcesText(tm, cost) {
 function getCastleUpgradeCost(curLv) {
   const n = Math.max(1, curLv);
   return { food: 14 + n * 8, wood: 16 + n * 11, ore: 14 + n * 9, rp: 12 + n * 8 };
+}
+function getCastleInstantMult(curLv) {
+  const n = Math.max(1, Number(curLv || 1));
+  if (n <= 4) return 1.4;
+  if (n <= 9) return 1.6;
+  return 1.8;
+}
+function getCastleInstantCost(curLv) {
+  const base = getCastleUpgradeCost(curLv);
+  const mult = getCastleInstantMult(curLv);
+  return {
+    food: Math.round(base.food * mult),
+    wood: Math.round(base.wood * mult),
+    ore:  Math.round(base.ore  * mult),
+    rp:   Math.round(base.rp   * mult)
+  };
 }
 
 // ---------- 학생 액션 처리 ----------
@@ -7956,6 +8167,7 @@ function processPlayerAction(act) {
   }
 
   if (act.type === 'request_upgrade' && tm && !tm.isMonkeyMode) {
+    if (appRole !== 'practice' && timeOfDay !== 'day') return;
     const isReroll = (act.payload && act.payload.kind === 'reroll_castle');
     if (tm.castleQuizLock && !isReroll) return;
     if (tm.isSolo || appRole === 'practice') executeTeamUpgrade(tm, act.payload);
@@ -7964,6 +8176,7 @@ function processPlayerAction(act) {
   }
 
   if (act.type === 'approve_pending' && tm && tm.pendingApproval) {
+    if (appRole !== 'practice' && timeOfDay !== 'day') { tm.pendingApproval = null; syncStateToFirebase(); return; }
     const pay = tm.pendingApproval.payload;
     const isReroll = (pay && pay.kind === 'reroll_castle');
     if (tm.castleQuizLock && !isReroll) { tm.pendingApproval = null; syncStateToFirebase(); return; }
@@ -7973,6 +8186,66 @@ function processPlayerAction(act) {
   }
 
   if (act.type === 'cancel_approval' && tm) { tm.pendingApproval = null; syncStateToFirebase(); return; }
+
+  if (act.type === 'auction_bid' && timeOfDay === 'auction' && activeAuctionState && !activeAuctionState.closed && tm && !tm.isMonkeyMode) {
+    const reqSlot = activeAuctionState.activeSlot || 0;
+    if (!activeAuctionState.allowAllBidders && !tm.isSolo && appRole !== 'practice' && pl && (pl.slot || 0) !== reqSlot) return;
+    const f = Math.max(0, Math.floor(Number(act.food || 0)));
+    const w = Math.max(0, Math.floor(Number(act.wood || 0)));
+    const o = Math.max(0, Math.floor(Number(act.ore  || 0)));
+    const r = Math.max(0, Math.floor(Number(act.rp   || 0)));
+    if (appRole !== 'practice' && (f > tm.food || w > tm.wood || o > tm.ore || r > tm.rp)) return;
+    if (!activeAuctionState.bids) activeAuctionState.bids = {};
+    activeAuctionState.bids[tm.teamIdx] = { food: f, wood: w, ore: o, rp: r, total: f + w + o + r, ts: Date.now(), byName: pl ? pl.name : '' };
+    renderHostAuctionModal();
+    updateHostHud(); syncStateToFirebase();
+    if (appRole === 'practice') syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]);
+    return;
+  }
+
+  if (act.type === 'pick_auction_facility' && tm && tm.pendingFreeFacilityPick) {
+    const fk = act.facKey;
+    const fnameMap = { farm: '🌾 황금 밭', sawmill: '🪵 통나무 숲', mine: '🪙 황금 광산', lab: '🔬 별빛 실험실' };
+    if (!tm.facilities || !fnameMap[fk]) return;
+    const curLv = tm.facilities[fk] || 0;
+    if (curLv >= 3) return;
+    tm.facilities[fk] = curLv + 1;
+    tm.pendingFreeFacilityPick = false;
+    tm.lastEventText = '🏭 [경매 전설권] ' + fnameMap[fk] + ' Lv.' + (curLv + 1) + ' 즉시 승급!';
+    tm.dmgPopupText = '🏭 ' + fnameMap[fk] + ' Lv.' + (curLv + 1) + '!';
+    tm.dmgPopupUntil = Date.now() + 3200;
+    updateHostHud(); syncStateToFirebase();
+    if (appRole === 'practice') { syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]); renderPlayerDashboard(); }
+    return;
+  }
+
+  if (act.type === 'treasure_chest_lit' && timeOfDay === 'treasure' && activeTreasureState && !activeTreasureState.closed && activeTreasureState.questId === 'chest10' && tm && !tm.isMonkeyMode && pl) {
+    if (!activeTreasureState.chestLit) activeTreasureState.chestLit = [[false, false], [false, false], [false, false], [false, false]];
+    activeTreasureState.chestLit[tm.teamIdx][pl.slot || 0] = !!act.lit;
+    const soloWin = (tm.isSolo || appRole === 'practice') && !!act.lit && Number(act.taps || 0) >= 20;
+    const duoWin = !(tm.isSolo || appRole === 'practice') && activeTreasureState.chestLit[tm.teamIdx][0] && activeTreasureState.chestLit[tm.teamIdx][1];
+    if (soloWin || duoWin) {
+      hostEndTreasureIsland(tm.teamIdx, '🎉 ' + tm.name + ' 보물상자 10의 배수 동시 점등 성공!!');
+    } else {
+      renderHostTreasureModal();
+      syncStateToFirebase();
+    }
+    return;
+  }
+
+  if (act.type === 'treasure_claim' && timeOfDay === 'treasure' && activeTreasureState && !activeTreasureState.closed && tm && !tm.isMonkeyMode && pl) {
+    const qId = activeTreasureState.questId;
+    if (qId === 'precious_name') {
+      if (normalizeAns(act.answer) === normalizeAns(pl.name)) {
+        hostEndTreasureIsland(tm.teamIdx, '💖 ' + tm.name + ' (' + pl.name + ') 가장 소중한 사람 = 자기 이름 정답!!');
+      }
+    } else if (qId === 'roll_order') {
+      if (act.completed) {
+        hostEndTreasureIsland(tm.teamIdx, '🔢 ' + tm.name + ' (' + pl.name + ') 출석번호 순서 눈치 게임 완벽 성공!!');
+      }
+    }
+    return;
+  }
 
   if (act.type === 'set_pet_target' && tm && tm.pet) {
     if (act.targetTeamIdx === -1 && tm.pet.role === 'def') {
@@ -8082,6 +8355,17 @@ function executeTeamUpgrade(tm, p) {
     pay();
     tm.pet.hp = Math.min(tm.pet.maxHp, tm.pet.hp + fh.heal);
     tm.lastEventText = '🍖 ' + tm.pet.name + ' 먹이 주기 (🌾-' + fh.food + ' → HP ' + tm.pet.hp + '/' + tm.pet.maxHp + ')';
+  } else if (p.kind === 'castle_instant' && tm.tentLv < 15) {
+    pay();
+    tm.tentLv++;
+    tm.maxHp = getCastleMaxHp(tm.tentLv);
+    tm.hp = Math.min(tm.maxHp, tm.hp + 20);
+    tm.castleQuizApproved = false;
+    tm.castleQuizLock = null;
+    tm.currentCastleQuiz = null;
+    tm.lastEventText = '💰 자원 추가 투입으로 성 Lv.' + tm.tentLv + ' 즉시 강화 성공! (HP +20)';
+    tm.dmgPopupText = '🏰 성 Lv.' + tm.tentLv + ' 즉시 강화!';
+    tm.dmgPopupUntil = Date.now() + 3000;
   } else if (p.kind === 'castle_challenge') {
     tm.castleQuizApproved = true;
     tm.lastEventText = '🔓 성 Lv.' + (tm.tentLv + 1) + ' 심화 도전 짝꿍 승인 완료!';
@@ -8688,13 +8972,17 @@ function renderTentTab(panel, me, tm) {
   const maxFacCnt = MAX_FACILITIES_BY_LAND[tm.landLv] || 1;
   const needCastleApprove = (!free && !tm.isSolo && !tm.castleQuizApproved);
 
+  const ciCost = getCastleInstantCost(tm.tentLv);
+  const ciPct = Math.round((getCastleInstantMult(tm.tentLv) - 1) * 100);
   let castleBtnHtml = '<button class="btn-locked" disabled>🏆 최고 레벨(Lv.15) 달성</button>';
   if (tm.tentLv < 15) {
-    if (needCastleApprove) {
-      castleBtnHtml = '<button type="button" class="btn-pop-rose" onclick="requestTeamUpgrade(\'🏰 성 Lv.' + (tm.tentLv + 1) + ' 심화 도전\',{kind:\'castle_challenge\'})">🤝 짝꿍 승인 후 성 Lv.' + (tm.tentLv + 1) + ' 도전</button>';
-    } else {
-      castleBtnHtml = '<button type="button" class="btn-pop-teal" onclick="openCastleEvoQuizModal()">🔓 승인 완료! 🧠 심화 문제 열기</button>';
-    }
+    const quizBtnPart = needCastleApprove
+      ? '<button type="button" class="btn-pop-rose" onclick="requestTeamUpgrade(\'🏰 성 Lv.' + (tm.tentLv + 1) + ' 심화 도전\',{kind:\'castle_challenge\'})">🤝 짝꿍 승인 후 🧠 심화 도전</button>'
+      : '<button type="button" class="btn-pop-teal" onclick="openCastleEvoQuizModal()">🔓 승인 완료! 🧠 심화 문제 열기</button>';
+    const instBtnPart = lockedByCastle
+      ? '<button type="button" class="btn-locked" disabled>🔒 심화 문제 풀이 중</button>'
+      : '<button type="button" class="btn-pop-amber" style="margin-top:5px;" onclick="requestTeamUpgrade(\'💰 성 Lv.' + (tm.tentLv + 1) + ' 즉시 강화(+' + ciPct + '%)\',{kind:\'castle_instant\'})">💰 문제 패스 · 즉시 강화 (+' + ciPct + '% · 🌾' + ciCost.food + ' 🪵' + ciCost.wood + ' 🪙' + ciCost.ore + ' 🔬' + ciCost.rp + ')</button>';
+    castleBtnHtml = '<div style="display:flex; flex-direction:column; gap:4px;">' + quizBtnPart + instBtnPart + '</div>';
   }
 
   const pracBoxHtml = free
@@ -8804,6 +9092,11 @@ function submitGoldenExchange() {
 function requestTeamUpgrade(label, payload) {
   const ctx = getMyPlayerCtx();
   if (!ctx || !ctx.me || !ctx.tm) return;
+  if (appRole !== 'practice' && timeOfDay !== 'day') {
+    playSfx('fail');
+    alert('☀️ 낮 시간에만 건설·강화·펫 구매·먹이 주기를 할 수 있습니다!');
+    return;
+  }
   if (ctx.tm.castleQuizLock) { alert('현재 성 강화 문제를 풀고 있어 구매/강화가 잠겨 있습니다.'); return; }
   // 자원 부족 시 즉시 팝업 안내
   const cost = getUpgradeCost(ctx.tm, payload);
@@ -9494,6 +9787,626 @@ window.onload = function() {
     document.getElementById('join-room-code-input').value = savedRoom;
   }
 };
+
+// ==================== 비밀 경매장 (고정 순서 5종) & 황금 보물섬 (3종 · 3분 제한) ====================
+const FIXED_ATTENDANCE_ORDER = ['곽우성', '김우빈', '김민호', '박예설', '박지안', '박지은', '정세민', '정예영'];
+
+function buildAttendanceRollOrder() {
+  const activeNames = playersState.map(function(p) { return String(p.name || '').trim(); }).filter(Boolean);
+  const activeSet = new Set(activeNames);
+  const ordered = [];
+  FIXED_ATTENDANCE_ORDER.forEach(function(nm) {
+    if (activeSet.has(nm)) ordered.push(nm);
+  });
+  activeNames.forEach(function(nm) {
+    if (!ordered.includes(nm)) ordered.push(nm);
+  });
+  return ordered.length > 0 ? ordered : FIXED_ATTENDANCE_ORDER.slice();
+}
+
+function hostStartSecretAuction(isManual) {
+  if (isManual && timeOfDay !== 'day' && timeOfDay !== 'day_done' && timeOfDay !== 'auction' && timeOfDay !== 'treasure') {
+    if (!confirm('현재 낮 시간이 아닙니다(' + timeOfDay + '). 그래도 비밀 경매장을 실행할까요?')) return;
+  }
+  hidePhaseTransitionModal();
+  const htm = document.getElementById('host-treasure-modal');
+  if (htm) htm.style.display = 'none';
+  activeTreasureState = null;
+
+  if (timeOfDay === 'day') {
+    savedDayTimeLeft = Math.max(15, Math.ceil(phaseTimeLeft));
+  } else if (!savedDayTimeLeft || savedDayTimeLeft < 15) {
+    savedDayTimeLeft = 60;
+  }
+
+  // 고정 순서: 3일차 성승급 -> 6일차 시설업 -> 9일차 무적 -> 12일차 펫진화 -> 18일차 수리키트
+  let item = null;
+  if (!isManual) {
+    item = AUCTION_ITEMS_ORDERED.find(function(x) { return x.day === currentDay; }) || AUCTION_ITEMS_ORDERED[auctionSeqIdx % AUCTION_ITEMS_ORDERED.length];
+  } else {
+    item = AUCTION_ITEMS_ORDERED[auctionSeqIdx % AUCTION_ITEMS_ORDERED.length];
+  }
+  const idxFound = AUCTION_ITEMS_ORDERED.findIndex(function(x) { return x.id === item.id; });
+  auctionSeqIdx = (idxFound >= 0 ? idxFound + 1 : auctionSeqIdx + 1) % AUCTION_ITEMS_ORDERED.length;
+
+  dayAuctionTriggeredDay = currentDay;
+  const turnSlot = auctionTurnCount % 2; // 0: 대원 A, 1: 대원 B 교대!
+  auctionTurnCount++;
+  timeOfDay = 'auction';
+  phaseTimeLeft = 40;
+  activeAuctionState = {
+    uid: 'auc_' + Date.now(),
+    day: currentDay,
+    activeSlot: turnSlot,
+    allowAllBidders: false,
+    item: item,
+    bids: {},
+    closed: false,
+    winnerTeamIdx: -1,
+    resultSummary: ''
+  };
+
+  playSfx('alert');
+  showCenterAlert('🔨 비밀 경매장 개장! 전설 아이템: ' + item.icon + ' ' + item.name, 2600);
+  renderHostAuctionModal();
+  document.getElementById('host-auction-modal').style.display = 'flex';
+  updateHostHud();
+  syncStateToFirebase();
+  if (appRole === 'practice') syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]);
+}
+
+function updateHostAuctionTimerUI() {
+  const el = document.getElementById('ha-timer');
+  if (el) el.innerText = Math.max(0, Math.ceil(phaseTimeLeft)) + '초';
+}
+
+function renderHostAuctionModal() {
+  const st = activeAuctionState;
+  if (!st) return;
+  document.getElementById('ha-round-pill').innerText = '🔨 ' + st.day + '일차 비밀 경매장 (' + (st.allowAllBidders ? '🔓 전원 입찰 허용' : ('이번 입찰 담당: 대원 ' + ((st.activeSlot || 0) === 0 ? 'A' : 'B'))) + ')';
+  document.getElementById('ha-item-icon').innerText = st.item.icon;
+  document.getElementById('ha-item-title').innerText = st.item.name;
+  document.getElementById('ha-item-desc').innerText = st.item.desc;
+  updateHostAuctionTimerUI();
+
+  const statusBox = document.getElementById('ha-bid-status');
+  statusBox.innerHTML = teamsState.map(function(tm) {
+    const b = st.bids && st.bids[tm.teamIdx];
+    if (tm.isMonkeyMode) {
+      return '<div style="display:flex; justify-content:space-between; padding:8px 14px; border-radius:12px; border:2px solid #cbd5e1; background:#f1f5f9; color:#64748b;">' +
+        '<span>' + tm.name + '</span><span>🐒 탈락 팀 (입찰 불가)</span></div>';
+    }
+    if (!st.closed) {
+      return '<div style="display:flex; justify-content:space-between; padding:9px 14px; border-radius:12px; border:3px solid ' + tm.color + '; background:#fff;">' +
+        '<span style="font-size:17px; color:' + tm.color + '; font-weight:800;">' + tm.name + '</span>' +
+        '<span style="font-size:15px; font-weight:800; color:' + (b ? '#16a34a' : '#d97706') + ';">' + (b ? '✅ 비밀 입찰 완료!' : '⏳ 입찰 고민 중...') + '</span></div>';
+    }
+    const isWin = (st.winnerTeamIdx === tm.teamIdx);
+    const bidStr = b ? ('총 ' + b.total + '개 (🌾' + b.food + ' 🪵' + b.wood + ' 🪙' + b.ore + ' 🔬' + b.rp + ')') : '미입찰 (0개)';
+    return '<div style="display:flex; justify-content:space-between; align-items:center; padding:9px 14px; border-radius:12px; border:3px solid ' + (isWin ? '#eab308' : tm.color) + '; background:' + (isWin ? '#fef9c3' : '#fff') + ';">' +
+      '<span style="font-size:17px; color:' + tm.color + '; font-weight:800;">' + (isWin ? '🏆 낙찰! ' : '') + tm.name + '</span>' +
+      '<span style="font-family:\'Nanum Gothic\',sans-serif; font-size:14px; font-weight:800; color:#0f172a;">' + bidStr + '</span></div>';
+  }).join('');
+
+  const actBox = document.getElementById('ha-actions');
+  if (!st.closed) {
+    const unlockBtn = st.allowAllBidders
+      ? '<span style="font-size:13.5px; color:#16a34a; font-weight:800; padding:10px 12px;">🔓 전원 입찰 허용됨</span>'
+      : '<button type="button" class="btn-pop-amber" style="padding:10px 16px; font-size:14.5px;" onclick="hostAllowAllAuctionBidders()">🔓 전원 입찰 허용 (튕김 비상용)</button>';
+    actBox.innerHTML = '<button type="button" class="btn-pop-purple" style="padding:10px 24px; font-size:16px;" onclick="hostFinalizeSecretAuction()">🔨 경매 즉시 마감 &amp; 결과 공개</button>' + unlockBtn;
+  } else {
+    actBox.innerHTML = '<div style="width:100%; font-size:16px; font-weight:800; color:#6b21a8; margin-bottom:6px;">' + st.resultSummary + '</div>' +
+      '<button type="button" class="btn-pop-teal" style="padding:11px 28px; font-size:17px;" onclick="hostResumeDayAfterOverlay()">☀️ 남은 낮 시간 (' + savedDayTimeLeft + '초) 이어가기</button>';
+  }
+}
+
+function hostAllowAllAuctionBidders() {
+  if (!activeAuctionState || activeAuctionState.closed) return;
+  activeAuctionState.allowAllBidders = true;
+  playSfx('ok');
+  renderHostAuctionModal();
+  updateHostHud();
+  syncStateToFirebase();
+  if (appRole === 'practice' && playersState[0] && teamsState[0]) syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]);
+}
+
+function hostFinalizeSecretAuction() {
+  const st = activeAuctionState;
+  if (!st || st.closed) return;
+  st.closed = true;
+  phaseTimeLeft = 0;
+
+  let bestIdx = -1, bestTotal = 0, bestTs = Infinity;
+  teamsState.forEach(function(tm) {
+    if (tm.isMonkeyMode) return;
+    const b = st.bids && st.bids[tm.teamIdx];
+    if (b && b.total > 0) {
+      if (b.total > bestTotal || (b.total === bestTotal && b.ts < bestTs)) {
+        bestTotal = b.total; bestIdx = tm.teamIdx; bestTs = b.ts;
+      }
+    }
+  });
+
+  if (bestIdx === -1) {
+    st.winnerTeamIdx = -1;
+    st.resultSummary = '아무도 입찰하지 않아 유찰되었습니다!';
+    playSfx('fail');
+  } else {
+    st.winnerTeamIdx = bestIdx;
+    const wTm = teamsState[bestIdx];
+    const b = st.bids[bestIdx];
+    if (appRole !== 'practice') {
+      wTm.food = Math.max(0, wTm.food - b.food);
+      wTm.wood = Math.max(0, wTm.wood - b.wood);
+      wTm.ore  = Math.max(0, wTm.ore  - b.ore);
+      wTm.rp   = Math.max(0, wTm.rp   - b.rp);
+    }
+    const iid = st.item.id;
+    let effectTxt = '';
+    if (iid === 'castle_up') {
+      if (wTm.tentLv < 15) {
+        wTm.tentLv++; wTm.maxHp = getCastleMaxHp(wTm.tentLv); wTm.hp = Math.min(wTm.maxHp, wTm.hp + 20);
+        effectTxt = '🏰 성 Lv.' + wTm.tentLv + ' 즉시 승급!';
+      } else {
+        wTm.food += 35; wTm.wood += 35; wTm.ore += 35; wTm.rp += 35;
+        effectTxt = '최고 레벨 달성 상태 → 모든 자원 +35 환급!';
+      }
+    } else if (iid === 'facility_up') {
+      const f = wTm.facilities || { farm: 0, sawmill: 0, mine: 0, lab: 0 };
+      if (f.farm >= 3 && f.sawmill >= 3 && f.mine >= 3 && f.lab >= 3) {
+        wTm.food += 35; wTm.wood += 35; wTm.ore += 35; wTm.rp += 35;
+        effectTxt = '모든 시설 Lv.3 달성 상태 → 모든 자원 +35 환급!';
+      } else {
+        wTm.pendingFreeFacilityPick = true;
+        effectTxt = '🏭 낙찰 팀 태블릿에서 원하는 시설 1종을 즉시 +1레벨 선택하세요!';
+      }
+    } else if (iid === 'invincible') {
+      wTm.invincibleTonight = true;
+      effectTxt = '🛡️ 오늘 밤 무적 방어막 장착 완료 (재해·펫 피해 0)!';
+    } else if (iid === 'pet_evolve') {
+      if (wTm.pet && wTm.pet.hp > 0 && (wTm.pet.stage || 1) < 3) {
+        wTm.pet.stage = (wTm.pet.stage || 1) + 1;
+        wTm.pet.maxHp = Math.round(wTm.pet.maxHp * 1.45);
+        wTm.pet.hp = wTm.pet.maxHp;
+        wTm.pet.atk = Math.round((wTm.pet.atk || 0) * 1.4);
+        wTm.pet.heal = Math.round((wTm.pet.heal || 0) * 1.4);
+        teamsState.forEach(function(ot) {
+          if (ot && ot.trappedEnemyPet && ot.trappedEnemyPet.ownerTeamIdx === wTm.teamIdx) {
+            ot.trappedEnemyPet.stage = wTm.pet.stage;
+            ot.trappedEnemyPet.maxHp = wTm.pet.maxHp;
+            ot.trappedEnemyPet.hp = wTm.pet.hp;
+            ot.trappedEnemyPet.atk = wTm.pet.atk;
+            ot.trappedEnemyPet.heal = wTm.pet.heal;
+          }
+        });
+        effectTxt = '🐾 ' + wTm.pet.icon + ' ' + wTm.pet.name + ' ' + wTm.pet.stage + '단 즉시 무료 진화!';
+      } else {
+        wTm.food += 35; wTm.wood += 35; wTm.ore += 35; wTm.rp += 35;
+        effectTxt = '진화할 펫 없음/최대치 → 모든 자원 +35 환급!';
+      }
+    } else if (iid === 'repair_kit') {
+      if (wTm.hp >= wTm.maxHp) {
+        wTm.food += 35; wTm.wood += 35; wTm.ore += 35; wTm.rp += 35;
+        effectTxt = '성 체력 최대 상태 → 모든 자원 +35 환급!';
+      } else {
+        const beforeHp = wTm.hp;
+        wTm.hp = Math.min(wTm.maxHp, wTm.hp + 50);
+        effectTxt = '🧰 성 체력 +' + (wTm.hp - beforeHp) + ' HP 회복!';
+      }
+    }
+    wTm.lastEventText = '🔨 경매 낙찰(' + bestTotal + '개): ' + effectTxt;
+    wTm.dmgPopupText = '🔨 낙찰! ' + effectTxt;
+    wTm.dmgPopupUntil = Date.now() + 3600;
+    st.resultSummary = '🎉 ' + wTm.name + ' 총 ' + bestTotal + '개로 낙찰! — ' + effectTxt;
+    playSfx('combo10');
+  }
+
+  renderHostAuctionModal();
+  updateHostHud();
+  syncStateToFirebase();
+  if (appRole === 'practice') { syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]); renderPlayerDashboard(); }
+}
+
+function hostStartTreasureIsland(isManual) {
+  if (isManual && timeOfDay !== 'day' && timeOfDay !== 'day_done' && timeOfDay !== 'auction' && timeOfDay !== 'treasure') {
+    if (!confirm('현재 낮 시간이 아닙니다(' + timeOfDay + '). 그래도 황금 보물섬을 실행할까요?')) return;
+  }
+  hidePhaseTransitionModal();
+  const ham = document.getElementById('host-auction-modal');
+  if (ham) ham.style.display = 'none';
+  activeAuctionState = null;
+
+  if (timeOfDay === 'day') {
+    savedDayTimeLeft = Math.max(15, Math.ceil(phaseTimeLeft));
+  } else if (!savedDayTimeLeft || savedDayTimeLeft < 15) {
+    savedDayTimeLeft = 60;
+  }
+
+  let qInfo = null;
+  if (!isManual) {
+    qInfo = TREASURE_QUESTS_ORDERED.find(function(x) { return x.day === currentDay; }) || TREASURE_QUESTS_ORDERED[treasureSeqIdx % TREASURE_QUESTS_ORDERED.length];
+  } else {
+    qInfo = TREASURE_QUESTS_ORDERED[treasureSeqIdx % TREASURE_QUESTS_ORDERED.length];
+  }
+  const qIdxFound = TREASURE_QUESTS_ORDERED.findIndex(function(x) { return x.id === qInfo.id; });
+  treasureSeqIdx = (qIdxFound >= 0 ? qIdxFound + 1 : treasureSeqIdx + 1) % TREASURE_QUESTS_ORDERED.length;
+
+  const rollOrderNames = buildAttendanceRollOrder();
+
+  dayTreasureTriggeredDay = currentDay;
+  timeOfDay = 'treasure';
+  phaseTimeLeft = 180; // 제한시간 3분!
+  activeTreasureState = {
+    uid: 'ti_' + Date.now(),
+    day: currentDay,
+    questId: qInfo.id,
+    rewardRes: qInfo.rewardRes,
+    rewardHp: qInfo.rewardHp,
+    rollOrderNames: rollOrderNames,
+    chestLit: [[false, false], [false, false], [false, false], [false, false]],
+    closed: false,
+    winnerTeamIdx: -1,
+    resultSummary: ''
+  };
+
+  playSfx('alert');
+  showCenterAlert('🚨🏝️ 돌발 황금 보물섬 출현! 선착순 1팀 독식! (제한시간 3분)', 3000);
+  renderHostTreasureModal();
+  document.getElementById('host-treasure-modal').style.display = 'flex';
+  updateHostHud();
+  syncStateToFirebase();
+  if (appRole === 'practice') syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]);
+}
+
+function updateHostTreasureTimerUI() {
+  const el = document.getElementById('ht-timer');
+  if (!el) return;
+  const sec = Math.max(0, Math.ceil(phaseTimeLeft));
+  el.innerText = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function renderHostTreasureModal() {
+  const st = activeTreasureState;
+  if (!st) return;
+  document.getElementById('ht-round-pill').innerText = '🚨 ' + st.day + '일차 돌발 황금 보물섬 (선착순 1팀 독식)';
+  document.getElementById('ht-reward-box').innerText = '🏆 선착순 1등 보상: 모든 자원 +' + st.rewardRes + (st.rewardHp > 0 ? (' + 성 체력 +' + st.rewardHp + ' HP') : '');
+  updateHostTreasureTimerUI();
+
+  const statusBox = document.getElementById('ht-status-box');
+  const actBox = document.getElementById('ht-actions');
+  if (!st.closed) {
+    statusBox.innerHTML = '<div style="padding:12px; background:#f8fafc; border:2px dashed #eab308; border-radius:12px;">👀 힌트 없이 눈치와 순발력으로 퀘스트를 가장 먼저 완료하는 1팀이 보상을 독식합니다!<br><span style="font-size:13px; color:#64748b;">(태블릿 화면을 보고 도전하세요!)</span></div>';
+    actBox.innerHTML = '<button type="button" class="btn-pop-rose" style="padding:10px 22px; font-size:15px;" onclick="hostEndTreasureIsland(null, \'교사가 보물섬을 종료했습니다.\')">⏹️ 보물섬 조기 종료</button>';
+  } else {
+    statusBox.innerHTML = '<div style="padding:14px; background:#fef9c3; border:3px solid #eab308; border-radius:14px; font-size:19px; color:#854d0e;">' + st.resultSummary + '</div>';
+    actBox.innerHTML = '<button type="button" class="btn-pop-teal" style="padding:11px 28px; font-size:17px;" onclick="hostResumeDayAfterOverlay()">☀️ 남은 낮 시간 (' + savedDayTimeLeft + '초) 이어가기</button>';
+  }
+}
+
+function hostEndTreasureIsland(winnerIdx, summaryText) {
+  const st = activeTreasureState;
+  if (!st || st.closed) return;
+  st.closed = true;
+  phaseTimeLeft = 0;
+
+  if (winnerIdx !== null && winnerIdx !== undefined && winnerIdx >= 0 && teamsState[winnerIdx]) {
+    st.winnerTeamIdx = winnerIdx;
+    const wTm = teamsState[winnerIdx];
+    wTm.food += st.rewardRes; wTm.wood += st.rewardRes; wTm.ore += st.rewardRes; wTm.rp += st.rewardRes;
+    if (st.rewardHp > 0 && !wTm.isMonkeyMode) wTm.hp = Math.min(wTm.maxHp, wTm.hp + st.rewardHp);
+    const rewTxt = '모든 자원 +' + st.rewardRes + (st.rewardHp > 0 ? (' + HP +' + st.rewardHp) : '');
+    wTm.lastEventText = '🏝️ 황금 보물섬 1등 독식! (' + rewTxt + ')';
+    wTm.dmgPopupText = '🏝️ 보물섬 독식! ' + rewTxt;
+    wTm.dmgPopupUntil = Date.now() + 3600;
+    st.resultSummary = summaryText + ' (보상: ' + rewTxt + ')';
+    playSfx('combo10');
+  } else {
+    st.winnerTeamIdx = -1;
+    st.resultSummary = summaryText || '보물섬 이벤트가 종료되었습니다.';
+    playSfx('fail');
+  }
+
+  renderHostTreasureModal();
+  updateHostHud();
+  syncStateToFirebase();
+  if (appRole === 'practice') { syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]); renderPlayerDashboard(); }
+}
+
+function hostResumeDayAfterOverlay() {
+  document.getElementById('host-auction-modal').style.display = 'none';
+  document.getElementById('host-treasure-modal').style.display = 'none';
+  activeAuctionState = null;
+  activeTreasureState = null;
+  timeOfDay = 'day';
+  phaseTimeLeft = Math.max(10, savedDayTimeLeft || 60);
+  playSfx('ok');
+  updateHostHud();
+  syncStateToFirebase();
+  if (appRole === 'practice') { syncPlayerAuctionAndTreasureModals(playersState[0], teamsState[0]); renderPlayerDashboard(); }
+}
+
+// ---------- 태블릿 경매장 / 보물섬 / 시설 선택 오버레이 ----------
+function updatePlayerOverlayTimers() {
+  const paT = document.getElementById('pa-timer');
+  if (paT && timeOfDay === 'auction') paT.innerText = Math.max(0, Math.ceil(phaseTimeLeft)) + '초';
+  const ptT = document.getElementById('pt-ti-timer');
+  if (ptT && timeOfDay === 'treasure') {
+    const sec = Math.max(0, Math.ceil(phaseTimeLeft));
+    ptT.innerText = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+  }
+}
+
+let lastPlayerAuctionRenderedSig = '';
+let lastPlayerTreasureRenderedUid = '';
+
+function syncPlayerAuctionAndTreasureModals(me, tm) {
+  const paModal = document.getElementById('player-auction-modal');
+  const ptModal = document.getElementById('player-treasure-modal');
+  const pfpModal = document.getElementById('player-fac-pick-modal');
+
+  const isPracHidden = (appRole === 'practice' && document.getElementById('player-screen') && document.getElementById('player-screen').style.display === 'none');
+
+  // 1) 비밀 경매장 모달 (2인 팀은 대원 A/B 번갈아 1대 태블릿에서만 입찰)
+  if (!isPracHidden && timeOfDay === 'auction' && activeAuctionState && me && tm) {
+    paModal.style.display = 'flex';
+    updatePlayerOverlayTimers();
+    const st = activeAuctionState;
+    const myBid = st.bids && st.bids[tm.teamIdx];
+    const reqSlot = st.activeSlot || 0;
+    const isMyTurn = (!!st.allowAllBidders || tm.isSolo || appRole === 'practice' || (me.slot || 0) === reqSlot);
+    const bidSig = myBid ? [myBid.food, myBid.wood, myBid.ore, myBid.rp].join(',') : '-1';
+    const sig = st.uid + '|' + (st.closed ? '1' : '0') + '|' + bidSig + '|' + (tm.isMonkeyMode ? '1' : '0') + '|' + (isMyTurn ? '1' : '0');
+    if (sig !== lastPlayerAuctionRenderedSig) {
+      lastPlayerAuctionRenderedSig = sig;
+      document.getElementById('pa-item-box').innerHTML =
+        '<div style="font-size:44px;">' + st.item.icon + '</div>' +
+        '<div style="font-size:20px; font-weight:800; color:#581c87;">' + st.item.name + '</div>' +
+        '<div style="font-family:\'Nanum Gothic\',sans-serif; font-size:12.5px; font-weight:800; color:#475569; background:#faf5ff; padding:7px; border-radius:10px; margin-top:4px;">' + st.item.desc + '</div>';
+
+      const body = document.getElementById('pa-body');
+      if (st.closed) {
+        const pracResumeBtn = (appRole === 'practice')
+          ? '<button type="button" class="btn-pop-teal" style="width:100%; margin-top:10px; padding:11px; font-size:16px;" onclick="hostResumeDayAfterOverlay()">☀️ 남은 낮 시간 (' + savedDayTimeLeft + '초) 이어가기</button>'
+          : '<div style="font-size:13px; color:#64748b; margin-top:8px;">선생님이 남은 낮 시간을 이어갈 때까지 잠시 기다려 주세요!</div>';
+        body.innerHTML = '<div style="padding:14px; background:#fef9c3; border:3px solid #eab308; border-radius:14px; font-size:16px; font-weight:800; color:#854d0e;">' + st.resultSummary + '</div>' + pracResumeBtn;
+      } else if (tm.isMonkeyMode) {
+        body.innerHTML = '<div style="padding:14px; background:#f1f5f9; border-radius:12px; font-size:15px; color:#64748b;">🐒 탈락 상태에서는 경매에 참여할 수 없습니다.</div>';
+      } else if (!isMyTurn) {
+        const turnLbl = reqSlot === 0 ? '대원 A' : '대원 B';
+        body.innerHTML = '<div style="padding:16px; background:#f3e8ff; border:3px solid #a855f7; border-radius:14px; font-size:16px; font-weight:800; color:#581c87;">' +
+          '🤝 이번 비밀 경매는 <b>' + turnLbl + '</b> 차례입니다!<br>' +
+          '<span style="font-size:13.5px; color:#475569;">짝꿍 태블릿을 함께 보며 얼마를 입찰할지 상의해 주세요!</span>' +
+          (myBid ? '<div style="margin-top:8px; color:#16a34a;">✅ 우리 팀 입찰 등록 완료! (총 ' + myBid.total + '개)</div>' : '') +
+          '</div>';
+      } else {
+        const bf = myBid ? myBid.food : 0, bw = myBid ? myBid.wood : 0, bo = myBid ? myBid.ore : 0, br = myBid ? myBid.rp : 0;
+        const pracCloseBtn = (appRole === 'practice')
+          ? '<button type="button" class="btn-pop-amber" style="width:100%; margin-top:6px; padding:9px; font-size:14px;" onclick="hostFinalizeSecretAuction()">🧪 (연습방) 경매 즉시 마감 &amp; 결과 보기</button>'
+          : '';
+        body.innerHTML =
+          '<div style="font-family:\'Nanum Gothic\',sans-serif; font-size:12.5px; font-weight:800; color:#6b21a8;">보유 자원 내에서 원하는 대로 섞어 입찰하세요! (낙찰 팀만 차감)</div>' +
+          '<div class="auc-bid-grid">' +
+            '<div class="auc-bid-item"><span>🌾 식량 (보유 ' + tm.food + ')</span><input id="auc-food" class="auc-bid-inp" type="number" min="0" max="' + tm.food + '" value="' + bf + '" oninput="updatePlayerAuctionSum()"></div>' +
+            '<div class="auc-bid-item"><span>🪵 나무 (보유 ' + tm.wood + ')</span><input id="auc-wood" class="auc-bid-inp" type="number" min="0" max="' + tm.wood + '" value="' + bw + '" oninput="updatePlayerAuctionSum()"></div>' +
+            '<div class="auc-bid-item"><span>🪙 금 (보유 ' + tm.ore + ')</span><input id="auc-ore" class="auc-bid-inp" type="number" min="0" max="' + tm.ore + '" value="' + bo + '" oninput="updatePlayerAuctionSum()"></div>' +
+            '<div class="auc-bid-item"><span>🔬 연구 (보유 ' + tm.rp + ')</span><input id="auc-rp" class="auc-bid-inp" type="number" min="0" max="' + tm.rp + '" value="' + br + '" oninput="updatePlayerAuctionSum()"></div>' +
+          '</div>' +
+          '<div id="auc-sum-lbl" style="font-size:17px; font-weight:800; color:#b45309; margin-bottom:8px;">총 입찰 합계: ' + (bf + bw + bo + br) + '개</div>' +
+          (myBid ? '<div style="font-size:13px; color:#16a34a; font-weight:800; margin-bottom:6px;">✅ 현재 입찰 등록 완료! (총 ' + myBid.total + '개 · 마감 전 수정 가능)</div>' : '') +
+          '<button type="button" class="btn-pop-purple" style="width:100%; padding:12px; font-size:17px;" onclick="submitPlayerAuctionBid()">🔨 비밀 입찰 제출하기</button>' +
+          pracCloseBtn;
+      }
+    }
+  } else {
+    paModal.style.display = 'none';
+    lastPlayerAuctionRenderedSig = '';
+  }
+
+  // 2) 황금 보물섬 모달
+  if (!isPracHidden && timeOfDay === 'treasure' && activeTreasureState && me && tm) {
+    ptModal.style.display = 'flex';
+    updatePlayerOverlayTimers();
+    const st = activeTreasureState;
+    if (st.closed) {
+      if (lastPlayerTreasureRenderedUid !== st.uid + '_closed') {
+        lastPlayerTreasureRenderedUid = st.uid + '_closed';
+        const pracResumeBtn = (appRole === 'practice')
+          ? '<button type="button" class="btn-pop-teal" style="width:100%; margin-top:10px; padding:11px; font-size:16px;" onclick="hostResumeDayAfterOverlay()">☀️ 남은 낮 시간 (' + savedDayTimeLeft + '초) 이어가기</button>'
+          : '<div style="font-size:13px; color:#64748b;">선생님이 남은 낮 시간을 이어갈 때까지 잠시 기다려 주세요!</div>';
+        document.getElementById('pt-ti-body').innerHTML =
+          '<div style="font-size:48px;">🏝️✨</div>' +
+          '<div style="padding:14px; background:#fef9c3; border:3px solid #eab308; border-radius:14px; font-size:17px; font-weight:800; color:#854d0e; margin:10px 0;">' + st.resultSummary + '</div>' +
+          pracResumeBtn;
+      }
+    } else if (tm.isMonkeyMode) {
+      if (lastPlayerTreasureRenderedUid !== st.uid + '_dead') {
+        lastPlayerTreasureRenderedUid = st.uid + '_dead';
+        document.getElementById('pt-ti-body').innerHTML = '<div style="padding:18px; font-size:15px; color:#64748b;">🐒 탈락 상태에서는 보물섬에 참여할 수 없습니다.</div>';
+      }
+    } else if (lastPlayerTreasureRenderedUid !== st.uid) {
+      lastPlayerTreasureRenderedUid = st.uid;
+      const pracStopBtn = (appRole === 'practice')
+        ? '<button type="button" class="btn-pop-rose" style="width:100%; margin-top:10px; padding:8px; font-size:13.5px;" onclick="hostEndTreasureIsland(null, \'연습방 조기 종료\')">🧪 (연습방) 보물섬 닫기</button>'
+        : '';
+      if (st.questId === 'chest10') {
+        localTreasureState = { uid: st.uid, taps: 0, lit: false, lockUntil: 0 };
+        document.getElementById('pt-ti-body').innerHTML =
+          '<button type="button" id="ti-chest-btn" class="treasure-chest-btn" onpointerdown="handleTreasureChestTap(event)">🧰</button>' +
+          pracStopBtn;
+      } else if (st.questId === 'precious_name') {
+        localTreasureState = { uid: st.uid };
+        document.getElementById('pt-ti-body').innerHTML =
+          '<div style="font-size:42px; margin-bottom:4px;">💖</div>' +
+          '<h2 style="margin:0 0 10px; color:#be123c;">우리 반에서 가장 소중한 사람</h2>' +
+          '<input id="ti-name-inp" class="short-inp" type="text" autocomplete="off" placeholder="이름 입력" onkeydown="if(event.key===\'Enter\') submitTreasurePreciousName()">' +
+          '<div id="ti-name-msg" style="min-height:22px; font-size:14px; font-weight:800; color:#dc2626; margin:4px 0;"></div>' +
+          '<button type="button" class="btn-pop-amber" style="width:100%; padding:12px; font-size:18px;" onclick="submitTreasurePreciousName()">✔ 제출</button>' +
+          pracStopBtn;
+      } else if (st.questId === 'roll_order') {
+        const ordered = (Array.isArray(st.rollOrderNames) && st.rollOrderNames.length > 0)
+          ? st.rollOrderNames.slice()
+          : FIXED_ATTENDANCE_ORDER.slice();
+        const shuffled = ordered.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+        }
+        localTreasureState = { uid: st.uid, ordered: ordered, shuffled: shuffled, picked: [], checking: false };
+        renderTreasureRollGrid();
+      }
+    }
+  } else {
+    ptModal.style.display = 'none';
+    lastPlayerTreasureRenderedUid = '';
+    localTreasureState = null;
+  }
+
+  // 3) 경매 낙찰 시설 무료 +1레벨 선택 모달 (낮으로 돌아온 뒤에도 미선택 시 표시)
+  if (!isPracHidden && tm && tm.pendingFreeFacilityPick && !tm.isMonkeyMode && (timeOfDay === 'day' || timeOfDay === 'day_done')) {
+    pfpModal.style.display = 'flex';
+    const facs = [
+      { key: 'farm', name: '🌾 황금 밭' },
+      { key: 'sawmill', name: '🪵 통나무 숲' },
+      { key: 'mine', name: '🪙 황금 광산' },
+      { key: 'lab', name: '🔬 별빛 실험실' }
+    ];
+    document.getElementById('pfp-buttons').innerHTML = facs.map(function(fc) {
+      const lv = (tm.facilities && tm.facilities[fc.key]) || 0;
+      if (lv >= 3) return '<button type="button" class="btn-locked" disabled>' + fc.name + ' (MAX)</button>';
+      return '<button type="button" class="btn-pop-teal" style="padding:12px; font-size:15px;" onclick="sendPlayerAction({type:\'pick_auction_facility\', teamIdx:' + tm.teamIdx + ', facKey:\'' + fc.key + '\'})">' + fc.name + '<br>(Lv.' + lv + ' → Lv.' + (lv + 1) + ')</button>';
+    }).join('');
+  } else {
+    pfpModal.style.display = 'none';
+  }
+}
+
+function updatePlayerAuctionSum() {
+  const f = Math.max(0, Math.floor(Number((document.getElementById('auc-food') || {}).value || 0)));
+  const w = Math.max(0, Math.floor(Number((document.getElementById('auc-wood') || {}).value || 0)));
+  const o = Math.max(0, Math.floor(Number((document.getElementById('auc-ore')  || {}).value || 0)));
+  const r = Math.max(0, Math.floor(Number((document.getElementById('auc-rp')   || {}).value || 0)));
+  const el = document.getElementById('auc-sum-lbl');
+  if (el) el.innerText = '총 입찰 합계: ' + (f + w + o + r) + '개';
+}
+
+function submitPlayerAuctionBid() {
+  const ctx = getMyPlayerCtx();
+  if (!ctx || !ctx.me || !ctx.tm) return;
+  const tm = ctx.tm;
+  const f = Math.max(0, Math.floor(Number((document.getElementById('auc-food') || {}).value || 0)));
+  const w = Math.max(0, Math.floor(Number((document.getElementById('auc-wood') || {}).value || 0)));
+  const o = Math.max(0, Math.floor(Number((document.getElementById('auc-ore')  || {}).value || 0)));
+  const r = Math.max(0, Math.floor(Number((document.getElementById('auc-rp')   || {}).value || 0)));
+  if (f + w + o + r <= 0) { alert('최소 1개 이상의 자원을 입력해 주세요!'); return; }
+  if (appRole !== 'practice' && (f > tm.food || w > tm.wood || o > tm.ore || r > tm.rp)) {
+    playSfx('fail');
+    alert('보유한 자원보다 많이 입력할 수 없습니다!');
+    return;
+  }
+  playSfx('ok');
+  sendPlayerAction({ type: 'auction_bid', teamIdx: tm.teamIdx, playerId: ctx.me.id, food: f, wood: w, ore: o, rp: r });
+}
+
+function handleTreasureChestTap(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  const ctx = getMyPlayerCtx();
+  if (!ctx || !ctx.me || !ctx.tm || !localTreasureState) return;
+  const now = Date.now();
+  if (now < (localTreasureState.lockUntil || 0)) return; // 점등 직후 0.3초 실수 방지
+  localTreasureState.taps++;
+  const isSoloTeam = (ctx.tm.isSolo || appRole === 'practice');
+  const modStep = isSoloTeam ? 20 : 10; // 1인 팀은 20의 배수에서만 점등, 2인 팀은 10의 배수에서 점등
+  const isLitNow = (localTreasureState.taps > 0 && localTreasureState.taps % modStep === 0);
+  const btn = document.getElementById('ti-chest-btn');
+  if (btn) btn.classList.toggle('lit-gold', isLitNow);
+  if (isLitNow) {
+    localTreasureState.lockUntil = now + 300;
+    playSfx('ok');
+  } else {
+    playSfx('click');
+  }
+  // 상태(켜짐/꺼짐)가 바뀔 때만 서버 전송 -> 와이파이 트래픽 최소화!
+  if (isLitNow !== localTreasureState.lit) {
+    localTreasureState.lit = isLitNow;
+    sendPlayerAction({ type: 'treasure_chest_lit', teamIdx: ctx.tm.teamIdx, playerId: ctx.me.id, lit: isLitNow, taps: localTreasureState.taps });
+  }
+}
+
+function submitTreasurePreciousName() {
+  const ctx = getMyPlayerCtx();
+  const inp = document.getElementById('ti-name-inp');
+  const msg = document.getElementById('ti-name-msg');
+  if (!ctx || !ctx.me || !ctx.tm || !inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+  if (normalizeAns(val) === normalizeAns(ctx.me.name)) {
+    playSfx('combo10');
+    if (msg) { msg.style.color = '#16a34a'; msg.innerText = '🎉 정답!!'; }
+    sendPlayerAction({ type: 'treasure_claim', teamIdx: ctx.tm.teamIdx, playerId: ctx.me.id, answer: val });
+  } else {
+    playSfx('fail');
+    if (msg) { msg.style.color = '#dc2626'; msg.innerText = '❌ 오답! 다시 생각해 보세요!'; }
+    inp.value = '';
+    inp.focus();
+  }
+}
+
+function renderTreasureRollGrid() {
+  if (!localTreasureState || !Array.isArray(localTreasureState.shuffled)) return;
+  const st = localTreasureState;
+  const body = document.getElementById('pt-ti-body');
+  if (!body) return;
+  const pickedSet = new Set(st.picked || []);
+  const pracStopBtn = (appRole === 'practice')
+    ? '<button type="button" class="btn-pop-rose" style="width:100%; margin-top:10px; padding:8px; font-size:13.5px;" onclick="hostEndTreasureIsland(null, \'연습방 조기 종료\')">🧪 (연습방) 보물섬 닫기</button>'
+    : '';
+  body.innerHTML =
+    '<div class="roll-grid">' +
+    st.shuffled.map(function(nm) {
+      const isPressed = pickedSet.has(nm);
+      const cls = isPressed ? 'roll-name-btn pressed-btn' : 'roll-name-btn';
+      const safeNm = nm.replace(/\\/g, '').replace(/'/g, '');
+      return '<button type="button" class="' + cls + '" ' + ((isPressed || st.checking) ? 'disabled' : '') + ' onclick="handleTreasureRollTap(\'' + safeNm + '\')">' + nm + '</button>';
+    }).join('') + '</div>' + pracStopBtn;
+}
+
+function handleTreasureRollTap(nameClicked) {
+  const ctx = getMyPlayerCtx();
+  if (!ctx || !ctx.me || !ctx.tm || !localTreasureState) return;
+  const st = localTreasureState;
+  if (st.checking) return;
+  if (!Array.isArray(st.picked)) st.picked = [];
+  if (st.picked.includes(nameClicked)) return;
+
+  // 누를 때는 힌트 없이 동일한 클릭음 + 눌림 색 변경만!
+  st.picked.push(nameClicked);
+  playSfx('click');
+  renderTreasureRollGrid();
+
+  // 전원(8명) 다 눌렸을 때만 순서 판정!
+  if (st.picked.length >= st.ordered.length) {
+    let allCorrect = true;
+    for (let i = 0; i < st.ordered.length; i++) {
+      if (st.picked[i] !== st.ordered[i]) { allCorrect = false; break; }
+    }
+    if (allCorrect) {
+      st.checking = true;
+      playSfx('combo10');
+      sendPlayerAction({ type: 'treasure_claim', teamIdx: ctx.tm.teamIdx, playerId: ctx.me.id, completed: true });
+    } else {
+      // 틀렸으면 별도 오답 문구 없이 잠깐 멈춘 뒤 다시 누를 수 있는 버튼으로 초기화!
+      st.checking = true;
+      renderTreasureRollGrid();
+      setTimeout(function() {
+        if (!localTreasureState || localTreasureState.uid !== st.uid) return;
+        localTreasureState.picked = [];
+        localTreasureState.checking = false;
+        renderTreasureRollGrid();
+      }, 320);
+    }
+  }
+}
+
 </script>
 </body>
 </html>
